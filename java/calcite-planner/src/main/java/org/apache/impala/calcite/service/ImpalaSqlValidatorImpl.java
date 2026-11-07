@@ -56,6 +56,7 @@ import org.apache.calcite.sql.SqlWithItem;
 import org.apache.calcite.util.Util;
 import org.apache.calcite.sql.fun.SqlStdOperatorTable;
 import org.apache.calcite.sql.parser.SqlParserPos;
+import org.apache.calcite.sql.type.SqlTypeName;
 import org.apache.impala.analysis.Analyzer;
 import org.apache.impala.authorization.Privilege;
 import org.apache.impala.calcite.schema.CalciteTable;
@@ -260,8 +261,19 @@ public class ImpalaSqlValidatorImpl extends SqlValidatorImpl {
 
     try {
       super.validateSelect(select, targetRowType);
-      // Let corrector know that this level of select is done processing.
+      // The validated node type needs to be put into the nodeToTypeMap as needed
+      // by the convertlet if it exists. This happens in the edge case with the
+      // query " ... limit 10 % 1"
+      if (select.getFetch() instanceof SqlCall) {
+        setValidatedNodeType(select.getFetch(),
+            typeFactory.createSqlType(SqlTypeName.BIGINT));
+      }
+      if (select.getOffset() instanceof SqlCall) {
+        setValidatedNodeType(select.getOffset(),
+            typeFactory.createSqlType(SqlTypeName.BIGINT));
+      }
     } finally {
+      // Let corrector know that this level of select is done processing.
       viewAliasCorrector_.exitSelect();
     }
   }
