@@ -268,7 +268,7 @@ public class FilterSelectivityEstimator {
 
         // Retrieve the JoinRelationInfo for the outer join
         JoinRelationInfo info =
-            new JoinRelationInfo(join, rexBuilder, mq_, joinRelType);
+            new JoinRelationInfo(join, rexBuilder, mq_);
         if (!info.hasEqualityConjunctions()) {
           // TODO: If there are no equality conjunctions, we need to come up
           // with a formula to figure out what percentage of rows on the outer

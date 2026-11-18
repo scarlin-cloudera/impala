@@ -32,6 +32,7 @@ import org.apache.calcite.rex.RexUtil;
 import org.apache.calcite.sql.fun.SqlStdOperatorTable;
 import org.apache.calcite.util.ImmutableBitSet;
 import org.apache.calcite.util.Pair;
+import org.apache.impala.calcite.schema.JoinEqualityConjunctions.EqualityConjunction;
 import org.apache.impala.planner.JoinNode;
 
 import com.google.common.base.Preconditions;
@@ -50,7 +51,7 @@ public class JoinRelationInfo {
   protected static final Logger LOG =
       LoggerFactory.getLogger(JoinRelationInfo.class.getName());
 
-  private final List<EqualityConjunction> equalityConjunctions_;
+  private final JoinEqualityConjunctions equalityConjunctions_;
 
   private final RexNode nonEqualityConjunction_;
 
@@ -60,18 +61,10 @@ public class JoinRelationInfo {
 
   private final RelMetadataQuery mq_;
 
-  private final JoinRelType joinRelType_;
-
   public JoinRelationInfo(Join join, RexBuilder rexBuilder, RelMetadataQuery mq) {
-    this(join, rexBuilder, mq, join.getJoinType());
-  }
-
-  public JoinRelationInfo(Join join, RexBuilder rexBuilder, RelMetadataQuery mq,
-      JoinRelType joinRelType) {
     List<RexNode> conjunctions = RelOptUtil.conjunctions(join.getCondition());
     join_ = join;
     mq_ = mq;
-    joinRelType_ = joinRelType;
     ImmutableList.Builder<EqualityConjunction> equalityConjBuilder =
         ImmutableList.builder();
     ImmutableList.Builder<RexNode> nonEqualityConjBuilder = ImmutableList.builder();
@@ -85,7 +78,8 @@ public class JoinRelationInfo {
       }
     }
 
-    equalityConjunctions_ = equalityConjBuilder.build();
+    equalityConjunctions_ =
+        new JoinEqualityConjunctions(equalityConjBuilder.build(), join, mq);
     List<RexNode> nonEqualityConjs = nonEqualityConjBuilder.build();
 
     nonEqualityConjunction_ = nonEqualityConjs.size() > 0
@@ -96,36 +90,35 @@ public class JoinRelationInfo {
   public boolean hasEqualityConjunctions() {
     // if there are no equality conjunctions, just use the Calcite
     // default row count method.
-    return equalityConjunctions_.size() != 0;
+    return equalityConjunctions_.isNotEmpty();
   }
 
   public boolean useDefaultRowCount() {
     // if there are no equality conjunctions, just use the Calcite
     // default row count method.
-    return !hasEqualityConjunctions();
+    return equalityConjunctions_.isEmpty();
   }
 
   public Double getRowCount() {
-    Preconditions.checkState(equalityConjunctions_.size() != 0);
-    // number of rows should be the same on any conjunction so just
-    // use the first.
-    EqualityConjunction conj0 = equalityConjunctions_.get(0);
-
-    Double ret = conj0.lhsNumRows_ * conj0.rhsNumRows_ / getDistinctRows();
-    if (joinRelType_ == JoinRelType.LEFT ||
-        joinRelType_ == JoinRelType.FULL) {
-      ret = Math.max(conj0.lhsNumRows_, ret);
-    }
-    if (joinRelType_ == JoinRelType.RIGHT ||
-        joinRelType_ == JoinRelType.FULL) {
-      ret = Math.max(conj0.rhsNumRows_, ret);
-    }
-
-    return ret;
+    Preconditions.checkState(equalityConjunctions_.isNotEmpty());
+    return equalityConjunctions_.getRowCount();
   }
 
-  private EqualityConjunction createEqualityConjunction(Join join, RexNode conjunction,
-      RelMetadataQuery mq) {
+  /**
+   * If there is an outer join, return the number of rows that are unmatched with the
+   * outer join side that will produce nulls on that side.  Inner joins do not have
+   * unmatched rows. Full joins have unmatched rows on both sides.
+   */
+  public double getUnmatchedRowsToOuterJoin(boolean isLeftUnmatchedSide) {
+    if (equalityConjunctions_.isEmpty()) {
+      return 0.0;
+    }
+
+    return equalityConjunctions_.getUnmatchedRowsToOuterJoin(isLeftUnmatchedSide);
+  }
+
+  private EqualityConjunction createEqualityConjunction(
+      Join join, RexNode conjunction, RelMetadataQuery mq) {
 
     // get all the join input refs...should be one on the left and one on the right.
     Pair<Integer, Integer> joinCols = getJoinInputRefs(join, conjunction);
@@ -194,104 +187,6 @@ public class JoinRelationInfo {
     int rightColIdx = rightCols.nextSetBit(0) - + nFieldsLeft;
 
     return new Pair<Integer, Integer>(leftColIdx, rightColIdx);
-  }
-
-  public double getDistinctRows() {
-    double maxLeft = 1.0;
-    double maxRight = 1.0;
-    // the number of distinct rows is the maximum of the number of distinct rows
-    // on the left or on the right. If there are multiple columns, we make a
-    // blind assumption that there is no correlation between the columns and thus
-    // multiply the columns to get the number of distinct rows. We also
-    // make sure that the number of distinct rows never exceeds the total number
-    // of rows.
-    for (EqualityConjunction equalityConj : equalityConjunctions_) {
-      if (maxLeft < equalityConj.lhsNumRows_) {
-        maxLeft = Math.min(equalityConj.lhsNumRows_, maxLeft * equalityConj.lhsNdv_);
-      }
-      if (maxRight < equalityConj.rhsNumRows_) {
-        maxRight = Math.min(equalityConj.rhsNumRows_, maxRight * equalityConj.rhsNdv_);
-      }
-    }
-
-    return Math.max(maxLeft, maxRight);
-  }
-
-  /**
-   * If there is an outer join, return the number of rows that are unmatched with the
-   * outer join side that will produce nulls on that side.  Inner joins do not have
-   * unmatched rows. Full joins have unmatched rows on both sides.
-   */
-  public double getUnmatchedRowsToOuterJoin(boolean isLeftUnmatchedSide) {
-    if (!hasEqualityConjunctions()) {
-      return 0.0;
-    }
-
-    // number of rows should be the same on any conjunction so just
-    // use the first.
-    EqualityConjunction conj0 = equalityConjunctions_.get(0);
-
-    double leftRows = conj0.lhsNumRows_;
-    double rightRows = conj0.rhsNumRows_;
-    double leftNdvs = 1.0;
-    double rightNdvs = 1.0;
-
-    for (EqualityConjunction equalityConj : equalityConjunctions_) {
-      // blind assumption that there is no correlation between distinct
-      // values across equi-conditions.
-      // TODO: could probably do a little better and check if the same
-      // column is used across equality conjunctions, but this is probably
-      // rare.
-      leftNdvs = Math.min(leftRows, leftNdvs * equalityConj.lhsNdv_);
-      rightNdvs = Math.min(rightRows, rightNdvs * equalityConj.rhsNdv_);
-    }
-
-    // For a left join, if the number of distinct values on the left is
-    // greater than the number of distinct values on the right, we obtain
-    // the percentage of the right distinct values over the left distinct values
-    // which will be assume to be the percentage of the number of rows that match.
-    // Subtracting this percentage from 1 gives us the percentage of the
-    // number of rows that do not match, and multiplying that number by the
-    // number of rows on the left side gives us the number of unmatched rows.
-    // Right join is similar.
-    // For full join, the correct parameter should be passed in to decide which
-    // unmatched side rows we are interested in.
-    double overlappedNdvs = Math.min(leftNdvs, rightNdvs);
-    if (isLeftUnmatchedSide) {
-      if (joinRelType_ == JoinRelType.LEFT ||
-          joinRelType_ == JoinRelType.FULL) {
-        return leftRows * (1.0 - overlappedNdvs / leftNdvs);
-      }
-    } else {
-      if (joinRelType_ == JoinRelType.RIGHT ||
-          joinRelType_ == JoinRelType.FULL) {
-        return rightRows * (1.0 - overlappedNdvs / rightNdvs);
-      }
-    }
-    return 0.0;
-  }
-
-  public static class EqualityConjunction {
-
-    public final Double lhsNumRows_;
-    public final Double rhsNumRows_;
-    public final Double lhsNdv_;
-    public final Double rhsNdv_;
-
-    public EqualityConjunction(Join join, RelMetadataQuery mq,
-        Pair<Integer, Integer> joinCols) {
-      RelNode leftInput = join.getLeft();
-      RelNode rightInput = join.getRight();
-      lhsNumRows_ = mq.getRowCount(leftInput);
-      rhsNumRows_ = mq.getRowCount(rightInput);
-
-      ImmutableBitSet leftColumnBitSet = ImmutableBitSet.of(joinCols.left);
-      ImmutableBitSet rightColumnBitSet = ImmutableBitSet.of(joinCols.right);
-      lhsNdv_ =
-          Math.max(mq.getDistinctRowCount(leftInput, leftColumnBitSet, null), 1.0);
-      rhsNdv_ =
-          Math.max(mq.getDistinctRowCount(rightInput, rightColumnBitSet, null), 1.0);
-    }
   }
 }
 
