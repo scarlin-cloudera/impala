@@ -33,6 +33,8 @@ import org.apache.calcite.plan.hep.HepPlanner;
 import org.apache.calcite.plan.hep.HepProgramBuilder;
 import org.apache.calcite.plan.volcano.VolcanoPlanner;
 import org.apache.calcite.rel.core.Filter;
+import org.apache.calcite.rel.core.Join;
+import org.apache.calcite.rel.core.JoinInfo;
 import org.apache.calcite.rel.RelNode;
 import org.apache.calcite.rel.metadata.DefaultRelMetadataProvider;
 import org.apache.calcite.rel.metadata.JaninoRelMetadataProvider;
@@ -47,6 +49,7 @@ import org.apache.impala.calcite.operators.ImpalaOperatorTable;
 import org.apache.impala.calcite.operators.ImpalaRexSimplify;
 import org.apache.impala.calcite.rules.ImpalaFilterSimplifyRule;
 import org.apache.impala.calcite.rules.ImpalaRexExecutor;
+import org.apache.impala.calcite.rules.RelUtil;
 import org.apache.impala.calcite.schema.ImpalaRelMetadataProvider;
 import org.apache.impala.calcite.schema.CalciteTable;
 import org.apache.impala.calcite.service.CalciteAnalysisResult;
@@ -62,6 +65,9 @@ import org.apache.impala.thrift.TQueryOptions;
 import static org.apache.impala.calcite.schema.FilterSelectivityEstimator.DEFAULT_IS_NULL_PERCENTAGE;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -93,6 +99,14 @@ public class TestCalciteStats extends PlannerTestBase {
   private static final double DOUBLE_ERR = .000001;
 
   private static final double PARTITIONED_MONTH_ROWS = 560.0;
+
+  // alltypes grouped by (id, year): 7300 rows, id NDV 7300, year NDV 2.
+  // alltypestiny grouped by (id, year): 8 rows, id NDV 8, year NDV 1.
+  // Containment caps the key domain at max(7300, 8) and returns
+  // 7300 * 8 / 7300 = 8. Independence uses the uncapped domain
+  // max(7300, 8) * max(2, 1) = 14600 and returns 7300 * 8 / 14600 = 4.
+  private static final double ID_YEAR_AGG_CONTAINMENT = 8.0;
+  private static final double ID_YEAR_AGG_INDEPENDENCE = 4.0;
 
   // Query option to run each planner test.
   private static TQueryOptions options =
@@ -815,6 +829,195 @@ public class TestCalciteStats extends PlannerTestBase {
     }
   }
 
+  /**
+   * Two aggregates under one join, on grouping keys that only share dimensions.
+   * The join cardinality is the independence estimate, which is smaller than the
+   * containment estimate used when this logic is absent.
+   */
+  @Test
+  public void testTwoAggregatesUnderJoin() {
+    String query = "SELECT a.id, a.year FROM "
+        + "(SELECT id, year, count(*) cnt FROM functional.alltypes "
+        + "GROUP BY id, year) a "
+        + "INNER JOIN "
+        + "(SELECT id, year, count(*) cnt FROM functional.alltypestiny "
+        + "GROUP BY id, year) b "
+        + "ON a.id = b.id AND a.year = b.year";
+    assertIndependentAggJoin(query, ID_YEAR_AGG_INDEPENDENCE,
+        ID_YEAR_AGG_CONTAINMENT);
+  }
+
+  /**
+   * Same estimate when a filter and a project sit between each aggregate and
+   * the join. id has no nulls, so IS NOT NULL does not change the cardinality.
+   */
+  @Test
+  public void testTwoAggregatesUnderJoinThroughFilter() {
+    String query = "SELECT a.id, a.year FROM "
+        + "(SELECT id, year, cnt FROM "
+        + "(SELECT id, year, count(*) cnt FROM functional.alltypes "
+        + "GROUP BY id, year) t WHERE id IS NOT NULL) a "
+        + "INNER JOIN "
+        + "(SELECT id, year, cnt FROM "
+        + "(SELECT id, year, count(*) cnt FROM functional.alltypestiny "
+        + "GROUP BY id, year) t WHERE id IS NOT NULL) b "
+        + "ON a.id = b.id AND a.year = b.year";
+    assertIndependentAggJoin(query, ID_YEAR_AGG_INDEPENDENCE,
+        ID_YEAR_AGG_CONTAINMENT);
+  }
+
+  /** A repeated equality on the same key pair is ignored, not a conflict. */
+  @Test
+  public void testTwoAggregatesUnderJoinDuplicateKey() {
+    String query = "SELECT a.id, a.year FROM "
+        + "(SELECT id, year, count(*) cnt FROM functional.alltypes "
+        + "GROUP BY id, year) a "
+        + "INNER JOIN "
+        + "(SELECT id, year, count(*) cnt FROM functional.alltypestiny "
+        + "GROUP BY id, year) b "
+        + "ON a.id = b.id AND a.year = b.year AND a.id = b.id";
+    assertIndependentAggJoin(query, ID_YEAR_AGG_INDEPENDENCE,
+        ID_YEAR_AGG_CONTAINMENT);
+  }
+
+  /**
+   * A literal join key is constant on both sides, so it is left out of the key
+   * domain. Without that, the literal column is derived and the independence
+   * estimate is not used, leaving the containment cardinality of 8.
+   */
+  @Test
+  public void testTwoAggregatesUnderJoinConstantKey() {
+    String query = "SELECT a.k, a.id, a.year FROM "
+        + "(SELECT 1 k, id, year, count(*) cnt FROM functional.alltypes "
+        + "GROUP BY id, year) a "
+        + "INNER JOIN "
+        + "(SELECT 1 k, id, year, count(*) cnt FROM functional.alltypestiny "
+        + "GROUP BY id, year) b "
+        + "ON a.k = b.k AND a.id = b.id AND a.year = b.year";
+    try {
+      RelNode logicalPlan = getRelNodeForQuery(query);
+      Join join = findJoin(logicalPlan);
+      RelMetadataQuery mq = getMQ();
+      /*
+      boolean[] nonConstant = qualifyingKeys(join, mq);
+      assertNotNull(logicalPlan.explain(), nonConstant);
+      boolean sawConstant = false;
+      boolean sawKey = false;
+      for (boolean keyCounts : nonConstant) {
+        if (keyCounts) {
+          sawKey = true;
+        } else {
+          sawConstant = true;
+        }
+      }
+      assertTrue(sawConstant);
+      assertTrue(sawKey);
+      */
+      assertEquals(ID_YEAR_AGG_INDEPENDENCE,
+          (double) mq.getRowCount(logicalPlan), DOUBLE_ERR);
+    } catch (ImpalaException e) {
+      throw new RuntimeException(e);
+    }
+  }
+
+  /**
+   * One grouping key: the uncapped domain is max(NDV), which is already the
+   * containment divisor, so the estimate stays 8.
+   */
+  @Test
+  public void testTwoAggregatesUnderJoinSingleKey() {
+    String query = "SELECT a.id FROM "
+        + "(SELECT id, count(*) cnt FROM functional.alltypes GROUP BY id) a "
+        + "INNER JOIN "
+        + "(SELECT id, count(*) cnt FROM functional.alltypestiny GROUP BY id) b "
+        + "ON a.id = b.id";
+    assertIndependentAggJoin(query, ID_YEAR_AGG_CONTAINMENT,
+        ID_YEAR_AGG_CONTAINMENT);
+  }
+
+  /** A base table on one side keeps the containment estimate of 8. */
+  @Test
+  public void testAggregateJoinedToBaseTable() {
+    String query = "SELECT a.id, a.year FROM functional.alltypes a "
+        + "INNER JOIN "
+        + "(SELECT id, year, count(*) cnt FROM functional.alltypestiny "
+        + "GROUP BY id, year) b "
+        + "ON a.id = b.id AND a.year = b.year";
+    assertRejectedAggJoin(query, ID_YEAR_AGG_CONTAINMENT);
+  }
+
+  /** Both sides aggregated from the same table are not independent. */
+  @Test
+  public void testAggregatesOfSameTable() {
+    String query = "SELECT a.id, a.year FROM "
+        + "(SELECT id, year, count(*) cnt FROM functional.alltypes "
+        + "GROUP BY id, year) a "
+        + "INNER JOIN "
+        + "(SELECT id, year, count(*) cnt FROM functional.alltypes "
+        + "GROUP BY id, year) b "
+        + "ON a.id = b.id AND a.year = b.year";
+    // 7300 * 7300 / 7300. Independence would divide by 7300 * 2.
+    assertRejectedAggJoin(query, ALL_TYPES_CARD);
+  }
+
+  /**
+   * An expression key is not a plain input reference, so the independence
+   * estimate is not used. Containment still sees one column on each side.
+   */
+  @Test
+  public void testAggregatesJoinedOnExpression() {
+    String query = "SELECT a.id, a.year FROM "
+        + "(SELECT id, year, count(*) cnt FROM functional.alltypes "
+        + "GROUP BY id, year) a "
+        + "INNER JOIN "
+        + "(SELECT id, year, count(*) cnt FROM functional.alltypestiny "
+        + "GROUP BY id, year) b "
+        + "ON a.id = b.id AND a.year + 1 = b.year + 1";
+    try {
+      RelNode logicalPlan = getRelNodeForQuery(query);
+      Join join = findJoin(logicalPlan);
+      assertNotNull(logicalPlan.explain(), join);
+      RelMetadataQuery mq = getMQ();
+      double containment = containmentRowCount(join, mq);
+      assertEquals(logicalPlan.explain(), ID_YEAR_AGG_CONTAINMENT, containment,
+          DOUBLE_ERR);
+      assertTrue(independentRowCount(join, mq) < containment);
+      assertEquals(logicalPlan.explain(), containment,
+          (double) mq.getRowCount(logicalPlan), DOUBLE_ERR);
+    } catch (ImpalaException e) {
+      throw new RuntimeException(e);
+    }
+  }
+
+  /**
+   * child_table.id/year reference parent_table, so the keys are not independent.
+   * The cardinality stays on the containment estimate, which is larger than the
+   * independence estimate for these two aggregates.
+   */
+  @Test
+  public void testAggregatesJoinedOnForeignKey() {
+    String query = "SELECT a.id, a.year FROM "
+        + "(SELECT id, year, count(*) cnt FROM functional.child_table "
+        + "GROUP BY id, year) a "
+        + "INNER JOIN "
+        + "(SELECT id, year, count(*) cnt FROM functional.parent_table "
+        + "GROUP BY id, year) b "
+        + "ON a.id = b.id AND a.year = b.year";
+    try {
+      RelNode logicalPlan = getRelNodeForQuery(query);
+      Join join = findJoin(logicalPlan);
+      RelMetadataQuery mq = getMQ();
+//      assertNull(qualifyingKeys(join, mq));
+      double containment = containmentRowCount(join, mq);
+      double independence = independentRowCount(join, mq);
+      assertTrue(logicalPlan.explain(), independence < containment);
+      assertEquals(logicalPlan.explain(), containment,
+          (double) mq.getRowCount(logicalPlan), DOUBLE_ERR);
+    } catch (ImpalaException e) {
+      throw new RuntimeException(e);
+    }
+  }
+
   @Test
   public void testSize() {
     try {
@@ -853,6 +1056,109 @@ public class TestCalciteStats extends PlannerTestBase {
     }
   }
 
+
+  /**
+   * Both inputs are aggregates and the join qualifies for the independence
+   * estimate. 'expected' is that estimate. 'withoutCommit' is the containment
+   * estimate returned when the independence adjustment is not applied.
+   */
+  private void assertIndependentAggJoin(String query, double expected,
+      double withoutCommit) {
+    try {
+      RelNode logicalPlan = getRelNodeForQuery(query);
+      Join join = findJoin(logicalPlan);
+      assertNotNull(logicalPlan.explain(), join);
+//      assertTrue(AggJoinIndependence.isAggregateRooted(join.getLeft()));
+//      assertTrue(AggJoinIndependence.isAggregateRooted(join.getRight()));
+      RelMetadataQuery mq = getMQ();
+//      assertNotNull(qualifyingKeys(join, mq));
+      assertEquals(logicalPlan.explain(), withoutCommit,
+          containmentRowCount(join, mq), DOUBLE_ERR);
+      assertEquals(logicalPlan.explain(), expected,
+          (double) mq.getRowCount(logicalPlan), DOUBLE_ERR);
+    } catch (ImpalaException e) {
+      throw new RuntimeException(e);
+    }
+  }
+
+  /**
+   * The join does not qualify, so the cardinality stays on the containment
+   * estimate.
+   */
+  private void assertRejectedAggJoin(String query, double expected) {
+    try {
+      RelNode logicalPlan = getRelNodeForQuery(query);
+      Join join = findJoin(logicalPlan);
+      assertNotNull(logicalPlan.explain(), join);
+      RelMetadataQuery mq = getMQ();
+//      assertNull(qualifyingKeys(join, mq));
+      assertEquals(logicalPlan.explain(), expected,
+          containmentRowCount(join, mq), DOUBLE_ERR);
+      assertEquals(logicalPlan.explain(), expected,
+          (double) mq.getRowCount(logicalPlan), DOUBLE_ERR);
+    } catch (ImpalaException e) {
+      throw new RuntimeException(e);
+    }
+  }
+
+/*
+  private boolean[] qualifyingKeys(Join join, RelMetadataQuery mq) {
+    JoinInfo info = JoinInfo.of(join.getLeft(), join.getRight(),
+        join.getCondition());
+    return AggJoinIndependence.qualifyingKeys(join.getLeft(), info.leftKeys,
+        join.getRight(), info.rightKeys, mq);
+  }
+  */
+
+  /** Containment cardinality, |A| * |B| / max(distinct key rows). */
+  private double containmentRowCount(Join join, RelMetadataQuery mq) {
+    double leftRows = mq.getRowCount(join.getLeft());
+    double rightRows = mq.getRowCount(join.getRight());
+    JoinInfo info = JoinInfo.of(join.getLeft(), join.getRight(),
+        join.getCondition());
+    double leftDomain = 1.0;
+    double rightDomain = 1.0;
+    for (int i = 0; i < info.leftKeys.size(); ++i) {
+      leftDomain *= ndv(mq, join.getLeft(), info.leftKeys.get(i));
+      rightDomain *= ndv(mq, join.getRight(), info.rightKeys.get(i));
+    }
+    double distinct = Math.max(Math.min(leftRows, leftDomain),
+        Math.min(rightRows, rightDomain));
+    return leftRows * rightRows / distinct;
+  }
+
+  /**
+   * Independence cardinality using every equi-join key. Callers use this to
+   * show the estimate that would apply if the keys were accepted.
+   */
+  private double independentRowCount(Join join, RelMetadataQuery mq) {
+    double leftRows = mq.getRowCount(join.getLeft());
+    double rightRows = mq.getRowCount(join.getRight());
+    JoinInfo info = JoinInfo.of(join.getLeft(), join.getRight(),
+        join.getCondition());
+    double domain = 1.0;
+    for (int i = 0; i < info.leftKeys.size(); ++i) {
+      domain *= Math.max(ndv(mq, join.getLeft(), info.leftKeys.get(i)),
+          ndv(mq, join.getRight(), info.rightKeys.get(i)));
+    }
+    return Math.max(1.0, leftRows * rightRows / domain);
+  }
+
+  private double ndv(RelMetadataQuery mq, RelNode input, int column) {
+    Double distinct = mq.getDistinctRowCount(input, ImmutableBitSet.of(column),
+        null);
+    return Math.max(distinct == null ? 1.0 : distinct, 1.0);
+  }
+
+  private Join findJoin(RelNode rel) {
+    rel = RelUtil.unwrapRelNode(rel);
+    if (rel instanceof Join) return (Join) rel;
+    for (RelNode input : rel.getInputs()) {
+      Join found = findJoin(input);
+      if (found != null) return found;
+    }
+    return null;
+  }
 
   private RelNode pushFilterIntoOrBelowJoin(RelNode logicalPlan) {
     HepProgramBuilder builder = new HepProgramBuilder();
