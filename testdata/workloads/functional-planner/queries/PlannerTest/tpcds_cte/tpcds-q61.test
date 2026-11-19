@@ -51,8 +51,26 @@ Max Per-Host Resource Reservation: Memory=189.73MB Threads=1
 Per-Host Resource Estimates: Memory=424MB
 ImpalaSequence
   ImpalaSortRel(sort0=[$0], sort1=[$1], dir0=[ASC], dir1=[ASC], fetch=[100:TINYINT])
-    ImpalaProjectRel(PROMOTIONS=[$0], TOTAL=[$1], EXPR$2=[*(/(EXPLICIT_CAST($0), EXPLICIT_CAST($1)), 100:DECIMAL(3, 0))])
+    ImpalaProjectRel(PROMOTIONS=[$1], TOTAL=[$0], EXPR$2=[*(/(EXPLICIT_CAST($1), EXPLICIT_CAST($0)), 100:DECIMAL(3, 0))])
       ImpalaJoinRel(condition=[true], joinType=[inner])
+        ImpalaAggRel(group=[{}], TOTAL=[SUM($0)])
+          ImpalaProjectRel(ss_ext_sales_price=[$3])
+            ImpalaJoinRel(condition=[=($2, $10)], joinType=[inner])
+              ImpalaJoinRel(condition=[=($1, $7)], joinType=[inner])
+                ImpalaJoinRel(condition=[=($0, $6)], joinType=[inner])
+                  ImpalaJoinRel(condition=[=($4, $5)], joinType=[inner])
+                    ImpalaFilterRel(condition=[AND(IS NOT NULL($4), IS NOT NULL($0), IS NOT NULL($1), IS NOT NULL($2))])
+                      ImpalaProjectRel(ss_item_sk=[$1], ss_customer_sk=[$2], ss_store_sk=[$6], ss_ext_sales_price=[$14], ss_sold_date_sk=[$22])
+                        ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
+                    ImpalaFilterRel(condition=[IS NOT NULL($0)])
+                      ImpalaCTEConsumer(cteName=[cte_suggestion_1])
+                  ImpalaFilterRel(condition=[IS NOT NULL($0)])
+                    ImpalaCTEConsumer(cteName=[cte_suggestion_2])
+                ImpalaProjectRel(c_customer_sk=[$0], ca_address_sk=[$2], ca_address_sk0=[$2])
+                  ImpalaFilterRel(condition=[IS NOT NULL($0)])
+                    ImpalaCTEConsumer(cteName=[cte_suggestion_0])
+              ImpalaFilterRel(condition=[IS NOT NULL($0)])
+                ImpalaCTEConsumer(cteName=[cte_suggestion_3])
         ImpalaAggRel(group=[{}], PROMOTIONS=[SUM($0)])
           ImpalaProjectRel(ss_ext_sales_price=[$4])
             ImpalaJoinRel(condition=[=($3, $12)], joinType=[inner])
@@ -76,24 +94,6 @@ ImpalaSequence
                 ImpalaFilterRel(condition=[AND(OR(=($1, _UTF-8'Y'), =($2, _UTF-8'Y'), =($3, _UTF-8'Y')), IS NOT NULL($0))])
                   ImpalaProjectRel(p_promo_sk=[$0], p_channel_dmail=[$8], p_channel_email=[$9], p_channel_tv=[$11])
                     ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, promotion]])
-        ImpalaAggRel(group=[{}], TOTAL=[SUM($0)])
-          ImpalaProjectRel(ss_ext_sales_price=[$3])
-            ImpalaJoinRel(condition=[=($2, $10)], joinType=[inner])
-              ImpalaJoinRel(condition=[=($1, $7)], joinType=[inner])
-                ImpalaJoinRel(condition=[=($0, $6)], joinType=[inner])
-                  ImpalaJoinRel(condition=[=($4, $5)], joinType=[inner])
-                    ImpalaFilterRel(condition=[AND(IS NOT NULL($4), IS NOT NULL($0), IS NOT NULL($1), IS NOT NULL($2))])
-                      ImpalaProjectRel(ss_item_sk=[$1], ss_customer_sk=[$2], ss_store_sk=[$6], ss_ext_sales_price=[$14], ss_sold_date_sk=[$22])
-                        ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
-                    ImpalaFilterRel(condition=[IS NOT NULL($0)])
-                      ImpalaCTEConsumer(cteName=[cte_suggestion_1])
-                  ImpalaFilterRel(condition=[IS NOT NULL($0)])
-                    ImpalaCTEConsumer(cteName=[cte_suggestion_2])
-                ImpalaProjectRel(c_customer_sk=[$0], ca_address_sk=[$2], ca_address_sk0=[$2])
-                  ImpalaFilterRel(condition=[IS NOT NULL($0)])
-                    ImpalaCTEConsumer(cteName=[cte_suggestion_0])
-              ImpalaFilterRel(condition=[IS NOT NULL($0)])
-                ImpalaCTEConsumer(cteName=[cte_suggestion_3])
   ImpalaCTEProducer(readType=[EAGER], writeType=[EAGER], cteName=[cte_suggestion_2])
     ImpalaProjectRel(i_item_sk=[$0])
       ImpalaFilterRel(condition=[=($1, _UTF-8'Jewelry')])
@@ -120,9 +120,9 @@ ImpalaSequence
           ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
 F00:PLAN FRAGMENT [UNPARTITIONED] hosts=1 instances=1
 |  Per-Instance Resources: mem-estimate=424.30MB mem-reservation=189.73MB thread-reservation=1 runtime-filters-memory=11.00MB
-|  max-parallelism=1 segment-costs=[61804500, 57851246, 0, 11760204]
+|  max-parallelism=1 segment-costs=[57851246, 61804500, 0, 11760204]
 PLAN-ROOT SINK
-|  output exprs: sum(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price), sum(tpcds_partitioned_parquet_snap.store_sales_0.ss_ext_sales_price), multiply(divide(CAST(sum(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price) AS DECIMAL(15,4)), CAST(sum(tpcds_partitioned_parquet_snap.store_sales_0.ss_ext_sales_price) AS DECIMAL(15,4))), CAST(100 AS DECIMAL(3,0)))
+|  output exprs: sum(tpcds_partitioned_parquet_snap.store_sales_0.ss_ext_sales_price), sum(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price), multiply(divide(CAST(sum(tpcds_partitioned_parquet_snap.store_sales_0.ss_ext_sales_price) AS DECIMAL(15,4)), CAST(sum(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price) AS DECIMAL(15,4))), CAST(100 AS DECIMAL(3,0)))
 |  mem-estimate=4.00MB mem-reservation=4.00MB spill-buffer=2.00MB thread-reservation=0 cost=3
 |
 00:SEQUENCE
@@ -224,145 +224,145 @@ PLAN-ROOT SINK
 |     in pipelines: 02(GETNEXT)
 |
 42:TOP-N [LIMIT=100]
-|  order by: sum(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price) ASC NULLS LAST, sum(tpcds_partitioned_parquet_snap.store_sales_0.ss_ext_sales_price) ASC NULLS LAST
+|  order by: sum(tpcds_partitioned_parquet_snap.store_sales_0.ss_ext_sales_price) ASC NULLS LAST, sum(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price) ASC NULLS LAST
 |  mem-estimate=32B mem-reservation=0B thread-reservation=0
 |  tuple-ids=26 row-size=32B cardinality=1 cost=0
-|  in pipelines: 42(GETNEXT), 26(OPEN)
+|  in pipelines: 42(GETNEXT), 24(OPEN)
 |
 41:NESTED LOOP JOIN [CROSS JOIN]
 |  mem-estimate=16B mem-reservation=0B thread-reservation=0
-|  tuple-ids=18,25 row-size=32B cardinality=1 cost=0
-|  in pipelines: 26(GETNEXT), 40(OPEN)
+|  tuple-ids=16,25 row-size=32B cardinality=1 cost=0
+|  in pipelines: 24(GETNEXT), 40(OPEN)
 |
 |--40:AGGREGATE [FINALIZE]
 |  |  output: sum(tpcds_partitioned_parquet_snap.store_sales_0.ss_ext_sales_price)
 |  |  mem-estimate=16.00KB mem-reservation=0B spill-buffer=2.00MB thread-reservation=0
 |  |  tuple-ids=25 row-size=16B cardinality=1 cost=27
-|  |  in pipelines: 40(GETNEXT), 27(OPEN)
+|  |  in pipelines: 40(GETNEXT), 25(OPEN)
 |  |
 |  39:HASH JOIN [INNER JOIN]
+|  |  hash predicates: tpcds_partitioned_parquet_snap.store_sales_0.ss_promo_sk = tpcds_partitioned_parquet_snap.promotion.p_promo_sk
+|  |  fk/pk conjuncts: tpcds_partitioned_parquet_snap.store_sales_0.ss_promo_sk = tpcds_partitioned_parquet_snap.promotion.p_promo_sk
+|  |  runtime filters: RF008[bloom] <- tpcds_partitioned_parquet_snap.promotion.p_promo_sk, RF009[min_max] <- tpcds_partitioned_parquet_snap.promotion.p_promo_sk
+|  |  mem-estimate=1.94MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0
+|  |  tuple-ids=17,19,20,21,22,23 row-size=91B cardinality=388 cost=1969
+|  |  in pipelines: 25(GETNEXT), 38(OPEN)
+|  |
+|  |--38:SCAN HDFS [tpcds_partitioned_parquet_snap.promotion]
+|  |     HDFS partitions=1/1 files=1 size=100.50KB
+|  |     predicates: tpcds_partitioned_parquet_snap.promotion.p_channel_dmail = 'Y' OR tpcds_partitioned_parquet_snap.promotion.p_channel_email = 'Y' OR tpcds_partitioned_parquet_snap.promotion.p_channel_tv = 'Y', tpcds_partitioned_parquet_snap.promotion.p_promo_sk IS NOT NULL
+|  |     stored statistics:
+|  |       table: rows=1.80K size=100.50KB
+|  |       columns: all
+|  |     extrapolated-rows=disabled max-scan-range-rows=1.80K
+|  |     parquet dictionary predicates: tpcds_partitioned_parquet_snap.promotion.p_promo_sk IS NOT NULL
+|  |     mem-estimate=16.00MB mem-reservation=32.00KB thread-reservation=0
+|  |     tuple-ids=23 row-size=43B cardinality=1.80K cost=282
+|  |     in pipelines: 38(GETNEXT)
+|  |
+|  37:HASH JOIN [INNER JOIN]
 |  |  hash predicates: tpcds_partitioned_parquet_snap.store_sales_0.ss_store_sk = s_store_sk
 |  |  fk/pk conjuncts: tpcds_partitioned_parquet_snap.store_sales_0.ss_store_sk = s_store_sk
 |  |  runtime filters: RF010[bloom] <- s_store_sk, RF011[min_max] <- s_store_sk
 |  |  mem-estimate=1.94MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0
-|  |  tuple-ids=19,21,22,23,24 row-size=44B cardinality=394 cost=2087
-|  |  in pipelines: 27(GETNEXT), 37(OPEN)
+|  |  tuple-ids=17,19,20,21,22 row-size=48B cardinality=388 cost=2056
+|  |  in pipelines: 25(GETNEXT), 35(OPEN)
 |  |
-|  |--38:SELECT
+|  |--36:SELECT
 |  |  |  predicates: s_store_sk IS NOT NULL
 |  |  |  mem-estimate=0B mem-reservation=0B thread-reservation=0
-|  |  |  tuple-ids=24 row-size=4B cardinality=34 cost=336
-|  |  |  in pipelines: 37(GETNEXT)
+|  |  |  tuple-ids=22 row-size=4B cardinality=34 cost=336
+|  |  |  in pipelines: 35(GETNEXT)
 |  |  |
-|  |  37:CTE CONSUMER [cte_suggestion_3]
+|  |  35:CTE CONSUMER [cte_suggestion_3]
 |  |     mem-estimate=4.00MB mem-reservation=4.00MB spill-buffer=2.00MB thread-reservation=0
-|  |     tuple-ids=24 row-size=8B cardinality=336 cost=0
-|  |     in pipelines: 37(GETNEXT)
+|  |     tuple-ids=22 row-size=8B cardinality=336 cost=0
+|  |     in pipelines: 35(GETNEXT)
 |  |
-|  36:HASH JOIN [INNER JOIN]
+|  34:HASH JOIN [INNER JOIN]
 |  |  hash predicates: tpcds_partitioned_parquet_snap.store_sales_0.ss_customer_sk = c_customer_sk
 |  |  fk/pk conjuncts: tpcds_partitioned_parquet_snap.store_sales_0.ss_customer_sk = c_customer_sk
 |  |  runtime filters: RF012[bloom] <- c_customer_sk, RF013[min_max] <- c_customer_sk
 |  |  mem-estimate=34.00MB mem-reservation=34.00MB spill-buffer=2.00MB thread-reservation=0
-|  |  tuple-ids=19,21,22,23 row-size=40B cardinality=7.73K cost=665471
-|  |  in pipelines: 27(GETNEXT), 34(OPEN)
+|  |  tuple-ids=17,19,20,21 row-size=44B cardinality=7.61K cost=663641
+|  |  in pipelines: 25(GETNEXT), 32(OPEN)
 |  |
-|  |--35:SELECT
+|  |--33:SELECT
 |  |  |  predicates: c_customer_sk IS NOT NULL
 |  |  |  mem-estimate=0B mem-reservation=0B thread-reservation=0
-|  |  |  tuple-ids=23 row-size=12B cardinality=545.30K cost=5452991
-|  |  |  in pipelines: 34(GETNEXT)
+|  |  |  tuple-ids=21 row-size=12B cardinality=545.30K cost=5452991
+|  |  |  in pipelines: 32(GETNEXT)
 |  |  |
-|  |  34:CTE CONSUMER [cte_suggestion_0]
+|  |  32:CTE CONSUMER [cte_suggestion_0]
 |  |     mem-estimate=4.00MB mem-reservation=4.00MB spill-buffer=2.00MB thread-reservation=0
-|  |     tuple-ids=23 row-size=16B cardinality=5.45M cost=0
-|  |     in pipelines: 34(GETNEXT)
+|  |     tuple-ids=21 row-size=16B cardinality=5.45M cost=0
+|  |     in pipelines: 32(GETNEXT)
 |  |
-|  33:HASH JOIN [INNER JOIN]
+|  31:HASH JOIN [INNER JOIN]
 |  |  hash predicates: tpcds_partitioned_parquet_snap.store_sales_0.ss_item_sk = i_item_sk
 |  |  fk/pk conjuncts: tpcds_partitioned_parquet_snap.store_sales_0.ss_item_sk = i_item_sk
 |  |  runtime filters: RF014[bloom] <- i_item_sk, RF015[min_max] <- i_item_sk
 |  |  mem-estimate=1.94MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0
-|  |  tuple-ids=19,21,22 row-size=28B cardinality=463.05K cost=11997149
-|  |  in pipelines: 27(GETNEXT), 31(OPEN)
+|  |  tuple-ids=17,19,20 row-size=32B cardinality=456.00K cost=11814459
+|  |  in pipelines: 25(GETNEXT), 29(OPEN)
 |  |
-|  |--32:SELECT
+|  |--30:SELECT
 |  |  |  predicates: i_item_sk IS NOT NULL
 |  |  |  mem-estimate=0B mem-reservation=0B thread-reservation=0
-|  |  |  tuple-ids=22 row-size=4B cardinality=3.59K cost=35915
-|  |  |  in pipelines: 31(GETNEXT)
+|  |  |  tuple-ids=20 row-size=4B cardinality=3.59K cost=35915
+|  |  |  in pipelines: 29(GETNEXT)
 |  |  |
-|  |  31:CTE CONSUMER [cte_suggestion_2]
+|  |  29:CTE CONSUMER [cte_suggestion_2]
 |  |     mem-estimate=4.00MB mem-reservation=4.00MB spill-buffer=2.00MB thread-reservation=0
-|  |     tuple-ids=22 row-size=22B cardinality=35.91K cost=0
-|  |     in pipelines: 31(GETNEXT)
+|  |     tuple-ids=20 row-size=22B cardinality=35.91K cost=0
+|  |     in pipelines: 29(GETNEXT)
 |  |
-|  30:HASH JOIN [INNER JOIN]
+|  28:HASH JOIN [INNER JOIN]
 |  |  hash predicates: tpcds_partitioned_parquet_snap.store_sales_0.ss_sold_date_sk = d_date_sk
 |  |  fk/pk conjuncts: tpcds_partitioned_parquet_snap.store_sales_0.ss_sold_date_sk = d_date_sk
 |  |  runtime filters: RF016[bloom] <- d_date_sk
 |  |  mem-estimate=1.94MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0
-|  |  tuple-ids=19,21 row-size=24B cardinality=46.43M cost=21174655
-|  |  in pipelines: 27(GETNEXT), 28(OPEN)
+|  |  tuple-ids=17,19 row-size=28B cardinality=45.72M cost=21046500
+|  |  in pipelines: 25(GETNEXT), 26(OPEN)
 |  |
-|  |--29:SELECT
+|  |--27:SELECT
 |  |  |  predicates: d_date_sk IS NOT NULL
 |  |  |  mem-estimate=0B mem-reservation=0B thread-reservation=0
-|  |  |  tuple-ids=21 row-size=4B cardinality=11 cost=108
-|  |  |  in pipelines: 28(GETNEXT)
+|  |  |  tuple-ids=19 row-size=4B cardinality=11 cost=108
+|  |  |  in pipelines: 26(GETNEXT)
 |  |  |
-|  |  28:CTE CONSUMER [cte_suggestion_1]
+|  |  26:CTE CONSUMER [cte_suggestion_1]
 |  |     mem-estimate=4.00MB mem-reservation=4.00MB spill-buffer=2.00MB thread-reservation=0
-|  |     tuple-ids=21 row-size=12B cardinality=108 cost=0
-|  |     in pipelines: 28(GETNEXT)
+|  |     tuple-ids=19 row-size=12B cardinality=108 cost=0
+|  |     in pipelines: 26(GETNEXT)
 |  |
-|  27:SCAN HDFS [tpcds_partitioned_parquet_snap.store_sales]
+|  25:SCAN HDFS [tpcds_partitioned_parquet_snap.store_sales]
 |     partition predicates: tpcds_partitioned_parquet_snap.store_sales_0.ss_sold_date_sk IS NOT NULL
 |     HDFS partitions=1823/1824 files=1823 size=389.69GB
-|     predicates: tpcds_partitioned_parquet_snap.store_sales_0.ss_customer_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales_0.ss_store_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales_0.ss_item_sk IS NOT NULL
-|     runtime filters: RF015[min_max] -> tpcds_partitioned_parquet_snap.store_sales_0.ss_item_sk, RF013[min_max] -> tpcds_partitioned_parquet_snap.store_sales_0.ss_customer_sk, RF011[min_max] -> tpcds_partitioned_parquet_snap.store_sales_0.ss_store_sk, RF016[bloom] -> tpcds_partitioned_parquet_snap.store_sales_0.ss_sold_date_sk, RF014[bloom] -> tpcds_partitioned_parquet_snap.store_sales_0.ss_item_sk, RF012[bloom] -> tpcds_partitioned_parquet_snap.store_sales_0.ss_customer_sk, RF010[bloom] -> tpcds_partitioned_parquet_snap.store_sales_0.ss_store_sk
+|     predicates: tpcds_partitioned_parquet_snap.store_sales_0.ss_customer_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales_0.ss_promo_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales_0.ss_store_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales_0.ss_item_sk IS NOT NULL
+|     runtime filters: RF015[min_max] -> tpcds_partitioned_parquet_snap.store_sales_0.ss_item_sk, RF013[min_max] -> tpcds_partitioned_parquet_snap.store_sales_0.ss_customer_sk, RF011[min_max] -> tpcds_partitioned_parquet_snap.store_sales_0.ss_store_sk, RF009[min_max] -> tpcds_partitioned_parquet_snap.store_sales_0.ss_promo_sk, RF016[bloom] -> tpcds_partitioned_parquet_snap.store_sales_0.ss_sold_date_sk, RF014[bloom] -> tpcds_partitioned_parquet_snap.store_sales_0.ss_item_sk, RF012[bloom] -> tpcds_partitioned_parquet_snap.store_sales_0.ss_customer_sk, RF010[bloom] -> tpcds_partitioned_parquet_snap.store_sales_0.ss_store_sk, RF008[bloom] -> tpcds_partitioned_parquet_snap.store_sales_0.ss_promo_sk
 |     stored statistics:
 |       table: rows=8.64G size=389.90GB
 |       partitions: 1823/1823 rows=8.25G
 |       columns: all
 |     extrapolated-rows=disabled max-scan-range-rows=12.22M est-scan-range=11(filtered from 1823)
-|     parquet dictionary predicates: tpcds_partitioned_parquet_snap.store_sales_0.ss_customer_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales_0.ss_store_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales_0.ss_item_sk IS NOT NULL
+|     parquet dictionary predicates: tpcds_partitioned_parquet_snap.store_sales_0.ss_customer_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales_0.ss_promo_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales_0.ss_store_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales_0.ss_item_sk IS NOT NULL
 |     mem-estimate=16.00MB mem-reservation=512.00KB thread-reservation=0
-|     tuple-ids=19 row-size=20B cardinality=49.75M(filtered from 7.70G) cost=18522507
-|     in pipelines: 27(GETNEXT)
+|     tuple-ids=17 row-size=24B cardinality=49.75M(filtered from 7.58G) cost=22786216
+|     in pipelines: 25(GETNEXT)
 |
-26:AGGREGATE [FINALIZE]
+24:AGGREGATE [FINALIZE]
 |  output: sum(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price)
 |  mem-estimate=16.00KB mem-reservation=0B spill-buffer=2.00MB thread-reservation=0
-|  tuple-ids=18 row-size=16B cardinality=1 cost=27
-|  in pipelines: 26(GETNEXT), 11(OPEN)
-|
-25:HASH JOIN [INNER JOIN]
-|  hash predicates: tpcds_partitioned_parquet_snap.store_sales.ss_promo_sk = tpcds_partitioned_parquet_snap.promotion.p_promo_sk
-|  fk/pk conjuncts: tpcds_partitioned_parquet_snap.store_sales.ss_promo_sk = tpcds_partitioned_parquet_snap.promotion.p_promo_sk
-|  runtime filters: RF000[bloom] <- tpcds_partitioned_parquet_snap.promotion.p_promo_sk, RF001[min_max] <- tpcds_partitioned_parquet_snap.promotion.p_promo_sk
-|  mem-estimate=1.94MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0
-|  tuple-ids=10,12,13,14,15,16 row-size=91B cardinality=388 cost=1969
-|  in pipelines: 11(GETNEXT), 24(OPEN)
-|
-|--24:SCAN HDFS [tpcds_partitioned_parquet_snap.promotion]
-|     HDFS partitions=1/1 files=1 size=100.50KB
-|     predicates: tpcds_partitioned_parquet_snap.promotion.p_channel_dmail = 'Y' OR tpcds_partitioned_parquet_snap.promotion.p_channel_email = 'Y' OR tpcds_partitioned_parquet_snap.promotion.p_channel_tv = 'Y', tpcds_partitioned_parquet_snap.promotion.p_promo_sk IS NOT NULL
-|     stored statistics:
-|       table: rows=1.80K size=100.50KB
-|       columns: all
-|     extrapolated-rows=disabled max-scan-range-rows=1.80K
-|     parquet dictionary predicates: tpcds_partitioned_parquet_snap.promotion.p_promo_sk IS NOT NULL
-|     mem-estimate=16.00MB mem-reservation=32.00KB thread-reservation=0
-|     tuple-ids=16 row-size=43B cardinality=1.80K cost=282
-|     in pipelines: 24(GETNEXT)
+|  tuple-ids=16 row-size=16B cardinality=1 cost=27
+|  in pipelines: 24(GETNEXT), 11(OPEN)
 |
 23:HASH JOIN [INNER JOIN]
 |  hash predicates: tpcds_partitioned_parquet_snap.store_sales.ss_store_sk = s_store_sk
 |  fk/pk conjuncts: tpcds_partitioned_parquet_snap.store_sales.ss_store_sk = s_store_sk
-|  runtime filters: RF002[bloom] <- s_store_sk, RF003[min_max] <- s_store_sk
+|  runtime filters: RF000[bloom] <- s_store_sk, RF001[min_max] <- s_store_sk
 |  mem-estimate=1.94MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0
-|  tuple-ids=10,12,13,14,15 row-size=48B cardinality=388 cost=2056
+|  tuple-ids=10,12,13,14,15 row-size=44B cardinality=394 cost=2087
 |  in pipelines: 11(GETNEXT), 21(OPEN)
 |
 |--22:SELECT
@@ -379,9 +379,9 @@ PLAN-ROOT SINK
 20:HASH JOIN [INNER JOIN]
 |  hash predicates: tpcds_partitioned_parquet_snap.store_sales.ss_customer_sk = c_customer_sk
 |  fk/pk conjuncts: tpcds_partitioned_parquet_snap.store_sales.ss_customer_sk = c_customer_sk
-|  runtime filters: RF004[bloom] <- c_customer_sk, RF005[min_max] <- c_customer_sk
+|  runtime filters: RF002[bloom] <- c_customer_sk, RF003[min_max] <- c_customer_sk
 |  mem-estimate=34.00MB mem-reservation=34.00MB spill-buffer=2.00MB thread-reservation=0
-|  tuple-ids=10,12,13,14 row-size=44B cardinality=7.61K cost=663641
+|  tuple-ids=10,12,13,14 row-size=40B cardinality=7.73K cost=665471
 |  in pipelines: 11(GETNEXT), 18(OPEN)
 |
 |--19:SELECT
@@ -398,9 +398,9 @@ PLAN-ROOT SINK
 17:HASH JOIN [INNER JOIN]
 |  hash predicates: tpcds_partitioned_parquet_snap.store_sales.ss_item_sk = i_item_sk
 |  fk/pk conjuncts: tpcds_partitioned_parquet_snap.store_sales.ss_item_sk = i_item_sk
-|  runtime filters: RF006[bloom] <- i_item_sk, RF007[min_max] <- i_item_sk
+|  runtime filters: RF004[bloom] <- i_item_sk, RF005[min_max] <- i_item_sk
 |  mem-estimate=1.94MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0
-|  tuple-ids=10,12,13 row-size=32B cardinality=456.00K cost=11814459
+|  tuple-ids=10,12,13 row-size=28B cardinality=463.05K cost=11997149
 |  in pipelines: 11(GETNEXT), 15(OPEN)
 |
 |--16:SELECT
@@ -417,9 +417,9 @@ PLAN-ROOT SINK
 14:HASH JOIN [INNER JOIN]
 |  hash predicates: tpcds_partitioned_parquet_snap.store_sales.ss_sold_date_sk = d_date_sk
 |  fk/pk conjuncts: tpcds_partitioned_parquet_snap.store_sales.ss_sold_date_sk = d_date_sk
-|  runtime filters: RF008[bloom] <- d_date_sk
+|  runtime filters: RF006[bloom] <- d_date_sk
 |  mem-estimate=1.94MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0
-|  tuple-ids=10,12 row-size=28B cardinality=45.72M cost=21046500
+|  tuple-ids=10,12 row-size=24B cardinality=46.43M cost=21174655
 |  in pipelines: 11(GETNEXT), 12(OPEN)
 |
 |--13:SELECT
@@ -436,24 +436,42 @@ PLAN-ROOT SINK
 11:SCAN HDFS [tpcds_partitioned_parquet_snap.store_sales]
    partition predicates: tpcds_partitioned_parquet_snap.store_sales.ss_sold_date_sk IS NOT NULL
    HDFS partitions=1823/1824 files=1823 size=389.69GB
-   predicates: tpcds_partitioned_parquet_snap.store_sales.ss_customer_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales.ss_promo_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales.ss_store_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales.ss_item_sk IS NOT NULL
-   runtime filters: RF007[min_max] -> tpcds_partitioned_parquet_snap.store_sales.ss_item_sk, RF005[min_max] -> tpcds_partitioned_parquet_snap.store_sales.ss_customer_sk, RF003[min_max] -> tpcds_partitioned_parquet_snap.store_sales.ss_store_sk, RF001[min_max] -> tpcds_partitioned_parquet_snap.store_sales.ss_promo_sk, RF008[bloom] -> tpcds_partitioned_parquet_snap.store_sales.ss_sold_date_sk, RF006[bloom] -> tpcds_partitioned_parquet_snap.store_sales.ss_item_sk, RF004[bloom] -> tpcds_partitioned_parquet_snap.store_sales.ss_customer_sk, RF002[bloom] -> tpcds_partitioned_parquet_snap.store_sales.ss_store_sk, RF000[bloom] -> tpcds_partitioned_parquet_snap.store_sales.ss_promo_sk
+   predicates: tpcds_partitioned_parquet_snap.store_sales.ss_customer_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales.ss_store_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales.ss_item_sk IS NOT NULL
+   runtime filters: RF005[min_max] -> tpcds_partitioned_parquet_snap.store_sales.ss_item_sk, RF003[min_max] -> tpcds_partitioned_parquet_snap.store_sales.ss_customer_sk, RF001[min_max] -> tpcds_partitioned_parquet_snap.store_sales.ss_store_sk, RF006[bloom] -> tpcds_partitioned_parquet_snap.store_sales.ss_sold_date_sk, RF004[bloom] -> tpcds_partitioned_parquet_snap.store_sales.ss_item_sk, RF002[bloom] -> tpcds_partitioned_parquet_snap.store_sales.ss_customer_sk, RF000[bloom] -> tpcds_partitioned_parquet_snap.store_sales.ss_store_sk
    stored statistics:
      table: rows=8.64G size=389.90GB
      partitions: 1823/1823 rows=8.25G
      columns: all
    extrapolated-rows=disabled max-scan-range-rows=12.22M est-scan-range=11(filtered from 1823)
-   parquet dictionary predicates: tpcds_partitioned_parquet_snap.store_sales.ss_customer_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales.ss_promo_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales.ss_store_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales.ss_item_sk IS NOT NULL
+   parquet dictionary predicates: tpcds_partitioned_parquet_snap.store_sales.ss_customer_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales.ss_store_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales.ss_item_sk IS NOT NULL
    mem-estimate=16.00MB mem-reservation=512.00KB thread-reservation=0
-   tuple-ids=10 row-size=24B cardinality=49.75M(filtered from 7.58G) cost=22786216
+   tuple-ids=10 row-size=20B cardinality=49.75M(filtered from 7.70G) cost=18522507
    in pipelines: 11(GETNEXT)
 ---- DISTRIBUTEDPLAN
 Max Per-Host Resource Reservation: Memory=112.98MB Threads=33
 Per-Host Resource Estimates: Memory=268MB
 ImpalaSequence
   ImpalaSortRel(sort0=[$0], sort1=[$1], dir0=[ASC], dir1=[ASC], fetch=[100:TINYINT])
-    ImpalaProjectRel(PROMOTIONS=[$0], TOTAL=[$1], EXPR$2=[*(/(EXPLICIT_CAST($0), EXPLICIT_CAST($1)), 100:DECIMAL(3, 0))])
+    ImpalaProjectRel(PROMOTIONS=[$1], TOTAL=[$0], EXPR$2=[*(/(EXPLICIT_CAST($1), EXPLICIT_CAST($0)), 100:DECIMAL(3, 0))])
       ImpalaJoinRel(condition=[true], joinType=[inner])
+        ImpalaAggRel(group=[{}], TOTAL=[SUM($0)])
+          ImpalaProjectRel(ss_ext_sales_price=[$3])
+            ImpalaJoinRel(condition=[=($2, $10)], joinType=[inner])
+              ImpalaJoinRel(condition=[=($1, $7)], joinType=[inner])
+                ImpalaJoinRel(condition=[=($0, $6)], joinType=[inner])
+                  ImpalaJoinRel(condition=[=($4, $5)], joinType=[inner])
+                    ImpalaFilterRel(condition=[AND(IS NOT NULL($4), IS NOT NULL($0), IS NOT NULL($1), IS NOT NULL($2))])
+                      ImpalaProjectRel(ss_item_sk=[$1], ss_customer_sk=[$2], ss_store_sk=[$6], ss_ext_sales_price=[$14], ss_sold_date_sk=[$22])
+                        ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
+                    ImpalaFilterRel(condition=[IS NOT NULL($0)])
+                      ImpalaCTEConsumer(cteName=[cte_suggestion_1])
+                  ImpalaFilterRel(condition=[IS NOT NULL($0)])
+                    ImpalaCTEConsumer(cteName=[cte_suggestion_2])
+                ImpalaProjectRel(c_customer_sk=[$0], ca_address_sk=[$2], ca_address_sk0=[$2])
+                  ImpalaFilterRel(condition=[IS NOT NULL($0)])
+                    ImpalaCTEConsumer(cteName=[cte_suggestion_0])
+              ImpalaFilterRel(condition=[IS NOT NULL($0)])
+                ImpalaCTEConsumer(cteName=[cte_suggestion_3])
         ImpalaAggRel(group=[{}], PROMOTIONS=[SUM($0)])
           ImpalaProjectRel(ss_ext_sales_price=[$4])
             ImpalaJoinRel(condition=[=($3, $12)], joinType=[inner])
@@ -477,24 +495,6 @@ ImpalaSequence
                 ImpalaFilterRel(condition=[AND(OR(=($1, _UTF-8'Y'), =($2, _UTF-8'Y'), =($3, _UTF-8'Y')), IS NOT NULL($0))])
                   ImpalaProjectRel(p_promo_sk=[$0], p_channel_dmail=[$8], p_channel_email=[$9], p_channel_tv=[$11])
                     ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, promotion]])
-        ImpalaAggRel(group=[{}], TOTAL=[SUM($0)])
-          ImpalaProjectRel(ss_ext_sales_price=[$3])
-            ImpalaJoinRel(condition=[=($2, $10)], joinType=[inner])
-              ImpalaJoinRel(condition=[=($1, $7)], joinType=[inner])
-                ImpalaJoinRel(condition=[=($0, $6)], joinType=[inner])
-                  ImpalaJoinRel(condition=[=($4, $5)], joinType=[inner])
-                    ImpalaFilterRel(condition=[AND(IS NOT NULL($4), IS NOT NULL($0), IS NOT NULL($1), IS NOT NULL($2))])
-                      ImpalaProjectRel(ss_item_sk=[$1], ss_customer_sk=[$2], ss_store_sk=[$6], ss_ext_sales_price=[$14], ss_sold_date_sk=[$22])
-                        ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
-                    ImpalaFilterRel(condition=[IS NOT NULL($0)])
-                      ImpalaCTEConsumer(cteName=[cte_suggestion_1])
-                  ImpalaFilterRel(condition=[IS NOT NULL($0)])
-                    ImpalaCTEConsumer(cteName=[cte_suggestion_2])
-                ImpalaProjectRel(c_customer_sk=[$0], ca_address_sk=[$2], ca_address_sk0=[$2])
-                  ImpalaFilterRel(condition=[IS NOT NULL($0)])
-                    ImpalaCTEConsumer(cteName=[cte_suggestion_0])
-              ImpalaFilterRel(condition=[IS NOT NULL($0)])
-                ImpalaCTEConsumer(cteName=[cte_suggestion_3])
   ImpalaCTEProducer(readType=[EAGER], writeType=[EAGER], cteName=[cte_suggestion_2])
     ImpalaProjectRel(i_item_sk=[$0])
       ImpalaFilterRel(condition=[=($1, _UTF-8'Jewelry')])
@@ -519,28 +519,28 @@ ImpalaSequence
       ImpalaFilterRel(condition=[AND(=($1, 1998), =($2, 11))])
         ImpalaProjectRel(d_date_sk=[$0], d_year=[$6], d_moy=[$8])
           ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
-F08:PLAN FRAGMENT [UNPARTITIONED] hosts=1 instances=1
+F06:PLAN FRAGMENT [UNPARTITIONED] hosts=1 instances=1
 |  Per-Instance Resources: mem-estimate=4.00MB mem-reservation=4.00MB thread-reservation=1
 |  max-parallelism=1 segment-costs=[30, 0, 3] cpu-comparison-result=175 [max(1 (self) vs 175 (sum children))]
 PLAN-ROOT SINK
-|  output exprs: sum(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price), sum(tpcds_partitioned_parquet_snap.store_sales_0.ss_ext_sales_price), multiply(divide(CAST(sum(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price) AS DECIMAL(15,4)), CAST(sum(tpcds_partitioned_parquet_snap.store_sales_0.ss_ext_sales_price) AS DECIMAL(15,4))), CAST(100 AS DECIMAL(3,0)))
+|  output exprs: sum(tpcds_partitioned_parquet_snap.store_sales_0.ss_ext_sales_price), sum(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price), multiply(divide(CAST(sum(tpcds_partitioned_parquet_snap.store_sales_0.ss_ext_sales_price) AS DECIMAL(15,4)), CAST(sum(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price) AS DECIMAL(15,4))), CAST(100 AS DECIMAL(3,0)))
 |  mem-estimate=4.00MB mem-reservation=4.00MB spill-buffer=2.00MB thread-reservation=0 cost=3
 |
 42:TOP-N [LIMIT=100]
-|  order by: sum(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price) ASC NULLS LAST, sum(tpcds_partitioned_parquet_snap.store_sales_0.ss_ext_sales_price) ASC NULLS LAST
+|  order by: sum(tpcds_partitioned_parquet_snap.store_sales_0.ss_ext_sales_price) ASC NULLS LAST, sum(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price) ASC NULLS LAST
 |  mem-estimate=32B mem-reservation=0B thread-reservation=0
 |  tuple-ids=26 row-size=32B cardinality=1 cost=0
-|  in pipelines: 42(GETNEXT), 51(OPEN)
+|  in pipelines: 42(GETNEXT), 49(OPEN)
 |
 41:NESTED LOOP JOIN [CROSS JOIN, BROADCAST]
 |  join table id: 00
 |  mem-estimate=0B mem-reservation=0B thread-reservation=0
-|  tuple-ids=18,25 row-size=32B cardinality=1 cost=0
-|  in pipelines: 51(GETNEXT), 58(OPEN)
+|  tuple-ids=16,25 row-size=32B cardinality=1 cost=0
+|  in pipelines: 49(GETNEXT), 58(OPEN)
 |
 |--F22:PLAN FRAGMENT [UNPARTITIONED] hosts=1 instances=1
 |  |  Per-Instance Resources: mem-estimate=16.02KB mem-reservation=0B thread-reservation=1
-|  |  max-parallelism=1 segment-costs=[0] cpu-comparison-result=82 [max(1 (self) vs 82 (sum children))]
+|  |  max-parallelism=1 segment-costs=[0] cpu-comparison-result=93 [max(1 (self) vs 93 (sum children))]
 |  JOIN BUILD
 |  |  join-table-id=00 plan-id=01 cohort-id=01
 |  |  mem-estimate=16B mem-reservation=0B thread-reservation=0 cost=0
@@ -552,7 +552,7 @@ PLAN-ROOT SINK
 |  |
 |  F15:PLAN FRAGMENT [UNPARTITIONED] hosts=1 instances=1
 |  Per-Instance Resources: mem-estimate=96.00KB mem-reservation=0B thread-reservation=1
-|  max-parallelism=1 segment-costs=[30, 1] cpu-comparison-result=82 [max(1 (self) vs 82 (sum children))]
+|  max-parallelism=1 segment-costs=[30, 1] cpu-comparison-result=93 [max(1 (self) vs 93 (sum children))]
 |  58:AGGREGATE [FINALIZE]
 |  |  output: sum:merge(tpcds_partitioned_parquet_snap.store_sales_0.ss_ext_sales_price)
 |  |  mem-estimate=16.00KB mem-reservation=0B spill-buffer=2.00MB thread-reservation=0
@@ -564,49 +564,94 @@ PLAN-ROOT SINK
 |  |  tuple-ids=25 row-size=16B cardinality=120 cost=22
 |  |  in pipelines: 40(GETNEXT)
 |  |
-|  F13:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.store_sales_0.ss_customer_sk)] hosts=10 instances=10 (adjusted from 120)
-|  Per-Instance Resources: mem-estimate=1.64MB mem-reservation=0B thread-reservation=1
-|  max-parallelism=10 segment-costs=[267418, 185] cpu-comparison-result=82 [max(20 (self) vs 82 (sum children))]
+|  F14:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.store_sales_0.ss_promo_sk)] hosts=10 instances=10 (adjusted from 120)
+|  Per-Instance Resources: mem-estimate=275.47KB mem-reservation=0B thread-reservation=1
+|  max-parallelism=10 segment-costs=[381, 185] cpu-comparison-result=93 [max(30 (self) vs 93 (sum children))]
 |  40:AGGREGATE
 |  |  output: sum(tpcds_partitioned_parquet_snap.store_sales_0.ss_ext_sales_price)
 |  |  mem-estimate=16.00KB mem-reservation=0B spill-buffer=2.00MB thread-reservation=0
 |  |  tuple-ids=25 row-size=16B cardinality=120 cost=27
-|  |  in pipelines: 40(GETNEXT), 27(OPEN)
+|  |  in pipelines: 40(GETNEXT), 25(OPEN)
 |  |
-|  39:HASH JOIN [INNER JOIN, BROADCAST]
+|  39:HASH JOIN [INNER JOIN, PARTITIONED]
 |  |  hash-table-id=01
+|  |  hash predicates: tpcds_partitioned_parquet_snap.store_sales_0.ss_promo_sk = tpcds_partitioned_parquet_snap.promotion.p_promo_sk
+|  |  fk/pk conjuncts: tpcds_partitioned_parquet_snap.store_sales_0.ss_promo_sk = tpcds_partitioned_parquet_snap.promotion.p_promo_sk
+|  |  mem-estimate=0B mem-reservation=0B spill-buffer=64.00KB thread-reservation=0
+|  |  tuple-ids=17,19,20,21,22,23 row-size=91B cardinality=388 cost=169
+|  |  in pipelines: 25(GETNEXT), 38(OPEN)
+|  |
+|  |--F23:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.store_sales_0.ss_promo_sk)] hosts=10 instances=10 (adjusted from 120)
+|  |  |  Per-Instance Resources: mem-estimate=3.06MB mem-reservation=2.94MB thread-reservation=1 runtime-filters-memory=1.00MB
+|  |  |  max-parallelism=10 segment-costs=[2356]
+|  |  JOIN BUILD
+|  |  |  join-table-id=01 plan-id=02 cohort-id=02
+|  |  |  build expressions: tpcds_partitioned_parquet_snap.promotion.p_promo_sk
+|  |  |  runtime filters: RF010[bloom] <- tpcds_partitioned_parquet_snap.promotion.p_promo_sk, RF011[min_max] <- tpcds_partitioned_parquet_snap.promotion.p_promo_sk
+|  |  |  mem-estimate=1.94MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0 cost=1800
+|  |  |
+|  |  56:EXCHANGE [HASH(tpcds_partitioned_parquet_snap.promotion.p_promo_sk)]
+|  |  |  mem-estimate=122.59KB mem-reservation=0B thread-reservation=0
+|  |  |  tuple-ids=23 row-size=43B cardinality=1.80K cost=556
+|  |  |  in pipelines: 38(GETNEXT)
+|  |  |
+|  |  F13:PLAN FRAGMENT [RANDOM] hosts=1 instances=1
+|  |  Per-Instance Resources: mem-estimate=17.84MB mem-reservation=32.00KB thread-reservation=1
+|  |  max-parallelism=1 segment-costs=[6193]
+|  |  38:SCAN HDFS [tpcds_partitioned_parquet_snap.promotion, RANDOM]
+|  |     HDFS partitions=1/1 files=1 size=100.50KB
+|  |     predicates: tpcds_partitioned_parquet_snap.promotion.p_channel_dmail = 'Y' OR tpcds_partitioned_parquet_snap.promotion.p_channel_email = 'Y' OR tpcds_partitioned_parquet_snap.promotion.p_channel_tv = 'Y', tpcds_partitioned_parquet_snap.promotion.p_promo_sk IS NOT NULL
+|  |     stored statistics:
+|  |       table: rows=1.80K size=100.50KB
+|  |       columns: all
+|  |     extrapolated-rows=disabled max-scan-range-rows=1.80K
+|  |     parquet dictionary predicates: tpcds_partitioned_parquet_snap.promotion.p_promo_sk IS NOT NULL
+|  |     mem-estimate=16.00MB mem-reservation=32.00KB thread-reservation=0
+|  |     tuple-ids=23 row-size=43B cardinality=1.80K cost=282
+|  |     in pipelines: 38(GETNEXT)
+|  |
+|  55:EXCHANGE [HASH(tpcds_partitioned_parquet_snap.store_sales_0.ss_promo_sk)]
+|  |  mem-estimate=259.47KB mem-reservation=0B thread-reservation=0
+|  |  tuple-ids=17,19,20,21,22 row-size=48B cardinality=388 cost=185
+|  |  in pipelines: 25(GETNEXT)
+|  |
+|  F11:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.store_sales_0.ss_customer_sk)] hosts=10 instances=10 (adjusted from 120)
+|  Per-Instance Resources: mem-estimate=4.48MB mem-reservation=0B thread-reservation=1
+|  max-parallelism=10 segment-costs=[273907]
+|  37:HASH JOIN [INNER JOIN, BROADCAST]
+|  |  hash-table-id=02
 |  |  hash predicates: tpcds_partitioned_parquet_snap.store_sales_0.ss_store_sk = s_store_sk
 |  |  fk/pk conjuncts: tpcds_partitioned_parquet_snap.store_sales_0.ss_store_sk = s_store_sk
 |  |  mem-estimate=0B mem-reservation=0B spill-buffer=64.00KB thread-reservation=0
-|  |  tuple-ids=19,21,22,23,24 row-size=44B cardinality=394 cost=2053
-|  |  in pipelines: 27(GETNEXT), 04(OPEN)
+|  |  tuple-ids=17,19,20,21,22 row-size=48B cardinality=388 cost=2022
+|  |  in pipelines: 25(GETNEXT), 04(OPEN)
 |  |
-|  |--F23:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.store_sales_0.ss_customer_sk)] hosts=10 instances=10
+|  |--F24:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.store_sales_0.ss_customer_sk)] hosts=10 instances=10
 |  |  |  Per-Instance Resources: mem-estimate=2.95MB mem-reservation=2.94MB thread-reservation=1 runtime-filters-memory=1.00MB
 |  |  |  max-parallelism=10 segment-costs=[74]
 |  |  JOIN BUILD
-|  |  |  join-table-id=01 plan-id=02 cohort-id=02
+|  |  |  join-table-id=02 plan-id=03 cohort-id=02
 |  |  |  build expressions: s_store_sk
 |  |  |  runtime filters: RF012[bloom] <- s_store_sk, RF013[min_max] <- s_store_sk
 |  |  |  mem-estimate=1.94MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0 cost=34
 |  |  |
-|  |  56:EXCHANGE [BROADCAST]
+|  |  54:EXCHANGE [BROADCAST]
 |  |  |  mem-estimate=16.00KB mem-reservation=0B thread-reservation=0
-|  |  |  tuple-ids=24 row-size=4B cardinality=34 cost=40
+|  |  |  tuple-ids=22 row-size=4B cardinality=34 cost=40
 |  |  |  in pipelines: 04(GETNEXT)
 |  |  |
-|  |  F14:PLAN FRAGMENT [RANDOM] hosts=1 instances=1
+|  |  F12:PLAN FRAGMENT [RANDOM] hosts=1 instances=1
 |  |  Per-Instance Resources: mem-estimate=4.03MB mem-reservation=4.00MB thread-reservation=1
 |  |  max-parallelism=1 segment-costs=[337]
-|  |  38:SELECT
+|  |  36:SELECT
 |  |  |  predicates: s_store_sk IS NOT NULL
 |  |  |  mem-estimate=0B mem-reservation=0B thread-reservation=0
-|  |  |  tuple-ids=24 row-size=4B cardinality=34 cost=336
+|  |  |  tuple-ids=22 row-size=4B cardinality=34 cost=336
 |  |  |  in pipelines: 04(GETNEXT)
 |  |  |
-|  |  37:CTE CONSUMER [cte_suggestion_3]
+|  |  35:CTE CONSUMER [cte_suggestion_3]
 |  |  |  mem-estimate=4.00MB mem-reservation=4.00MB spill-buffer=2.00MB thread-reservation=0
-|  |  |  tuple-ids=24 row-size=8B cardinality=336 cost=0
+|  |  |  tuple-ids=22 row-size=8B cardinality=336 cost=0
 |  |  |  in pipelines: 04(GETNEXT)
 |  |  |
 |  |  F17:PLAN FRAGMENT [RANDOM] hosts=1 instances=1
@@ -630,40 +675,40 @@ PLAN-ROOT SINK
 |  |     tuple-ids=2 row-size=8B cardinality=336 cost=193
 |  |     in pipelines: 04(GETNEXT)
 |  |
-|  36:HASH JOIN [INNER JOIN, PARTITIONED]
-|  |  hash-table-id=02
+|  34:HASH JOIN [INNER JOIN, PARTITIONED]
+|  |  hash-table-id=03
 |  |  hash predicates: tpcds_partitioned_parquet_snap.store_sales_0.ss_customer_sk = c_customer_sk
 |  |  fk/pk conjuncts: tpcds_partitioned_parquet_snap.store_sales_0.ss_customer_sk = c_customer_sk
 |  |  mem-estimate=0B mem-reservation=0B spill-buffer=128.00KB thread-reservation=0
-|  |  tuple-ids=19,21,22,23 row-size=40B cardinality=7.73K cost=120172
-|  |  in pipelines: 27(GETNEXT), 06(OPEN)
+|  |  tuple-ids=17,19,20,21 row-size=44B cardinality=7.61K cost=118342
+|  |  in pipelines: 25(GETNEXT), 06(OPEN)
 |  |
-|  |--F24:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.store_sales_0.ss_customer_sk)] hosts=10 instances=10 (adjusted from 120)
+|  |--F25:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.store_sales_0.ss_customer_sk)] hosts=10 instances=10 (adjusted from 120)
 |  |  |  Per-Instance Resources: mem-estimate=4.66MB mem-reservation=3.88MB thread-reservation=1 runtime-filters-memory=1.00MB
 |  |  |  max-parallelism=10 segment-costs=[635982] cpu-comparison-result=40 [max(40 (self) vs 20 (sum children))]
 |  |  JOIN BUILD
-|  |  |  join-table-id=02 plan-id=03 cohort-id=02
+|  |  |  join-table-id=03 plan-id=04 cohort-id=02
 |  |  |  build expressions: c_customer_sk
 |  |  |  runtime filters: RF014[bloom] <- c_customer_sk, RF015[min_max] <- c_customer_sk
 |  |  |  mem-estimate=2.88MB mem-reservation=2.88MB spill-buffer=128.00KB thread-reservation=0 cost=545299
 |  |  |
-|  |  55:EXCHANGE [HASH(c_customer_sk)]
+|  |  53:EXCHANGE [HASH(c_customer_sk)]
 |  |  |  mem-estimate=799.02KB mem-reservation=0B thread-reservation=0
-|  |  |  tuple-ids=23 row-size=12B cardinality=545.30K cost=90683
+|  |  |  tuple-ids=21 row-size=12B cardinality=545.30K cost=90683
 |  |  |  in pipelines: 06(GETNEXT)
 |  |  |
-|  |  F12:PLAN FRAGMENT [RANDOM] hosts=10 instances=10
+|  |  F10:PLAN FRAGMENT [RANDOM] hosts=10 instances=10
 |  |  Per-Instance Resources: mem-estimate=4.62MB mem-reservation=4.00MB thread-reservation=1
 |  |  max-parallelism=10 segment-costs=[6155336]
-|  |  35:SELECT
+|  |  33:SELECT
 |  |  |  predicates: c_customer_sk IS NOT NULL
 |  |  |  mem-estimate=0B mem-reservation=0B thread-reservation=0
-|  |  |  tuple-ids=23 row-size=12B cardinality=545.30K cost=5452991
+|  |  |  tuple-ids=21 row-size=12B cardinality=545.30K cost=5452991
 |  |  |  in pipelines: 06(GETNEXT)
 |  |  |
-|  |  34:CTE CONSUMER [cte_suggestion_0]
+|  |  32:CTE CONSUMER [cte_suggestion_0]
 |  |  |  mem-estimate=4.00MB mem-reservation=4.00MB spill-buffer=2.00MB thread-reservation=0
-|  |  |  tuple-ids=23 row-size=16B cardinality=5.45M cost=0
+|  |  |  tuple-ids=21 row-size=16B cardinality=5.45M cost=0
 |  |  |  in pipelines: 06(GETNEXT)
 |  |  |
 |  |  F20:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.customer.c_current_addr_sk)] hosts=10 instances=10
@@ -688,7 +733,7 @@ PLAN-ROOT SINK
 |  |  |  JOIN BUILD
 |  |  |  |  join-table-id=08 plan-id=09 cohort-id=03
 |  |  |  |  build expressions: tpcds_partitioned_parquet_snap.customer_address.ca_address_sk
-|  |  |  |  runtime filters: RF010[bloom] <- tpcds_partitioned_parquet_snap.customer_address.ca_address_sk, RF011[min_max] <- tpcds_partitioned_parquet_snap.customer_address.ca_address_sk
+|  |  |  |  runtime filters: RF008[bloom] <- tpcds_partitioned_parquet_snap.customer_address.ca_address_sk, RF009[min_max] <- tpcds_partitioned_parquet_snap.customer_address.ca_address_sk
 |  |  |  |  mem-estimate=8.50MB mem-reservation=8.50MB spill-buffer=512.00KB thread-reservation=0 cost=2425043
 |  |  |  |
 |  |  |  61:EXCHANGE [HASH(tpcds_partitioned_parquet_snap.customer_address.ca_address_sk)]
@@ -724,7 +769,7 @@ PLAN-ROOT SINK
 |  |  06:SCAN HDFS [tpcds_partitioned_parquet_snap.customer, RANDOM]
 |  |     HDFS partitions=1/1 files=1 size=1.55GB
 |  |     predicates: tpcds_partitioned_parquet_snap.customer.c_current_addr_sk IS NOT NULL
-|  |     runtime filters: RF011[min_max] -> tpcds_partitioned_parquet_snap.customer.c_current_addr_sk, RF010[bloom] -> tpcds_partitioned_parquet_snap.customer.c_current_addr_sk
+|  |     runtime filters: RF009[min_max] -> tpcds_partitioned_parquet_snap.customer.c_current_addr_sk, RF008[bloom] -> tpcds_partitioned_parquet_snap.customer.c_current_addr_sk
 |  |     stored statistics:
 |  |       table: rows=30.00M size=1.55GB
 |  |       columns: all
@@ -734,49 +779,49 @@ PLAN-ROOT SINK
 |  |     tuple-ids=4 row-size=8B cardinality=5.45M(filtered from 30.00M) cost=4299000
 |  |     in pipelines: 06(GETNEXT)
 |  |
-|  54:EXCHANGE [HASH(tpcds_partitioned_parquet_snap.store_sales_0.ss_customer_sk)]
-|  |  mem-estimate=1.63MB mem-reservation=0B thread-reservation=0
-|  |  tuple-ids=19,21,22 row-size=28B cardinality=463.05K cost=145166
-|  |  in pipelines: 27(GETNEXT)
+|  52:EXCHANGE [HASH(tpcds_partitioned_parquet_snap.store_sales_0.ss_customer_sk)]
+|  |  mem-estimate=1.82MB mem-reservation=0B thread-reservation=0
+|  |  tuple-ids=17,19,20 row-size=32B cardinality=456.00K cost=151345
+|  |  in pipelines: 25(GETNEXT)
 |  |
-|  F09:PLAN FRAGMENT [RANDOM] hosts=10 instances=10 (adjusted from 120)
-|  Per-Host Shared Resources: mem-estimate=4.00MB mem-reservation=4.00MB thread-reservation=0 runtime-filters-memory=4.00MB
-|  Per-Instance Resources: mem-estimate=17.56MB mem-reservation=512.00KB thread-reservation=1
-|  max-parallelism=10 segment-costs=[53241373]
-|  33:HASH JOIN [INNER JOIN, BROADCAST]
-|  |  hash-table-id=03
+|  F07:PLAN FRAGMENT [RANDOM] hosts=10 instances=10 (adjusted from 120)
+|  Per-Host Shared Resources: mem-estimate=5.00MB mem-reservation=5.00MB thread-reservation=0 runtime-filters-memory=5.00MB
+|  Per-Instance Resources: mem-estimate=17.72MB mem-reservation=512.00KB thread-reservation=1
+|  max-parallelism=10 segment-costs=[57288083]
+|  31:HASH JOIN [INNER JOIN, BROADCAST]
+|  |  hash-table-id=04
 |  |  hash predicates: tpcds_partitioned_parquet_snap.store_sales_0.ss_item_sk = i_item_sk
 |  |  fk/pk conjuncts: tpcds_partitioned_parquet_snap.store_sales_0.ss_item_sk = i_item_sk
 |  |  mem-estimate=0B mem-reservation=0B spill-buffer=64.00KB thread-reservation=0
-|  |  tuple-ids=19,21,22 row-size=28B cardinality=463.05K cost=11993557
-|  |  in pipelines: 27(GETNEXT), 02(OPEN)
+|  |  tuple-ids=17,19,20 row-size=32B cardinality=456.00K cost=11810867
+|  |  in pipelines: 25(GETNEXT), 02(OPEN)
 |  |
-|  |--F25:PLAN FRAGMENT [RANDOM] hosts=10 instances=10
+|  |--F26:PLAN FRAGMENT [RANDOM] hosts=10 instances=10
 |  |  |  Per-Instance Resources: mem-estimate=2.98MB mem-reservation=2.94MB thread-reservation=1 runtime-filters-memory=1.00MB
 |  |  |  max-parallelism=10 segment-costs=[8362]
 |  |  JOIN BUILD
-|  |  |  join-table-id=03 plan-id=04 cohort-id=02
+|  |  |  join-table-id=04 plan-id=05 cohort-id=02
 |  |  |  build expressions: i_item_sk
 |  |  |  runtime filters: RF016[bloom] <- i_item_sk, RF017[min_max] <- i_item_sk
 |  |  |  mem-estimate=1.94MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0 cost=3592
 |  |  |
-|  |  53:EXCHANGE [BROADCAST]
+|  |  51:EXCHANGE [BROADCAST]
 |  |  |  mem-estimate=46.03KB mem-reservation=0B thread-reservation=0
-|  |  |  tuple-ids=22 row-size=4B cardinality=3.59K cost=4770
+|  |  |  tuple-ids=20 row-size=4B cardinality=3.59K cost=4770
 |  |  |  in pipelines: 02(GETNEXT)
 |  |  |
-|  |  F11:PLAN FRAGMENT [RANDOM] hosts=4 instances=4
+|  |  F09:PLAN FRAGMENT [RANDOM] hosts=4 instances=4
 |  |  Per-Instance Resources: mem-estimate=4.03MB mem-reservation=4.00MB thread-reservation=1
 |  |  max-parallelism=4 segment-costs=[36031]
-|  |  32:SELECT
+|  |  30:SELECT
 |  |  |  predicates: i_item_sk IS NOT NULL
 |  |  |  mem-estimate=0B mem-reservation=0B thread-reservation=0
-|  |  |  tuple-ids=22 row-size=4B cardinality=3.59K cost=35915
+|  |  |  tuple-ids=20 row-size=4B cardinality=3.59K cost=35915
 |  |  |  in pipelines: 02(GETNEXT)
 |  |  |
-|  |  31:CTE CONSUMER [cte_suggestion_2]
+|  |  29:CTE CONSUMER [cte_suggestion_2]
 |  |  |  mem-estimate=4.00MB mem-reservation=4.00MB spill-buffer=2.00MB thread-reservation=0
-|  |  |  tuple-ids=22 row-size=22B cardinality=35.91K cost=0
+|  |  |  tuple-ids=20 row-size=22B cardinality=35.91K cost=0
 |  |  |  in pipelines: 02(GETNEXT)
 |  |  |
 |  |  F16:PLAN FRAGMENT [RANDOM] hosts=4 instances=4
@@ -800,40 +845,40 @@ PLAN-ROOT SINK
 |  |     tuple-ids=0 row-size=22B cardinality=35.91K cost=61463
 |  |     in pipelines: 02(GETNEXT)
 |  |
-|  30:HASH JOIN [INNER JOIN, BROADCAST]
-|  |  hash-table-id=04
+|  28:HASH JOIN [INNER JOIN, BROADCAST]
+|  |  hash-table-id=05
 |  |  hash predicates: tpcds_partitioned_parquet_snap.store_sales_0.ss_sold_date_sk = d_date_sk
 |  |  fk/pk conjuncts: tpcds_partitioned_parquet_snap.store_sales_0.ss_sold_date_sk = d_date_sk
 |  |  mem-estimate=0B mem-reservation=0B spill-buffer=64.00KB thread-reservation=0
-|  |  tuple-ids=19,21 row-size=24B cardinality=46.43M cost=21174644
-|  |  in pipelines: 27(GETNEXT), 10(OPEN)
+|  |  tuple-ids=17,19 row-size=28B cardinality=45.72M cost=21046489
+|  |  in pipelines: 25(GETNEXT), 10(OPEN)
 |  |
-|  |--F26:PLAN FRAGMENT [RANDOM] hosts=10 instances=10
+|  |--F27:PLAN FRAGMENT [RANDOM] hosts=10 instances=10
 |  |  |  Per-Instance Resources: mem-estimate=2.95MB mem-reservation=2.94MB thread-reservation=1 runtime-filters-memory=1.00MB
 |  |  |  max-parallelism=10 segment-costs=[21]
 |  |  JOIN BUILD
-|  |  |  join-table-id=04 plan-id=05 cohort-id=02
+|  |  |  join-table-id=05 plan-id=06 cohort-id=02
 |  |  |  build expressions: d_date_sk
 |  |  |  runtime filters: RF018[bloom] <- d_date_sk
 |  |  |  mem-estimate=1.94MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0 cost=11
 |  |  |
-|  |  52:EXCHANGE [BROADCAST]
+|  |  50:EXCHANGE [BROADCAST]
 |  |  |  mem-estimate=16.00KB mem-reservation=0B thread-reservation=0
-|  |  |  tuple-ids=21 row-size=4B cardinality=11 cost=10
+|  |  |  tuple-ids=19 row-size=4B cardinality=11 cost=10
 |  |  |  in pipelines: 10(GETNEXT)
 |  |  |
-|  |  F10:PLAN FRAGMENT [RANDOM] hosts=1 instances=1
+|  |  F08:PLAN FRAGMENT [RANDOM] hosts=1 instances=1
 |  |  Per-Instance Resources: mem-estimate=4.03MB mem-reservation=4.00MB thread-reservation=1
 |  |  max-parallelism=1 segment-costs=[108]
-|  |  29:SELECT
+|  |  27:SELECT
 |  |  |  predicates: d_date_sk IS NOT NULL
 |  |  |  mem-estimate=0B mem-reservation=0B thread-reservation=0
-|  |  |  tuple-ids=21 row-size=4B cardinality=11 cost=108
+|  |  |  tuple-ids=19 row-size=4B cardinality=11 cost=108
 |  |  |  in pipelines: 10(GETNEXT)
 |  |  |
-|  |  28:CTE CONSUMER [cte_suggestion_1]
+|  |  26:CTE CONSUMER [cte_suggestion_1]
 |  |  |  mem-estimate=4.00MB mem-reservation=4.00MB spill-buffer=2.00MB thread-reservation=0
-|  |  |  tuple-ids=21 row-size=12B cardinality=108 cost=0
+|  |  |  tuple-ids=19 row-size=12B cardinality=108 cost=0
 |  |  |  in pipelines: 10(GETNEXT)
 |  |  |
 |  |  F21:PLAN FRAGMENT [RANDOM] hosts=1 instances=1
@@ -857,92 +902,47 @@ PLAN-ROOT SINK
 |  |     tuple-ids=8 row-size=12B cardinality=108 cost=16728
 |  |     in pipelines: 10(GETNEXT)
 |  |
-|  27:SCAN HDFS [tpcds_partitioned_parquet_snap.store_sales, RANDOM]
+|  25:SCAN HDFS [tpcds_partitioned_parquet_snap.store_sales, RANDOM]
 |     partition predicates: tpcds_partitioned_parquet_snap.store_sales_0.ss_sold_date_sk IS NOT NULL
 |     HDFS partitions=1823/1824 files=1823 size=389.69GB
-|     predicates: tpcds_partitioned_parquet_snap.store_sales_0.ss_customer_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales_0.ss_store_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales_0.ss_item_sk IS NOT NULL
-|     runtime filters: RF017[min_max] -> tpcds_partitioned_parquet_snap.store_sales_0.ss_item_sk, RF015[min_max] -> tpcds_partitioned_parquet_snap.store_sales_0.ss_customer_sk, RF013[min_max] -> tpcds_partitioned_parquet_snap.store_sales_0.ss_store_sk, RF018[bloom] -> tpcds_partitioned_parquet_snap.store_sales_0.ss_sold_date_sk, RF016[bloom] -> tpcds_partitioned_parquet_snap.store_sales_0.ss_item_sk, RF014[bloom] -> tpcds_partitioned_parquet_snap.store_sales_0.ss_customer_sk, RF012[bloom] -> tpcds_partitioned_parquet_snap.store_sales_0.ss_store_sk
+|     predicates: tpcds_partitioned_parquet_snap.store_sales_0.ss_customer_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales_0.ss_promo_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales_0.ss_store_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales_0.ss_item_sk IS NOT NULL
+|     runtime filters: RF017[min_max] -> tpcds_partitioned_parquet_snap.store_sales_0.ss_item_sk, RF015[min_max] -> tpcds_partitioned_parquet_snap.store_sales_0.ss_customer_sk, RF013[min_max] -> tpcds_partitioned_parquet_snap.store_sales_0.ss_store_sk, RF011[min_max] -> tpcds_partitioned_parquet_snap.store_sales_0.ss_promo_sk, RF018[bloom] -> tpcds_partitioned_parquet_snap.store_sales_0.ss_sold_date_sk, RF016[bloom] -> tpcds_partitioned_parquet_snap.store_sales_0.ss_item_sk, RF014[bloom] -> tpcds_partitioned_parquet_snap.store_sales_0.ss_customer_sk, RF012[bloom] -> tpcds_partitioned_parquet_snap.store_sales_0.ss_store_sk, RF010[bloom] -> tpcds_partitioned_parquet_snap.store_sales_0.ss_promo_sk
 |     stored statistics:
 |       table: rows=8.64G size=389.90GB
 |       partitions: 1823/1823 rows=8.25G
 |       columns: all
 |     extrapolated-rows=disabled max-scan-range-rows=12.22M est-scan-range=11(filtered from 1823)
-|     parquet dictionary predicates: tpcds_partitioned_parquet_snap.store_sales_0.ss_customer_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales_0.ss_store_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales_0.ss_item_sk IS NOT NULL
+|     parquet dictionary predicates: tpcds_partitioned_parquet_snap.store_sales_0.ss_customer_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales_0.ss_promo_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales_0.ss_store_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales_0.ss_item_sk IS NOT NULL
 |     mem-estimate=16.00MB mem-reservation=512.00KB thread-reservation=0
-|     tuple-ids=19 row-size=20B cardinality=49.75M(filtered from 7.70G) cost=18522507
-|     in pipelines: 27(GETNEXT)
+|     tuple-ids=17 row-size=24B cardinality=49.75M(filtered from 7.58G) cost=22786216
+|     in pipelines: 25(GETNEXT)
 |
-51:AGGREGATE [FINALIZE]
+49:AGGREGATE [FINALIZE]
 |  output: sum:merge(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price)
 |  mem-estimate=16.00KB mem-reservation=0B spill-buffer=2.00MB thread-reservation=0
-|  tuple-ids=18 row-size=16B cardinality=1 cost=8
-|  in pipelines: 51(GETNEXT), 26(OPEN)
+|  tuple-ids=16 row-size=16B cardinality=1 cost=8
+|  in pipelines: 49(GETNEXT), 24(OPEN)
 |
-50:EXCHANGE [UNPARTITIONED]
+48:EXCHANGE [UNPARTITIONED]
 |  mem-estimate=23.62KB mem-reservation=0B thread-reservation=0
-|  tuple-ids=18 row-size=16B cardinality=120 cost=22
-|  in pipelines: 26(GETNEXT)
-|
-F07:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.store_sales.ss_promo_sk)] hosts=10 instances=10 (adjusted from 120)
-Per-Instance Resources: mem-estimate=275.47KB mem-reservation=0B thread-reservation=1
-max-parallelism=10 segment-costs=[381, 185] cpu-comparison-result=93 [max(30 (self) vs 93 (sum children))]
-26:AGGREGATE
-|  output: sum(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price)
-|  mem-estimate=16.00KB mem-reservation=0B spill-buffer=2.00MB thread-reservation=0
-|  tuple-ids=18 row-size=16B cardinality=120 cost=27
-|  in pipelines: 26(GETNEXT), 11(OPEN)
-|
-25:HASH JOIN [INNER JOIN, PARTITIONED]
-|  hash-table-id=05
-|  hash predicates: tpcds_partitioned_parquet_snap.store_sales.ss_promo_sk = tpcds_partitioned_parquet_snap.promotion.p_promo_sk
-|  fk/pk conjuncts: tpcds_partitioned_parquet_snap.store_sales.ss_promo_sk = tpcds_partitioned_parquet_snap.promotion.p_promo_sk
-|  mem-estimate=0B mem-reservation=0B spill-buffer=64.00KB thread-reservation=0
-|  tuple-ids=10,12,13,14,15,16 row-size=91B cardinality=388 cost=169
-|  in pipelines: 11(GETNEXT), 24(OPEN)
-|
-|--F27:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.store_sales.ss_promo_sk)] hosts=10 instances=10 (adjusted from 120)
-|  |  Per-Instance Resources: mem-estimate=3.06MB mem-reservation=2.94MB thread-reservation=1 runtime-filters-memory=1.00MB
-|  |  max-parallelism=10 segment-costs=[2356]
-|  JOIN BUILD
-|  |  join-table-id=05 plan-id=06 cohort-id=01
-|  |  build expressions: tpcds_partitioned_parquet_snap.promotion.p_promo_sk
-|  |  runtime filters: RF000[bloom] <- tpcds_partitioned_parquet_snap.promotion.p_promo_sk, RF001[min_max] <- tpcds_partitioned_parquet_snap.promotion.p_promo_sk
-|  |  mem-estimate=1.94MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0 cost=1800
-|  |
-|  49:EXCHANGE [HASH(tpcds_partitioned_parquet_snap.promotion.p_promo_sk)]
-|  |  mem-estimate=122.59KB mem-reservation=0B thread-reservation=0
-|  |  tuple-ids=16 row-size=43B cardinality=1.80K cost=556
-|  |  in pipelines: 24(GETNEXT)
-|  |
-|  F06:PLAN FRAGMENT [RANDOM] hosts=1 instances=1
-|  Per-Instance Resources: mem-estimate=17.84MB mem-reservation=32.00KB thread-reservation=1
-|  max-parallelism=1 segment-costs=[6193]
-|  24:SCAN HDFS [tpcds_partitioned_parquet_snap.promotion, RANDOM]
-|     HDFS partitions=1/1 files=1 size=100.50KB
-|     predicates: tpcds_partitioned_parquet_snap.promotion.p_channel_dmail = 'Y' OR tpcds_partitioned_parquet_snap.promotion.p_channel_email = 'Y' OR tpcds_partitioned_parquet_snap.promotion.p_channel_tv = 'Y', tpcds_partitioned_parquet_snap.promotion.p_promo_sk IS NOT NULL
-|     stored statistics:
-|       table: rows=1.80K size=100.50KB
-|       columns: all
-|     extrapolated-rows=disabled max-scan-range-rows=1.80K
-|     parquet dictionary predicates: tpcds_partitioned_parquet_snap.promotion.p_promo_sk IS NOT NULL
-|     mem-estimate=16.00MB mem-reservation=32.00KB thread-reservation=0
-|     tuple-ids=16 row-size=43B cardinality=1.80K cost=282
-|     in pipelines: 24(GETNEXT)
-|
-48:EXCHANGE [HASH(tpcds_partitioned_parquet_snap.store_sales.ss_promo_sk)]
-|  mem-estimate=259.47KB mem-reservation=0B thread-reservation=0
-|  tuple-ids=10,12,13,14,15 row-size=48B cardinality=388 cost=185
-|  in pipelines: 11(GETNEXT)
+|  tuple-ids=16 row-size=16B cardinality=120 cost=22
+|  in pipelines: 24(GETNEXT)
 |
 F04:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.store_sales.ss_customer_sk)] hosts=10 instances=10 (adjusted from 120)
-Per-Instance Resources: mem-estimate=4.48MB mem-reservation=0B thread-reservation=1
-max-parallelism=10 segment-costs=[273907]
+Per-Instance Resources: mem-estimate=1.64MB mem-reservation=0B thread-reservation=1
+max-parallelism=10 segment-costs=[267418, 185] cpu-comparison-result=82 [max(20 (self) vs 82 (sum children))]
+24:AGGREGATE
+|  output: sum(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price)
+|  mem-estimate=16.00KB mem-reservation=0B spill-buffer=2.00MB thread-reservation=0
+|  tuple-ids=16 row-size=16B cardinality=120 cost=27
+|  in pipelines: 24(GETNEXT), 11(OPEN)
+|
 23:HASH JOIN [INNER JOIN, BROADCAST]
 |  hash-table-id=06
 |  hash predicates: tpcds_partitioned_parquet_snap.store_sales.ss_store_sk = s_store_sk
 |  fk/pk conjuncts: tpcds_partitioned_parquet_snap.store_sales.ss_store_sk = s_store_sk
 |  mem-estimate=0B mem-reservation=0B spill-buffer=64.00KB thread-reservation=0
-|  tuple-ids=10,12,13,14,15 row-size=48B cardinality=388 cost=2022
+|  tuple-ids=10,12,13,14,15 row-size=44B cardinality=394 cost=2053
 |  in pipelines: 11(GETNEXT), 04(OPEN)
 |
 |--F28:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.store_sales.ss_customer_sk)] hosts=10 instances=10
@@ -951,7 +951,7 @@ max-parallelism=10 segment-costs=[273907]
 |  JOIN BUILD
 |  |  join-table-id=06 plan-id=07 cohort-id=01
 |  |  build expressions: s_store_sk
-|  |  runtime filters: RF002[bloom] <- s_store_sk, RF003[min_max] <- s_store_sk
+|  |  runtime filters: RF000[bloom] <- s_store_sk, RF001[min_max] <- s_store_sk
 |  |  mem-estimate=1.94MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0 cost=34
 |  |
 |  47:EXCHANGE [BROADCAST]
@@ -999,7 +999,7 @@ max-parallelism=10 segment-costs=[273907]
 |  hash predicates: tpcds_partitioned_parquet_snap.store_sales.ss_customer_sk = c_customer_sk
 |  fk/pk conjuncts: tpcds_partitioned_parquet_snap.store_sales.ss_customer_sk = c_customer_sk
 |  mem-estimate=0B mem-reservation=0B spill-buffer=128.00KB thread-reservation=0
-|  tuple-ids=10,12,13,14 row-size=44B cardinality=7.61K cost=118342
+|  tuple-ids=10,12,13,14 row-size=40B cardinality=7.73K cost=120172
 |  in pipelines: 11(GETNEXT), 06(OPEN)
 |
 |--F29:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.store_sales.ss_customer_sk)] hosts=10 instances=10 (adjusted from 120)
@@ -1008,7 +1008,7 @@ max-parallelism=10 segment-costs=[273907]
 |  JOIN BUILD
 |  |  join-table-id=07 plan-id=08 cohort-id=01
 |  |  build expressions: c_customer_sk
-|  |  runtime filters: RF004[bloom] <- c_customer_sk, RF005[min_max] <- c_customer_sk
+|  |  runtime filters: RF002[bloom] <- c_customer_sk, RF003[min_max] <- c_customer_sk
 |  |  mem-estimate=2.88MB mem-reservation=2.88MB spill-buffer=128.00KB thread-reservation=0 cost=545299
 |  |
 |  46:EXCHANGE [HASH(c_customer_sk)]
@@ -1052,7 +1052,7 @@ max-parallelism=10 segment-costs=[273907]
 |  |  JOIN BUILD
 |  |  |  join-table-id=08 plan-id=09 cohort-id=03
 |  |  |  build expressions: tpcds_partitioned_parquet_snap.customer_address.ca_address_sk
-|  |  |  runtime filters: RF010[bloom] <- tpcds_partitioned_parquet_snap.customer_address.ca_address_sk, RF011[min_max] <- tpcds_partitioned_parquet_snap.customer_address.ca_address_sk
+|  |  |  runtime filters: RF008[bloom] <- tpcds_partitioned_parquet_snap.customer_address.ca_address_sk, RF009[min_max] <- tpcds_partitioned_parquet_snap.customer_address.ca_address_sk
 |  |  |  mem-estimate=8.50MB mem-reservation=8.50MB spill-buffer=512.00KB thread-reservation=0 cost=2425043
 |  |  |
 |  |  61:EXCHANGE [HASH(tpcds_partitioned_parquet_snap.customer_address.ca_address_sk)]
@@ -1088,7 +1088,7 @@ max-parallelism=10 segment-costs=[273907]
 |  06:SCAN HDFS [tpcds_partitioned_parquet_snap.customer, RANDOM]
 |     HDFS partitions=1/1 files=1 size=1.55GB
 |     predicates: tpcds_partitioned_parquet_snap.customer.c_current_addr_sk IS NOT NULL
-|     runtime filters: RF011[min_max] -> tpcds_partitioned_parquet_snap.customer.c_current_addr_sk, RF010[bloom] -> tpcds_partitioned_parquet_snap.customer.c_current_addr_sk
+|     runtime filters: RF009[min_max] -> tpcds_partitioned_parquet_snap.customer.c_current_addr_sk, RF008[bloom] -> tpcds_partitioned_parquet_snap.customer.c_current_addr_sk
 |     stored statistics:
 |       table: rows=30.00M size=1.55GB
 |       columns: all
@@ -1099,20 +1099,20 @@ max-parallelism=10 segment-costs=[273907]
 |     in pipelines: 06(GETNEXT)
 |
 45:EXCHANGE [HASH(tpcds_partitioned_parquet_snap.store_sales.ss_customer_sk)]
-|  mem-estimate=1.82MB mem-reservation=0B thread-reservation=0
-|  tuple-ids=10,12,13 row-size=32B cardinality=456.00K cost=151345
+|  mem-estimate=1.63MB mem-reservation=0B thread-reservation=0
+|  tuple-ids=10,12,13 row-size=28B cardinality=463.05K cost=145166
 |  in pipelines: 11(GETNEXT)
 |
 F00:PLAN FRAGMENT [RANDOM] hosts=10 instances=10 (adjusted from 120)
-Per-Host Shared Resources: mem-estimate=5.00MB mem-reservation=5.00MB thread-reservation=0 runtime-filters-memory=5.00MB
-Per-Instance Resources: mem-estimate=17.72MB mem-reservation=512.00KB thread-reservation=1
-max-parallelism=10 segment-costs=[57288083]
+Per-Host Shared Resources: mem-estimate=4.00MB mem-reservation=4.00MB thread-reservation=0 runtime-filters-memory=4.00MB
+Per-Instance Resources: mem-estimate=17.56MB mem-reservation=512.00KB thread-reservation=1
+max-parallelism=10 segment-costs=[53241373]
 17:HASH JOIN [INNER JOIN, BROADCAST]
 |  hash-table-id=09
 |  hash predicates: tpcds_partitioned_parquet_snap.store_sales.ss_item_sk = i_item_sk
 |  fk/pk conjuncts: tpcds_partitioned_parquet_snap.store_sales.ss_item_sk = i_item_sk
 |  mem-estimate=0B mem-reservation=0B spill-buffer=64.00KB thread-reservation=0
-|  tuple-ids=10,12,13 row-size=32B cardinality=456.00K cost=11810867
+|  tuple-ids=10,12,13 row-size=28B cardinality=463.05K cost=11993557
 |  in pipelines: 11(GETNEXT), 02(OPEN)
 |
 |--F31:PLAN FRAGMENT [RANDOM] hosts=10 instances=10
@@ -1121,7 +1121,7 @@ max-parallelism=10 segment-costs=[57288083]
 |  JOIN BUILD
 |  |  join-table-id=09 plan-id=10 cohort-id=01
 |  |  build expressions: i_item_sk
-|  |  runtime filters: RF006[bloom] <- i_item_sk, RF007[min_max] <- i_item_sk
+|  |  runtime filters: RF004[bloom] <- i_item_sk, RF005[min_max] <- i_item_sk
 |  |  mem-estimate=1.94MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0 cost=3592
 |  |
 |  44:EXCHANGE [BROADCAST]
@@ -1169,7 +1169,7 @@ max-parallelism=10 segment-costs=[57288083]
 |  hash predicates: tpcds_partitioned_parquet_snap.store_sales.ss_sold_date_sk = d_date_sk
 |  fk/pk conjuncts: tpcds_partitioned_parquet_snap.store_sales.ss_sold_date_sk = d_date_sk
 |  mem-estimate=0B mem-reservation=0B spill-buffer=64.00KB thread-reservation=0
-|  tuple-ids=10,12 row-size=28B cardinality=45.72M cost=21046489
+|  tuple-ids=10,12 row-size=24B cardinality=46.43M cost=21174644
 |  in pipelines: 11(GETNEXT), 10(OPEN)
 |
 |--F32:PLAN FRAGMENT [RANDOM] hosts=10 instances=10
@@ -1178,7 +1178,7 @@ max-parallelism=10 segment-costs=[57288083]
 |  JOIN BUILD
 |  |  join-table-id=10 plan-id=11 cohort-id=01
 |  |  build expressions: d_date_sk
-|  |  runtime filters: RF008[bloom] <- d_date_sk
+|  |  runtime filters: RF006[bloom] <- d_date_sk
 |  |  mem-estimate=1.94MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0 cost=11
 |  |
 |  43:EXCHANGE [BROADCAST]
@@ -1224,16 +1224,16 @@ max-parallelism=10 segment-costs=[57288083]
 11:SCAN HDFS [tpcds_partitioned_parquet_snap.store_sales, RANDOM]
    partition predicates: tpcds_partitioned_parquet_snap.store_sales.ss_sold_date_sk IS NOT NULL
    HDFS partitions=1823/1824 files=1823 size=389.69GB
-   predicates: tpcds_partitioned_parquet_snap.store_sales.ss_customer_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales.ss_promo_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales.ss_store_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales.ss_item_sk IS NOT NULL
-   runtime filters: RF007[min_max] -> tpcds_partitioned_parquet_snap.store_sales.ss_item_sk, RF005[min_max] -> tpcds_partitioned_parquet_snap.store_sales.ss_customer_sk, RF003[min_max] -> tpcds_partitioned_parquet_snap.store_sales.ss_store_sk, RF001[min_max] -> tpcds_partitioned_parquet_snap.store_sales.ss_promo_sk, RF008[bloom] -> tpcds_partitioned_parquet_snap.store_sales.ss_sold_date_sk, RF006[bloom] -> tpcds_partitioned_parquet_snap.store_sales.ss_item_sk, RF004[bloom] -> tpcds_partitioned_parquet_snap.store_sales.ss_customer_sk, RF002[bloom] -> tpcds_partitioned_parquet_snap.store_sales.ss_store_sk, RF000[bloom] -> tpcds_partitioned_parquet_snap.store_sales.ss_promo_sk
+   predicates: tpcds_partitioned_parquet_snap.store_sales.ss_customer_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales.ss_store_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales.ss_item_sk IS NOT NULL
+   runtime filters: RF005[min_max] -> tpcds_partitioned_parquet_snap.store_sales.ss_item_sk, RF003[min_max] -> tpcds_partitioned_parquet_snap.store_sales.ss_customer_sk, RF001[min_max] -> tpcds_partitioned_parquet_snap.store_sales.ss_store_sk, RF006[bloom] -> tpcds_partitioned_parquet_snap.store_sales.ss_sold_date_sk, RF004[bloom] -> tpcds_partitioned_parquet_snap.store_sales.ss_item_sk, RF002[bloom] -> tpcds_partitioned_parquet_snap.store_sales.ss_customer_sk, RF000[bloom] -> tpcds_partitioned_parquet_snap.store_sales.ss_store_sk
    stored statistics:
      table: rows=8.64G size=389.90GB
      partitions: 1823/1823 rows=8.25G
      columns: all
    extrapolated-rows=disabled max-scan-range-rows=12.22M est-scan-range=11(filtered from 1823)
-   parquet dictionary predicates: tpcds_partitioned_parquet_snap.store_sales.ss_customer_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales.ss_promo_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales.ss_store_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales.ss_item_sk IS NOT NULL
+   parquet dictionary predicates: tpcds_partitioned_parquet_snap.store_sales.ss_customer_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales.ss_store_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales.ss_item_sk IS NOT NULL
    mem-estimate=16.00MB mem-reservation=512.00KB thread-reservation=0
-   tuple-ids=10 row-size=24B cardinality=49.75M(filtered from 7.58G) cost=22786216
+   tuple-ids=10 row-size=20B cardinality=49.75M(filtered from 7.70G) cost=18522507
    in pipelines: 11(GETNEXT)
 
 F16:PLAN FRAGMENT [RANDOM] hosts=4 instances=4
@@ -1333,7 +1333,7 @@ LOCAL MULTI SINK [FRAGMENT=F20, EXCHANGE=05, cte_suggestion_0]
 |  JOIN BUILD
 |  |  join-table-id=08 plan-id=09 cohort-id=03
 |  |  build expressions: tpcds_partitioned_parquet_snap.customer_address.ca_address_sk
-|  |  runtime filters: RF010[bloom] <- tpcds_partitioned_parquet_snap.customer_address.ca_address_sk, RF011[min_max] <- tpcds_partitioned_parquet_snap.customer_address.ca_address_sk
+|  |  runtime filters: RF008[bloom] <- tpcds_partitioned_parquet_snap.customer_address.ca_address_sk, RF009[min_max] <- tpcds_partitioned_parquet_snap.customer_address.ca_address_sk
 |  |  mem-estimate=8.50MB mem-reservation=8.50MB spill-buffer=512.00KB thread-reservation=0 cost=2425043
 |  |
 |  61:EXCHANGE [HASH(tpcds_partitioned_parquet_snap.customer_address.ca_address_sk)]
@@ -1369,7 +1369,7 @@ max-parallelism=10 segment-costs=[9917761]
 06:SCAN HDFS [tpcds_partitioned_parquet_snap.customer, RANDOM]
    HDFS partitions=1/1 files=1 size=1.55GB
    predicates: tpcds_partitioned_parquet_snap.customer.c_current_addr_sk IS NOT NULL
-   runtime filters: RF011[min_max] -> tpcds_partitioned_parquet_snap.customer.c_current_addr_sk, RF010[bloom] -> tpcds_partitioned_parquet_snap.customer.c_current_addr_sk
+   runtime filters: RF009[min_max] -> tpcds_partitioned_parquet_snap.customer.c_current_addr_sk, RF008[bloom] -> tpcds_partitioned_parquet_snap.customer.c_current_addr_sk
    stored statistics:
      table: rows=30.00M size=1.55GB
      columns: all
@@ -1383,8 +1383,26 @@ Max Per-Host Resource Reservation: Memory=112.98MB Threads=33
 Per-Host Resource Estimates: Memory=268MB
 ImpalaSequence
   ImpalaSortRel(sort0=[$0], sort1=[$1], dir0=[ASC], dir1=[ASC], fetch=[100:TINYINT])
-    ImpalaProjectRel(PROMOTIONS=[$0], TOTAL=[$1], EXPR$2=[*(/(EXPLICIT_CAST($0), EXPLICIT_CAST($1)), 100:DECIMAL(3, 0))])
+    ImpalaProjectRel(PROMOTIONS=[$1], TOTAL=[$0], EXPR$2=[*(/(EXPLICIT_CAST($1), EXPLICIT_CAST($0)), 100:DECIMAL(3, 0))])
       ImpalaJoinRel(condition=[true], joinType=[inner])
+        ImpalaAggRel(group=[{}], TOTAL=[SUM($0)])
+          ImpalaProjectRel(ss_ext_sales_price=[$3])
+            ImpalaJoinRel(condition=[=($2, $10)], joinType=[inner])
+              ImpalaJoinRel(condition=[=($1, $7)], joinType=[inner])
+                ImpalaJoinRel(condition=[=($0, $6)], joinType=[inner])
+                  ImpalaJoinRel(condition=[=($4, $5)], joinType=[inner])
+                    ImpalaFilterRel(condition=[AND(IS NOT NULL($4), IS NOT NULL($0), IS NOT NULL($1), IS NOT NULL($2))])
+                      ImpalaProjectRel(ss_item_sk=[$1], ss_customer_sk=[$2], ss_store_sk=[$6], ss_ext_sales_price=[$14], ss_sold_date_sk=[$22])
+                        ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
+                    ImpalaFilterRel(condition=[IS NOT NULL($0)])
+                      ImpalaCTEConsumer(cteName=[cte_suggestion_1])
+                  ImpalaFilterRel(condition=[IS NOT NULL($0)])
+                    ImpalaCTEConsumer(cteName=[cte_suggestion_2])
+                ImpalaProjectRel(c_customer_sk=[$0], ca_address_sk=[$2], ca_address_sk0=[$2])
+                  ImpalaFilterRel(condition=[IS NOT NULL($0)])
+                    ImpalaCTEConsumer(cteName=[cte_suggestion_0])
+              ImpalaFilterRel(condition=[IS NOT NULL($0)])
+                ImpalaCTEConsumer(cteName=[cte_suggestion_3])
         ImpalaAggRel(group=[{}], PROMOTIONS=[SUM($0)])
           ImpalaProjectRel(ss_ext_sales_price=[$4])
             ImpalaJoinRel(condition=[=($3, $12)], joinType=[inner])
@@ -1408,24 +1426,6 @@ ImpalaSequence
                 ImpalaFilterRel(condition=[AND(OR(=($1, _UTF-8'Y'), =($2, _UTF-8'Y'), =($3, _UTF-8'Y')), IS NOT NULL($0))])
                   ImpalaProjectRel(p_promo_sk=[$0], p_channel_dmail=[$8], p_channel_email=[$9], p_channel_tv=[$11])
                     ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, promotion]])
-        ImpalaAggRel(group=[{}], TOTAL=[SUM($0)])
-          ImpalaProjectRel(ss_ext_sales_price=[$3])
-            ImpalaJoinRel(condition=[=($2, $10)], joinType=[inner])
-              ImpalaJoinRel(condition=[=($1, $7)], joinType=[inner])
-                ImpalaJoinRel(condition=[=($0, $6)], joinType=[inner])
-                  ImpalaJoinRel(condition=[=($4, $5)], joinType=[inner])
-                    ImpalaFilterRel(condition=[AND(IS NOT NULL($4), IS NOT NULL($0), IS NOT NULL($1), IS NOT NULL($2))])
-                      ImpalaProjectRel(ss_item_sk=[$1], ss_customer_sk=[$2], ss_store_sk=[$6], ss_ext_sales_price=[$14], ss_sold_date_sk=[$22])
-                        ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
-                    ImpalaFilterRel(condition=[IS NOT NULL($0)])
-                      ImpalaCTEConsumer(cteName=[cte_suggestion_1])
-                  ImpalaFilterRel(condition=[IS NOT NULL($0)])
-                    ImpalaCTEConsumer(cteName=[cte_suggestion_2])
-                ImpalaProjectRel(c_customer_sk=[$0], ca_address_sk=[$2], ca_address_sk0=[$2])
-                  ImpalaFilterRel(condition=[IS NOT NULL($0)])
-                    ImpalaCTEConsumer(cteName=[cte_suggestion_0])
-              ImpalaFilterRel(condition=[IS NOT NULL($0)])
-                ImpalaCTEConsumer(cteName=[cte_suggestion_3])
   ImpalaCTEProducer(readType=[EAGER], writeType=[EAGER], cteName=[cte_suggestion_2])
     ImpalaProjectRel(i_item_sk=[$0])
       ImpalaFilterRel(condition=[=($1, _UTF-8'Jewelry')])
@@ -1450,28 +1450,28 @@ ImpalaSequence
       ImpalaFilterRel(condition=[AND(=($1, 1998), =($2, 11))])
         ImpalaProjectRel(d_date_sk=[$0], d_year=[$6], d_moy=[$8])
           ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
-F08:PLAN FRAGMENT [UNPARTITIONED] hosts=1 instances=1
+F06:PLAN FRAGMENT [UNPARTITIONED] hosts=1 instances=1
 |  Per-Instance Resources: mem-estimate=4.00MB mem-reservation=4.00MB thread-reservation=1
 |  max-parallelism=1 segment-costs=[30, 0, 3] cpu-comparison-result=175 [max(1 (self) vs 175 (sum children))]
 PLAN-ROOT SINK
-|  output exprs: sum(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price), sum(tpcds_partitioned_parquet_snap.store_sales_0.ss_ext_sales_price), multiply(divide(CAST(sum(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price) AS DECIMAL(15,4)), CAST(sum(tpcds_partitioned_parquet_snap.store_sales_0.ss_ext_sales_price) AS DECIMAL(15,4))), CAST(100 AS DECIMAL(3,0)))
+|  output exprs: sum(tpcds_partitioned_parquet_snap.store_sales_0.ss_ext_sales_price), sum(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price), multiply(divide(CAST(sum(tpcds_partitioned_parquet_snap.store_sales_0.ss_ext_sales_price) AS DECIMAL(15,4)), CAST(sum(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price) AS DECIMAL(15,4))), CAST(100 AS DECIMAL(3,0)))
 |  mem-estimate=4.00MB mem-reservation=4.00MB spill-buffer=2.00MB thread-reservation=0 cost=3
 |
 42:TOP-N [LIMIT=100]
-|  order by: sum(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price) ASC NULLS LAST, sum(tpcds_partitioned_parquet_snap.store_sales_0.ss_ext_sales_price) ASC NULLS LAST
+|  order by: sum(tpcds_partitioned_parquet_snap.store_sales_0.ss_ext_sales_price) ASC NULLS LAST, sum(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price) ASC NULLS LAST
 |  mem-estimate=32B mem-reservation=0B thread-reservation=0
 |  tuple-ids=26 row-size=32B cardinality=1 cost=0
-|  in pipelines: 42(GETNEXT), 51(OPEN)
+|  in pipelines: 42(GETNEXT), 49(OPEN)
 |
 41:NESTED LOOP JOIN [CROSS JOIN, BROADCAST]
 |  join table id: 00
 |  mem-estimate=0B mem-reservation=0B thread-reservation=0
-|  tuple-ids=18,25 row-size=32B cardinality=1 cost=0
-|  in pipelines: 51(GETNEXT), 58(OPEN)
+|  tuple-ids=16,25 row-size=32B cardinality=1 cost=0
+|  in pipelines: 49(GETNEXT), 58(OPEN)
 |
 |--F22:PLAN FRAGMENT [UNPARTITIONED] hosts=1 instances=1
 |  |  Per-Instance Resources: mem-estimate=16.02KB mem-reservation=0B thread-reservation=1
-|  |  max-parallelism=1 segment-costs=[0] cpu-comparison-result=82 [max(1 (self) vs 82 (sum children))]
+|  |  max-parallelism=1 segment-costs=[0] cpu-comparison-result=93 [max(1 (self) vs 93 (sum children))]
 |  JOIN BUILD
 |  |  join-table-id=00 plan-id=01 cohort-id=01
 |  |  mem-estimate=16B mem-reservation=0B thread-reservation=0 cost=0
@@ -1483,7 +1483,7 @@ PLAN-ROOT SINK
 |  |
 |  F15:PLAN FRAGMENT [UNPARTITIONED] hosts=1 instances=1
 |  Per-Instance Resources: mem-estimate=96.00KB mem-reservation=0B thread-reservation=1
-|  max-parallelism=1 segment-costs=[30, 1] cpu-comparison-result=82 [max(1 (self) vs 82 (sum children))]
+|  max-parallelism=1 segment-costs=[30, 1] cpu-comparison-result=93 [max(1 (self) vs 93 (sum children))]
 |  58:AGGREGATE [FINALIZE]
 |  |  output: sum:merge(tpcds_partitioned_parquet_snap.store_sales_0.ss_ext_sales_price)
 |  |  mem-estimate=16.00KB mem-reservation=0B spill-buffer=2.00MB thread-reservation=0
@@ -1495,49 +1495,94 @@ PLAN-ROOT SINK
 |  |  tuple-ids=25 row-size=16B cardinality=120 cost=22
 |  |  in pipelines: 40(GETNEXT)
 |  |
-|  F13:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.store_sales_0.ss_customer_sk)] hosts=10 instances=10 (adjusted from 120)
-|  Per-Instance Resources: mem-estimate=1.64MB mem-reservation=0B thread-reservation=1
-|  max-parallelism=10 segment-costs=[267418, 185] cpu-comparison-result=82 [max(20 (self) vs 82 (sum children))]
+|  F14:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.store_sales_0.ss_promo_sk)] hosts=10 instances=10 (adjusted from 120)
+|  Per-Instance Resources: mem-estimate=275.47KB mem-reservation=0B thread-reservation=1
+|  max-parallelism=10 segment-costs=[381, 185] cpu-comparison-result=93 [max(30 (self) vs 93 (sum children))]
 |  40:AGGREGATE
 |  |  output: sum(tpcds_partitioned_parquet_snap.store_sales_0.ss_ext_sales_price)
 |  |  mem-estimate=16.00KB mem-reservation=0B spill-buffer=2.00MB thread-reservation=0
 |  |  tuple-ids=25 row-size=16B cardinality=120 cost=27
-|  |  in pipelines: 40(GETNEXT), 27(OPEN)
+|  |  in pipelines: 40(GETNEXT), 25(OPEN)
 |  |
-|  39:HASH JOIN [INNER JOIN, BROADCAST]
+|  39:HASH JOIN [INNER JOIN, PARTITIONED]
 |  |  hash-table-id=01
+|  |  hash predicates: tpcds_partitioned_parquet_snap.store_sales_0.ss_promo_sk = tpcds_partitioned_parquet_snap.promotion.p_promo_sk
+|  |  fk/pk conjuncts: tpcds_partitioned_parquet_snap.store_sales_0.ss_promo_sk = tpcds_partitioned_parquet_snap.promotion.p_promo_sk
+|  |  mem-estimate=0B mem-reservation=0B spill-buffer=64.00KB thread-reservation=0
+|  |  tuple-ids=17,19,20,21,22,23 row-size=91B cardinality=388 cost=169
+|  |  in pipelines: 25(GETNEXT), 38(OPEN)
+|  |
+|  |--F23:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.store_sales_0.ss_promo_sk)] hosts=10 instances=10 (adjusted from 120)
+|  |  |  Per-Instance Resources: mem-estimate=3.06MB mem-reservation=2.94MB thread-reservation=1 runtime-filters-memory=1.00MB
+|  |  |  max-parallelism=10 segment-costs=[2356]
+|  |  JOIN BUILD
+|  |  |  join-table-id=01 plan-id=02 cohort-id=02
+|  |  |  build expressions: tpcds_partitioned_parquet_snap.promotion.p_promo_sk
+|  |  |  runtime filters: RF010[bloom] <- tpcds_partitioned_parquet_snap.promotion.p_promo_sk, RF011[min_max] <- tpcds_partitioned_parquet_snap.promotion.p_promo_sk
+|  |  |  mem-estimate=1.94MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0 cost=1800
+|  |  |
+|  |  56:EXCHANGE [HASH(tpcds_partitioned_parquet_snap.promotion.p_promo_sk)]
+|  |  |  mem-estimate=122.59KB mem-reservation=0B thread-reservation=0
+|  |  |  tuple-ids=23 row-size=43B cardinality=1.80K cost=556
+|  |  |  in pipelines: 38(GETNEXT)
+|  |  |
+|  |  F13:PLAN FRAGMENT [RANDOM] hosts=1 instances=1
+|  |  Per-Instance Resources: mem-estimate=17.84MB mem-reservation=32.00KB thread-reservation=1
+|  |  max-parallelism=1 segment-costs=[6193]
+|  |  38:SCAN HDFS [tpcds_partitioned_parquet_snap.promotion, RANDOM]
+|  |     HDFS partitions=1/1 files=1 size=100.50KB
+|  |     predicates: tpcds_partitioned_parquet_snap.promotion.p_channel_dmail = 'Y' OR tpcds_partitioned_parquet_snap.promotion.p_channel_email = 'Y' OR tpcds_partitioned_parquet_snap.promotion.p_channel_tv = 'Y', tpcds_partitioned_parquet_snap.promotion.p_promo_sk IS NOT NULL
+|  |     stored statistics:
+|  |       table: rows=1.80K size=100.50KB
+|  |       columns: all
+|  |     extrapolated-rows=disabled max-scan-range-rows=1.80K
+|  |     parquet dictionary predicates: tpcds_partitioned_parquet_snap.promotion.p_promo_sk IS NOT NULL
+|  |     mem-estimate=16.00MB mem-reservation=32.00KB thread-reservation=0
+|  |     tuple-ids=23 row-size=43B cardinality=1.80K cost=282
+|  |     in pipelines: 38(GETNEXT)
+|  |
+|  55:EXCHANGE [HASH(tpcds_partitioned_parquet_snap.store_sales_0.ss_promo_sk)]
+|  |  mem-estimate=259.47KB mem-reservation=0B thread-reservation=0
+|  |  tuple-ids=17,19,20,21,22 row-size=48B cardinality=388 cost=185
+|  |  in pipelines: 25(GETNEXT)
+|  |
+|  F11:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.store_sales_0.ss_customer_sk)] hosts=10 instances=10 (adjusted from 120)
+|  Per-Instance Resources: mem-estimate=4.48MB mem-reservation=0B thread-reservation=1
+|  max-parallelism=10 segment-costs=[273907]
+|  37:HASH JOIN [INNER JOIN, BROADCAST]
+|  |  hash-table-id=02
 |  |  hash predicates: tpcds_partitioned_parquet_snap.store_sales_0.ss_store_sk = s_store_sk
 |  |  fk/pk conjuncts: tpcds_partitioned_parquet_snap.store_sales_0.ss_store_sk = s_store_sk
 |  |  mem-estimate=0B mem-reservation=0B spill-buffer=64.00KB thread-reservation=0
-|  |  tuple-ids=19,21,22,23,24 row-size=44B cardinality=394 cost=2053
-|  |  in pipelines: 27(GETNEXT), 04(OPEN)
+|  |  tuple-ids=17,19,20,21,22 row-size=48B cardinality=388 cost=2022
+|  |  in pipelines: 25(GETNEXT), 04(OPEN)
 |  |
-|  |--F23:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.store_sales_0.ss_customer_sk)] hosts=10 instances=10
+|  |--F24:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.store_sales_0.ss_customer_sk)] hosts=10 instances=10
 |  |  |  Per-Instance Resources: mem-estimate=2.95MB mem-reservation=2.94MB thread-reservation=1 runtime-filters-memory=1.00MB
 |  |  |  max-parallelism=10 segment-costs=[74]
 |  |  JOIN BUILD
-|  |  |  join-table-id=01 plan-id=02 cohort-id=02
+|  |  |  join-table-id=02 plan-id=03 cohort-id=02
 |  |  |  build expressions: s_store_sk
 |  |  |  runtime filters: RF012[bloom] <- s_store_sk, RF013[min_max] <- s_store_sk
 |  |  |  mem-estimate=1.94MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0 cost=34
 |  |  |
-|  |  56:EXCHANGE [BROADCAST]
+|  |  54:EXCHANGE [BROADCAST]
 |  |  |  mem-estimate=16.00KB mem-reservation=0B thread-reservation=0
-|  |  |  tuple-ids=24 row-size=4B cardinality=34 cost=40
+|  |  |  tuple-ids=22 row-size=4B cardinality=34 cost=40
 |  |  |  in pipelines: 04(GETNEXT)
 |  |  |
-|  |  F14:PLAN FRAGMENT [RANDOM] hosts=1 instances=1
+|  |  F12:PLAN FRAGMENT [RANDOM] hosts=1 instances=1
 |  |  Per-Instance Resources: mem-estimate=4.03MB mem-reservation=4.00MB thread-reservation=1
 |  |  max-parallelism=1 segment-costs=[337]
-|  |  38:SELECT
+|  |  36:SELECT
 |  |  |  predicates: s_store_sk IS NOT NULL
 |  |  |  mem-estimate=0B mem-reservation=0B thread-reservation=0
-|  |  |  tuple-ids=24 row-size=4B cardinality=34 cost=336
+|  |  |  tuple-ids=22 row-size=4B cardinality=34 cost=336
 |  |  |  in pipelines: 04(GETNEXT)
 |  |  |
-|  |  37:CTE CONSUMER [cte_suggestion_3]
+|  |  35:CTE CONSUMER [cte_suggestion_3]
 |  |  |  mem-estimate=4.00MB mem-reservation=4.00MB spill-buffer=2.00MB thread-reservation=0
-|  |  |  tuple-ids=24 row-size=8B cardinality=336 cost=0
+|  |  |  tuple-ids=22 row-size=8B cardinality=336 cost=0
 |  |  |  in pipelines: 04(GETNEXT)
 |  |  |
 |  |  F17:PLAN FRAGMENT [RANDOM] hosts=1 instances=1
@@ -1561,40 +1606,40 @@ PLAN-ROOT SINK
 |  |     tuple-ids=2 row-size=8B cardinality=336 cost=193
 |  |     in pipelines: 04(GETNEXT)
 |  |
-|  36:HASH JOIN [INNER JOIN, PARTITIONED]
-|  |  hash-table-id=02
+|  34:HASH JOIN [INNER JOIN, PARTITIONED]
+|  |  hash-table-id=03
 |  |  hash predicates: tpcds_partitioned_parquet_snap.store_sales_0.ss_customer_sk = c_customer_sk
 |  |  fk/pk conjuncts: tpcds_partitioned_parquet_snap.store_sales_0.ss_customer_sk = c_customer_sk
 |  |  mem-estimate=0B mem-reservation=0B spill-buffer=128.00KB thread-reservation=0
-|  |  tuple-ids=19,21,22,23 row-size=40B cardinality=7.73K cost=120172
-|  |  in pipelines: 27(GETNEXT), 06(OPEN)
+|  |  tuple-ids=17,19,20,21 row-size=44B cardinality=7.61K cost=118342
+|  |  in pipelines: 25(GETNEXT), 06(OPEN)
 |  |
-|  |--F24:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.store_sales_0.ss_customer_sk)] hosts=10 instances=10 (adjusted from 120)
+|  |--F25:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.store_sales_0.ss_customer_sk)] hosts=10 instances=10 (adjusted from 120)
 |  |  |  Per-Instance Resources: mem-estimate=4.66MB mem-reservation=3.88MB thread-reservation=1 runtime-filters-memory=1.00MB
 |  |  |  max-parallelism=10 segment-costs=[635982] cpu-comparison-result=40 [max(40 (self) vs 20 (sum children))]
 |  |  JOIN BUILD
-|  |  |  join-table-id=02 plan-id=03 cohort-id=02
+|  |  |  join-table-id=03 plan-id=04 cohort-id=02
 |  |  |  build expressions: c_customer_sk
 |  |  |  runtime filters: RF014[bloom] <- c_customer_sk, RF015[min_max] <- c_customer_sk
 |  |  |  mem-estimate=2.88MB mem-reservation=2.88MB spill-buffer=128.00KB thread-reservation=0 cost=545299
 |  |  |
-|  |  55:EXCHANGE [HASH(c_customer_sk)]
+|  |  53:EXCHANGE [HASH(c_customer_sk)]
 |  |  |  mem-estimate=799.02KB mem-reservation=0B thread-reservation=0
-|  |  |  tuple-ids=23 row-size=12B cardinality=545.30K cost=90683
+|  |  |  tuple-ids=21 row-size=12B cardinality=545.30K cost=90683
 |  |  |  in pipelines: 06(GETNEXT)
 |  |  |
-|  |  F12:PLAN FRAGMENT [RANDOM] hosts=10 instances=10
+|  |  F10:PLAN FRAGMENT [RANDOM] hosts=10 instances=10
 |  |  Per-Instance Resources: mem-estimate=4.62MB mem-reservation=4.00MB thread-reservation=1
 |  |  max-parallelism=10 segment-costs=[6155336]
-|  |  35:SELECT
+|  |  33:SELECT
 |  |  |  predicates: c_customer_sk IS NOT NULL
 |  |  |  mem-estimate=0B mem-reservation=0B thread-reservation=0
-|  |  |  tuple-ids=23 row-size=12B cardinality=545.30K cost=5452991
+|  |  |  tuple-ids=21 row-size=12B cardinality=545.30K cost=5452991
 |  |  |  in pipelines: 06(GETNEXT)
 |  |  |
-|  |  34:CTE CONSUMER [cte_suggestion_0]
+|  |  32:CTE CONSUMER [cte_suggestion_0]
 |  |  |  mem-estimate=4.00MB mem-reservation=4.00MB spill-buffer=2.00MB thread-reservation=0
-|  |  |  tuple-ids=23 row-size=16B cardinality=5.45M cost=0
+|  |  |  tuple-ids=21 row-size=16B cardinality=5.45M cost=0
 |  |  |  in pipelines: 06(GETNEXT)
 |  |  |
 |  |  F20:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.customer.c_current_addr_sk)] hosts=10 instances=10
@@ -1619,7 +1664,7 @@ PLAN-ROOT SINK
 |  |  |  JOIN BUILD
 |  |  |  |  join-table-id=08 plan-id=09 cohort-id=03
 |  |  |  |  build expressions: tpcds_partitioned_parquet_snap.customer_address.ca_address_sk
-|  |  |  |  runtime filters: RF010[bloom] <- tpcds_partitioned_parquet_snap.customer_address.ca_address_sk, RF011[min_max] <- tpcds_partitioned_parquet_snap.customer_address.ca_address_sk
+|  |  |  |  runtime filters: RF008[bloom] <- tpcds_partitioned_parquet_snap.customer_address.ca_address_sk, RF009[min_max] <- tpcds_partitioned_parquet_snap.customer_address.ca_address_sk
 |  |  |  |  mem-estimate=8.50MB mem-reservation=8.50MB spill-buffer=512.00KB thread-reservation=0 cost=2425043
 |  |  |  |
 |  |  |  61:EXCHANGE [HASH(tpcds_partitioned_parquet_snap.customer_address.ca_address_sk)]
@@ -1655,7 +1700,7 @@ PLAN-ROOT SINK
 |  |  06:SCAN HDFS [tpcds_partitioned_parquet_snap.customer, RANDOM]
 |  |     HDFS partitions=1/1 files=1 size=1.55GB
 |  |     predicates: tpcds_partitioned_parquet_snap.customer.c_current_addr_sk IS NOT NULL
-|  |     runtime filters: RF011[min_max] -> tpcds_partitioned_parquet_snap.customer.c_current_addr_sk, RF010[bloom] -> tpcds_partitioned_parquet_snap.customer.c_current_addr_sk
+|  |     runtime filters: RF009[min_max] -> tpcds_partitioned_parquet_snap.customer.c_current_addr_sk, RF008[bloom] -> tpcds_partitioned_parquet_snap.customer.c_current_addr_sk
 |  |     stored statistics:
 |  |       table: rows=30.00M size=1.55GB
 |  |       columns: all
@@ -1665,49 +1710,49 @@ PLAN-ROOT SINK
 |  |     tuple-ids=4 row-size=8B cardinality=5.45M(filtered from 30.00M) cost=4299000
 |  |     in pipelines: 06(GETNEXT)
 |  |
-|  54:EXCHANGE [HASH(tpcds_partitioned_parquet_snap.store_sales_0.ss_customer_sk)]
-|  |  mem-estimate=1.63MB mem-reservation=0B thread-reservation=0
-|  |  tuple-ids=19,21,22 row-size=28B cardinality=463.05K cost=145166
-|  |  in pipelines: 27(GETNEXT)
+|  52:EXCHANGE [HASH(tpcds_partitioned_parquet_snap.store_sales_0.ss_customer_sk)]
+|  |  mem-estimate=1.82MB mem-reservation=0B thread-reservation=0
+|  |  tuple-ids=17,19,20 row-size=32B cardinality=456.00K cost=151345
+|  |  in pipelines: 25(GETNEXT)
 |  |
-|  F09:PLAN FRAGMENT [RANDOM] hosts=10 instances=10 (adjusted from 120)
-|  Per-Host Shared Resources: mem-estimate=4.00MB mem-reservation=4.00MB thread-reservation=0 runtime-filters-memory=4.00MB
-|  Per-Instance Resources: mem-estimate=17.56MB mem-reservation=512.00KB thread-reservation=1
-|  max-parallelism=10 segment-costs=[53241373]
-|  33:HASH JOIN [INNER JOIN, BROADCAST]
-|  |  hash-table-id=03
+|  F07:PLAN FRAGMENT [RANDOM] hosts=10 instances=10 (adjusted from 120)
+|  Per-Host Shared Resources: mem-estimate=5.00MB mem-reservation=5.00MB thread-reservation=0 runtime-filters-memory=5.00MB
+|  Per-Instance Resources: mem-estimate=17.72MB mem-reservation=512.00KB thread-reservation=1
+|  max-parallelism=10 segment-costs=[57288083]
+|  31:HASH JOIN [INNER JOIN, BROADCAST]
+|  |  hash-table-id=04
 |  |  hash predicates: tpcds_partitioned_parquet_snap.store_sales_0.ss_item_sk = i_item_sk
 |  |  fk/pk conjuncts: tpcds_partitioned_parquet_snap.store_sales_0.ss_item_sk = i_item_sk
 |  |  mem-estimate=0B mem-reservation=0B spill-buffer=64.00KB thread-reservation=0
-|  |  tuple-ids=19,21,22 row-size=28B cardinality=463.05K cost=11993557
-|  |  in pipelines: 27(GETNEXT), 02(OPEN)
+|  |  tuple-ids=17,19,20 row-size=32B cardinality=456.00K cost=11810867
+|  |  in pipelines: 25(GETNEXT), 02(OPEN)
 |  |
-|  |--F25:PLAN FRAGMENT [RANDOM] hosts=10 instances=10
+|  |--F26:PLAN FRAGMENT [RANDOM] hosts=10 instances=10
 |  |  |  Per-Instance Resources: mem-estimate=2.98MB mem-reservation=2.94MB thread-reservation=1 runtime-filters-memory=1.00MB
 |  |  |  max-parallelism=10 segment-costs=[8362]
 |  |  JOIN BUILD
-|  |  |  join-table-id=03 plan-id=04 cohort-id=02
+|  |  |  join-table-id=04 plan-id=05 cohort-id=02
 |  |  |  build expressions: i_item_sk
 |  |  |  runtime filters: RF016[bloom] <- i_item_sk, RF017[min_max] <- i_item_sk
 |  |  |  mem-estimate=1.94MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0 cost=3592
 |  |  |
-|  |  53:EXCHANGE [BROADCAST]
+|  |  51:EXCHANGE [BROADCAST]
 |  |  |  mem-estimate=46.03KB mem-reservation=0B thread-reservation=0
-|  |  |  tuple-ids=22 row-size=4B cardinality=3.59K cost=4770
+|  |  |  tuple-ids=20 row-size=4B cardinality=3.59K cost=4770
 |  |  |  in pipelines: 02(GETNEXT)
 |  |  |
-|  |  F11:PLAN FRAGMENT [RANDOM] hosts=4 instances=4
+|  |  F09:PLAN FRAGMENT [RANDOM] hosts=4 instances=4
 |  |  Per-Instance Resources: mem-estimate=4.03MB mem-reservation=4.00MB thread-reservation=1
 |  |  max-parallelism=4 segment-costs=[36031]
-|  |  32:SELECT
+|  |  30:SELECT
 |  |  |  predicates: i_item_sk IS NOT NULL
 |  |  |  mem-estimate=0B mem-reservation=0B thread-reservation=0
-|  |  |  tuple-ids=22 row-size=4B cardinality=3.59K cost=35915
+|  |  |  tuple-ids=20 row-size=4B cardinality=3.59K cost=35915
 |  |  |  in pipelines: 02(GETNEXT)
 |  |  |
-|  |  31:CTE CONSUMER [cte_suggestion_2]
+|  |  29:CTE CONSUMER [cte_suggestion_2]
 |  |  |  mem-estimate=4.00MB mem-reservation=4.00MB spill-buffer=2.00MB thread-reservation=0
-|  |  |  tuple-ids=22 row-size=22B cardinality=35.91K cost=0
+|  |  |  tuple-ids=20 row-size=22B cardinality=35.91K cost=0
 |  |  |  in pipelines: 02(GETNEXT)
 |  |  |
 |  |  F16:PLAN FRAGMENT [RANDOM] hosts=4 instances=4
@@ -1731,40 +1776,40 @@ PLAN-ROOT SINK
 |  |     tuple-ids=0 row-size=22B cardinality=35.91K cost=61463
 |  |     in pipelines: 02(GETNEXT)
 |  |
-|  30:HASH JOIN [INNER JOIN, BROADCAST]
-|  |  hash-table-id=04
+|  28:HASH JOIN [INNER JOIN, BROADCAST]
+|  |  hash-table-id=05
 |  |  hash predicates: tpcds_partitioned_parquet_snap.store_sales_0.ss_sold_date_sk = d_date_sk
 |  |  fk/pk conjuncts: tpcds_partitioned_parquet_snap.store_sales_0.ss_sold_date_sk = d_date_sk
 |  |  mem-estimate=0B mem-reservation=0B spill-buffer=64.00KB thread-reservation=0
-|  |  tuple-ids=19,21 row-size=24B cardinality=46.43M cost=21174644
-|  |  in pipelines: 27(GETNEXT), 10(OPEN)
+|  |  tuple-ids=17,19 row-size=28B cardinality=45.72M cost=21046489
+|  |  in pipelines: 25(GETNEXT), 10(OPEN)
 |  |
-|  |--F26:PLAN FRAGMENT [RANDOM] hosts=10 instances=10
+|  |--F27:PLAN FRAGMENT [RANDOM] hosts=10 instances=10
 |  |  |  Per-Instance Resources: mem-estimate=2.95MB mem-reservation=2.94MB thread-reservation=1 runtime-filters-memory=1.00MB
 |  |  |  max-parallelism=10 segment-costs=[21]
 |  |  JOIN BUILD
-|  |  |  join-table-id=04 plan-id=05 cohort-id=02
+|  |  |  join-table-id=05 plan-id=06 cohort-id=02
 |  |  |  build expressions: d_date_sk
 |  |  |  runtime filters: RF018[bloom] <- d_date_sk
 |  |  |  mem-estimate=1.94MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0 cost=11
 |  |  |
-|  |  52:EXCHANGE [BROADCAST]
+|  |  50:EXCHANGE [BROADCAST]
 |  |  |  mem-estimate=16.00KB mem-reservation=0B thread-reservation=0
-|  |  |  tuple-ids=21 row-size=4B cardinality=11 cost=10
+|  |  |  tuple-ids=19 row-size=4B cardinality=11 cost=10
 |  |  |  in pipelines: 10(GETNEXT)
 |  |  |
-|  |  F10:PLAN FRAGMENT [RANDOM] hosts=1 instances=1
+|  |  F08:PLAN FRAGMENT [RANDOM] hosts=1 instances=1
 |  |  Per-Instance Resources: mem-estimate=4.03MB mem-reservation=4.00MB thread-reservation=1
 |  |  max-parallelism=1 segment-costs=[108]
-|  |  29:SELECT
+|  |  27:SELECT
 |  |  |  predicates: d_date_sk IS NOT NULL
 |  |  |  mem-estimate=0B mem-reservation=0B thread-reservation=0
-|  |  |  tuple-ids=21 row-size=4B cardinality=11 cost=108
+|  |  |  tuple-ids=19 row-size=4B cardinality=11 cost=108
 |  |  |  in pipelines: 10(GETNEXT)
 |  |  |
-|  |  28:CTE CONSUMER [cte_suggestion_1]
+|  |  26:CTE CONSUMER [cte_suggestion_1]
 |  |  |  mem-estimate=4.00MB mem-reservation=4.00MB spill-buffer=2.00MB thread-reservation=0
-|  |  |  tuple-ids=21 row-size=12B cardinality=108 cost=0
+|  |  |  tuple-ids=19 row-size=12B cardinality=108 cost=0
 |  |  |  in pipelines: 10(GETNEXT)
 |  |  |
 |  |  F21:PLAN FRAGMENT [RANDOM] hosts=1 instances=1
@@ -1788,92 +1833,47 @@ PLAN-ROOT SINK
 |  |     tuple-ids=8 row-size=12B cardinality=108 cost=16728
 |  |     in pipelines: 10(GETNEXT)
 |  |
-|  27:SCAN HDFS [tpcds_partitioned_parquet_snap.store_sales, RANDOM]
+|  25:SCAN HDFS [tpcds_partitioned_parquet_snap.store_sales, RANDOM]
 |     partition predicates: tpcds_partitioned_parquet_snap.store_sales_0.ss_sold_date_sk IS NOT NULL
 |     HDFS partitions=1823/1824 files=1823 size=389.69GB
-|     predicates: tpcds_partitioned_parquet_snap.store_sales_0.ss_customer_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales_0.ss_store_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales_0.ss_item_sk IS NOT NULL
-|     runtime filters: RF017[min_max] -> tpcds_partitioned_parquet_snap.store_sales_0.ss_item_sk, RF015[min_max] -> tpcds_partitioned_parquet_snap.store_sales_0.ss_customer_sk, RF013[min_max] -> tpcds_partitioned_parquet_snap.store_sales_0.ss_store_sk, RF018[bloom] -> tpcds_partitioned_parquet_snap.store_sales_0.ss_sold_date_sk, RF016[bloom] -> tpcds_partitioned_parquet_snap.store_sales_0.ss_item_sk, RF014[bloom] -> tpcds_partitioned_parquet_snap.store_sales_0.ss_customer_sk, RF012[bloom] -> tpcds_partitioned_parquet_snap.store_sales_0.ss_store_sk
+|     predicates: tpcds_partitioned_parquet_snap.store_sales_0.ss_customer_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales_0.ss_promo_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales_0.ss_store_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales_0.ss_item_sk IS NOT NULL
+|     runtime filters: RF017[min_max] -> tpcds_partitioned_parquet_snap.store_sales_0.ss_item_sk, RF015[min_max] -> tpcds_partitioned_parquet_snap.store_sales_0.ss_customer_sk, RF013[min_max] -> tpcds_partitioned_parquet_snap.store_sales_0.ss_store_sk, RF011[min_max] -> tpcds_partitioned_parquet_snap.store_sales_0.ss_promo_sk, RF018[bloom] -> tpcds_partitioned_parquet_snap.store_sales_0.ss_sold_date_sk, RF016[bloom] -> tpcds_partitioned_parquet_snap.store_sales_0.ss_item_sk, RF014[bloom] -> tpcds_partitioned_parquet_snap.store_sales_0.ss_customer_sk, RF012[bloom] -> tpcds_partitioned_parquet_snap.store_sales_0.ss_store_sk, RF010[bloom] -> tpcds_partitioned_parquet_snap.store_sales_0.ss_promo_sk
 |     stored statistics:
 |       table: rows=8.64G size=389.90GB
 |       partitions: 1823/1823 rows=8.25G
 |       columns: all
 |     extrapolated-rows=disabled max-scan-range-rows=12.22M est-scan-range=11(filtered from 1823)
-|     parquet dictionary predicates: tpcds_partitioned_parquet_snap.store_sales_0.ss_customer_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales_0.ss_store_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales_0.ss_item_sk IS NOT NULL
+|     parquet dictionary predicates: tpcds_partitioned_parquet_snap.store_sales_0.ss_customer_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales_0.ss_promo_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales_0.ss_store_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales_0.ss_item_sk IS NOT NULL
 |     mem-estimate=16.00MB mem-reservation=512.00KB thread-reservation=0
-|     tuple-ids=19 row-size=20B cardinality=49.75M(filtered from 7.70G) cost=18522507
-|     in pipelines: 27(GETNEXT)
+|     tuple-ids=17 row-size=24B cardinality=49.75M(filtered from 7.58G) cost=22786216
+|     in pipelines: 25(GETNEXT)
 |
-51:AGGREGATE [FINALIZE]
+49:AGGREGATE [FINALIZE]
 |  output: sum:merge(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price)
 |  mem-estimate=16.00KB mem-reservation=0B spill-buffer=2.00MB thread-reservation=0
-|  tuple-ids=18 row-size=16B cardinality=1 cost=8
-|  in pipelines: 51(GETNEXT), 26(OPEN)
+|  tuple-ids=16 row-size=16B cardinality=1 cost=8
+|  in pipelines: 49(GETNEXT), 24(OPEN)
 |
-50:EXCHANGE [UNPARTITIONED]
+48:EXCHANGE [UNPARTITIONED]
 |  mem-estimate=23.62KB mem-reservation=0B thread-reservation=0
-|  tuple-ids=18 row-size=16B cardinality=120 cost=22
-|  in pipelines: 26(GETNEXT)
-|
-F07:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.store_sales.ss_promo_sk)] hosts=10 instances=10 (adjusted from 120)
-Per-Instance Resources: mem-estimate=275.47KB mem-reservation=0B thread-reservation=1
-max-parallelism=10 segment-costs=[381, 185] cpu-comparison-result=93 [max(30 (self) vs 93 (sum children))]
-26:AGGREGATE
-|  output: sum(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price)
-|  mem-estimate=16.00KB mem-reservation=0B spill-buffer=2.00MB thread-reservation=0
-|  tuple-ids=18 row-size=16B cardinality=120 cost=27
-|  in pipelines: 26(GETNEXT), 11(OPEN)
-|
-25:HASH JOIN [INNER JOIN, PARTITIONED]
-|  hash-table-id=05
-|  hash predicates: tpcds_partitioned_parquet_snap.store_sales.ss_promo_sk = tpcds_partitioned_parquet_snap.promotion.p_promo_sk
-|  fk/pk conjuncts: tpcds_partitioned_parquet_snap.store_sales.ss_promo_sk = tpcds_partitioned_parquet_snap.promotion.p_promo_sk
-|  mem-estimate=0B mem-reservation=0B spill-buffer=64.00KB thread-reservation=0
-|  tuple-ids=10,12,13,14,15,16 row-size=91B cardinality=388 cost=169
-|  in pipelines: 11(GETNEXT), 24(OPEN)
-|
-|--F27:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.store_sales.ss_promo_sk)] hosts=10 instances=10 (adjusted from 120)
-|  |  Per-Instance Resources: mem-estimate=3.06MB mem-reservation=2.94MB thread-reservation=1 runtime-filters-memory=1.00MB
-|  |  max-parallelism=10 segment-costs=[2356]
-|  JOIN BUILD
-|  |  join-table-id=05 plan-id=06 cohort-id=01
-|  |  build expressions: tpcds_partitioned_parquet_snap.promotion.p_promo_sk
-|  |  runtime filters: RF000[bloom] <- tpcds_partitioned_parquet_snap.promotion.p_promo_sk, RF001[min_max] <- tpcds_partitioned_parquet_snap.promotion.p_promo_sk
-|  |  mem-estimate=1.94MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0 cost=1800
-|  |
-|  49:EXCHANGE [HASH(tpcds_partitioned_parquet_snap.promotion.p_promo_sk)]
-|  |  mem-estimate=122.59KB mem-reservation=0B thread-reservation=0
-|  |  tuple-ids=16 row-size=43B cardinality=1.80K cost=556
-|  |  in pipelines: 24(GETNEXT)
-|  |
-|  F06:PLAN FRAGMENT [RANDOM] hosts=1 instances=1
-|  Per-Instance Resources: mem-estimate=17.84MB mem-reservation=32.00KB thread-reservation=1
-|  max-parallelism=1 segment-costs=[6193]
-|  24:SCAN HDFS [tpcds_partitioned_parquet_snap.promotion, RANDOM]
-|     HDFS partitions=1/1 files=1 size=100.50KB
-|     predicates: tpcds_partitioned_parquet_snap.promotion.p_channel_dmail = 'Y' OR tpcds_partitioned_parquet_snap.promotion.p_channel_email = 'Y' OR tpcds_partitioned_parquet_snap.promotion.p_channel_tv = 'Y', tpcds_partitioned_parquet_snap.promotion.p_promo_sk IS NOT NULL
-|     stored statistics:
-|       table: rows=1.80K size=100.50KB
-|       columns: all
-|     extrapolated-rows=disabled max-scan-range-rows=1.80K
-|     parquet dictionary predicates: tpcds_partitioned_parquet_snap.promotion.p_promo_sk IS NOT NULL
-|     mem-estimate=16.00MB mem-reservation=32.00KB thread-reservation=0
-|     tuple-ids=16 row-size=43B cardinality=1.80K cost=282
-|     in pipelines: 24(GETNEXT)
-|
-48:EXCHANGE [HASH(tpcds_partitioned_parquet_snap.store_sales.ss_promo_sk)]
-|  mem-estimate=259.47KB mem-reservation=0B thread-reservation=0
-|  tuple-ids=10,12,13,14,15 row-size=48B cardinality=388 cost=185
-|  in pipelines: 11(GETNEXT)
+|  tuple-ids=16 row-size=16B cardinality=120 cost=22
+|  in pipelines: 24(GETNEXT)
 |
 F04:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.store_sales.ss_customer_sk)] hosts=10 instances=10 (adjusted from 120)
-Per-Instance Resources: mem-estimate=4.48MB mem-reservation=0B thread-reservation=1
-max-parallelism=10 segment-costs=[273907]
+Per-Instance Resources: mem-estimate=1.64MB mem-reservation=0B thread-reservation=1
+max-parallelism=10 segment-costs=[267418, 185] cpu-comparison-result=82 [max(20 (self) vs 82 (sum children))]
+24:AGGREGATE
+|  output: sum(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price)
+|  mem-estimate=16.00KB mem-reservation=0B spill-buffer=2.00MB thread-reservation=0
+|  tuple-ids=16 row-size=16B cardinality=120 cost=27
+|  in pipelines: 24(GETNEXT), 11(OPEN)
+|
 23:HASH JOIN [INNER JOIN, BROADCAST]
 |  hash-table-id=06
 |  hash predicates: tpcds_partitioned_parquet_snap.store_sales.ss_store_sk = s_store_sk
 |  fk/pk conjuncts: tpcds_partitioned_parquet_snap.store_sales.ss_store_sk = s_store_sk
 |  mem-estimate=0B mem-reservation=0B spill-buffer=64.00KB thread-reservation=0
-|  tuple-ids=10,12,13,14,15 row-size=48B cardinality=388 cost=2022
+|  tuple-ids=10,12,13,14,15 row-size=44B cardinality=394 cost=2053
 |  in pipelines: 11(GETNEXT), 04(OPEN)
 |
 |--F28:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.store_sales.ss_customer_sk)] hosts=10 instances=10
@@ -1882,7 +1882,7 @@ max-parallelism=10 segment-costs=[273907]
 |  JOIN BUILD
 |  |  join-table-id=06 plan-id=07 cohort-id=01
 |  |  build expressions: s_store_sk
-|  |  runtime filters: RF002[bloom] <- s_store_sk, RF003[min_max] <- s_store_sk
+|  |  runtime filters: RF000[bloom] <- s_store_sk, RF001[min_max] <- s_store_sk
 |  |  mem-estimate=1.94MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0 cost=34
 |  |
 |  47:EXCHANGE [BROADCAST]
@@ -1930,7 +1930,7 @@ max-parallelism=10 segment-costs=[273907]
 |  hash predicates: tpcds_partitioned_parquet_snap.store_sales.ss_customer_sk = c_customer_sk
 |  fk/pk conjuncts: tpcds_partitioned_parquet_snap.store_sales.ss_customer_sk = c_customer_sk
 |  mem-estimate=0B mem-reservation=0B spill-buffer=128.00KB thread-reservation=0
-|  tuple-ids=10,12,13,14 row-size=44B cardinality=7.61K cost=118342
+|  tuple-ids=10,12,13,14 row-size=40B cardinality=7.73K cost=120172
 |  in pipelines: 11(GETNEXT), 06(OPEN)
 |
 |--F29:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.store_sales.ss_customer_sk)] hosts=10 instances=10 (adjusted from 120)
@@ -1939,7 +1939,7 @@ max-parallelism=10 segment-costs=[273907]
 |  JOIN BUILD
 |  |  join-table-id=07 plan-id=08 cohort-id=01
 |  |  build expressions: c_customer_sk
-|  |  runtime filters: RF004[bloom] <- c_customer_sk, RF005[min_max] <- c_customer_sk
+|  |  runtime filters: RF002[bloom] <- c_customer_sk, RF003[min_max] <- c_customer_sk
 |  |  mem-estimate=2.88MB mem-reservation=2.88MB spill-buffer=128.00KB thread-reservation=0 cost=545299
 |  |
 |  46:EXCHANGE [HASH(c_customer_sk)]
@@ -1983,7 +1983,7 @@ max-parallelism=10 segment-costs=[273907]
 |  |  JOIN BUILD
 |  |  |  join-table-id=08 plan-id=09 cohort-id=03
 |  |  |  build expressions: tpcds_partitioned_parquet_snap.customer_address.ca_address_sk
-|  |  |  runtime filters: RF010[bloom] <- tpcds_partitioned_parquet_snap.customer_address.ca_address_sk, RF011[min_max] <- tpcds_partitioned_parquet_snap.customer_address.ca_address_sk
+|  |  |  runtime filters: RF008[bloom] <- tpcds_partitioned_parquet_snap.customer_address.ca_address_sk, RF009[min_max] <- tpcds_partitioned_parquet_snap.customer_address.ca_address_sk
 |  |  |  mem-estimate=8.50MB mem-reservation=8.50MB spill-buffer=512.00KB thread-reservation=0 cost=2425043
 |  |  |
 |  |  61:EXCHANGE [HASH(tpcds_partitioned_parquet_snap.customer_address.ca_address_sk)]
@@ -2019,7 +2019,7 @@ max-parallelism=10 segment-costs=[273907]
 |  06:SCAN HDFS [tpcds_partitioned_parquet_snap.customer, RANDOM]
 |     HDFS partitions=1/1 files=1 size=1.55GB
 |     predicates: tpcds_partitioned_parquet_snap.customer.c_current_addr_sk IS NOT NULL
-|     runtime filters: RF011[min_max] -> tpcds_partitioned_parquet_snap.customer.c_current_addr_sk, RF010[bloom] -> tpcds_partitioned_parquet_snap.customer.c_current_addr_sk
+|     runtime filters: RF009[min_max] -> tpcds_partitioned_parquet_snap.customer.c_current_addr_sk, RF008[bloom] -> tpcds_partitioned_parquet_snap.customer.c_current_addr_sk
 |     stored statistics:
 |       table: rows=30.00M size=1.55GB
 |       columns: all
@@ -2030,20 +2030,20 @@ max-parallelism=10 segment-costs=[273907]
 |     in pipelines: 06(GETNEXT)
 |
 45:EXCHANGE [HASH(tpcds_partitioned_parquet_snap.store_sales.ss_customer_sk)]
-|  mem-estimate=1.82MB mem-reservation=0B thread-reservation=0
-|  tuple-ids=10,12,13 row-size=32B cardinality=456.00K cost=151345
+|  mem-estimate=1.63MB mem-reservation=0B thread-reservation=0
+|  tuple-ids=10,12,13 row-size=28B cardinality=463.05K cost=145166
 |  in pipelines: 11(GETNEXT)
 |
 F00:PLAN FRAGMENT [RANDOM] hosts=10 instances=10 (adjusted from 120)
-Per-Host Shared Resources: mem-estimate=5.00MB mem-reservation=5.00MB thread-reservation=0 runtime-filters-memory=5.00MB
-Per-Instance Resources: mem-estimate=17.72MB mem-reservation=512.00KB thread-reservation=1
-max-parallelism=10 segment-costs=[57288083]
+Per-Host Shared Resources: mem-estimate=4.00MB mem-reservation=4.00MB thread-reservation=0 runtime-filters-memory=4.00MB
+Per-Instance Resources: mem-estimate=17.56MB mem-reservation=512.00KB thread-reservation=1
+max-parallelism=10 segment-costs=[53241373]
 17:HASH JOIN [INNER JOIN, BROADCAST]
 |  hash-table-id=09
 |  hash predicates: tpcds_partitioned_parquet_snap.store_sales.ss_item_sk = i_item_sk
 |  fk/pk conjuncts: tpcds_partitioned_parquet_snap.store_sales.ss_item_sk = i_item_sk
 |  mem-estimate=0B mem-reservation=0B spill-buffer=64.00KB thread-reservation=0
-|  tuple-ids=10,12,13 row-size=32B cardinality=456.00K cost=11810867
+|  tuple-ids=10,12,13 row-size=28B cardinality=463.05K cost=11993557
 |  in pipelines: 11(GETNEXT), 02(OPEN)
 |
 |--F31:PLAN FRAGMENT [RANDOM] hosts=10 instances=10
@@ -2052,7 +2052,7 @@ max-parallelism=10 segment-costs=[57288083]
 |  JOIN BUILD
 |  |  join-table-id=09 plan-id=10 cohort-id=01
 |  |  build expressions: i_item_sk
-|  |  runtime filters: RF006[bloom] <- i_item_sk, RF007[min_max] <- i_item_sk
+|  |  runtime filters: RF004[bloom] <- i_item_sk, RF005[min_max] <- i_item_sk
 |  |  mem-estimate=1.94MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0 cost=3592
 |  |
 |  44:EXCHANGE [BROADCAST]
@@ -2100,7 +2100,7 @@ max-parallelism=10 segment-costs=[57288083]
 |  hash predicates: tpcds_partitioned_parquet_snap.store_sales.ss_sold_date_sk = d_date_sk
 |  fk/pk conjuncts: tpcds_partitioned_parquet_snap.store_sales.ss_sold_date_sk = d_date_sk
 |  mem-estimate=0B mem-reservation=0B spill-buffer=64.00KB thread-reservation=0
-|  tuple-ids=10,12 row-size=28B cardinality=45.72M cost=21046489
+|  tuple-ids=10,12 row-size=24B cardinality=46.43M cost=21174644
 |  in pipelines: 11(GETNEXT), 10(OPEN)
 |
 |--F32:PLAN FRAGMENT [RANDOM] hosts=10 instances=10
@@ -2109,7 +2109,7 @@ max-parallelism=10 segment-costs=[57288083]
 |  JOIN BUILD
 |  |  join-table-id=10 plan-id=11 cohort-id=01
 |  |  build expressions: d_date_sk
-|  |  runtime filters: RF008[bloom] <- d_date_sk
+|  |  runtime filters: RF006[bloom] <- d_date_sk
 |  |  mem-estimate=1.94MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0 cost=11
 |  |
 |  43:EXCHANGE [BROADCAST]
@@ -2155,16 +2155,16 @@ max-parallelism=10 segment-costs=[57288083]
 11:SCAN HDFS [tpcds_partitioned_parquet_snap.store_sales, RANDOM]
    partition predicates: tpcds_partitioned_parquet_snap.store_sales.ss_sold_date_sk IS NOT NULL
    HDFS partitions=1823/1824 files=1823 size=389.69GB
-   predicates: tpcds_partitioned_parquet_snap.store_sales.ss_customer_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales.ss_promo_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales.ss_store_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales.ss_item_sk IS NOT NULL
-   runtime filters: RF007[min_max] -> tpcds_partitioned_parquet_snap.store_sales.ss_item_sk, RF005[min_max] -> tpcds_partitioned_parquet_snap.store_sales.ss_customer_sk, RF003[min_max] -> tpcds_partitioned_parquet_snap.store_sales.ss_store_sk, RF001[min_max] -> tpcds_partitioned_parquet_snap.store_sales.ss_promo_sk, RF008[bloom] -> tpcds_partitioned_parquet_snap.store_sales.ss_sold_date_sk, RF006[bloom] -> tpcds_partitioned_parquet_snap.store_sales.ss_item_sk, RF004[bloom] -> tpcds_partitioned_parquet_snap.store_sales.ss_customer_sk, RF002[bloom] -> tpcds_partitioned_parquet_snap.store_sales.ss_store_sk, RF000[bloom] -> tpcds_partitioned_parquet_snap.store_sales.ss_promo_sk
+   predicates: tpcds_partitioned_parquet_snap.store_sales.ss_customer_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales.ss_store_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales.ss_item_sk IS NOT NULL
+   runtime filters: RF005[min_max] -> tpcds_partitioned_parquet_snap.store_sales.ss_item_sk, RF003[min_max] -> tpcds_partitioned_parquet_snap.store_sales.ss_customer_sk, RF001[min_max] -> tpcds_partitioned_parquet_snap.store_sales.ss_store_sk, RF006[bloom] -> tpcds_partitioned_parquet_snap.store_sales.ss_sold_date_sk, RF004[bloom] -> tpcds_partitioned_parquet_snap.store_sales.ss_item_sk, RF002[bloom] -> tpcds_partitioned_parquet_snap.store_sales.ss_customer_sk, RF000[bloom] -> tpcds_partitioned_parquet_snap.store_sales.ss_store_sk
    stored statistics:
      table: rows=8.64G size=389.90GB
      partitions: 1823/1823 rows=8.25G
      columns: all
    extrapolated-rows=disabled max-scan-range-rows=12.22M est-scan-range=11(filtered from 1823)
-   parquet dictionary predicates: tpcds_partitioned_parquet_snap.store_sales.ss_customer_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales.ss_promo_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales.ss_store_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales.ss_item_sk IS NOT NULL
+   parquet dictionary predicates: tpcds_partitioned_parquet_snap.store_sales.ss_customer_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales.ss_store_sk IS NOT NULL, tpcds_partitioned_parquet_snap.store_sales.ss_item_sk IS NOT NULL
    mem-estimate=16.00MB mem-reservation=512.00KB thread-reservation=0
-   tuple-ids=10 row-size=24B cardinality=49.75M(filtered from 7.58G) cost=22786216
+   tuple-ids=10 row-size=20B cardinality=49.75M(filtered from 7.70G) cost=18522507
    in pipelines: 11(GETNEXT)
 
 F16:PLAN FRAGMENT [RANDOM] hosts=4 instances=4
@@ -2264,7 +2264,7 @@ LOCAL MULTI SINK [FRAGMENT=F20, EXCHANGE=05, cte_suggestion_0]
 |  JOIN BUILD
 |  |  join-table-id=08 plan-id=09 cohort-id=03
 |  |  build expressions: tpcds_partitioned_parquet_snap.customer_address.ca_address_sk
-|  |  runtime filters: RF010[bloom] <- tpcds_partitioned_parquet_snap.customer_address.ca_address_sk, RF011[min_max] <- tpcds_partitioned_parquet_snap.customer_address.ca_address_sk
+|  |  runtime filters: RF008[bloom] <- tpcds_partitioned_parquet_snap.customer_address.ca_address_sk, RF009[min_max] <- tpcds_partitioned_parquet_snap.customer_address.ca_address_sk
 |  |  mem-estimate=8.50MB mem-reservation=8.50MB spill-buffer=512.00KB thread-reservation=0 cost=2425043
 |  |
 |  61:EXCHANGE [HASH(tpcds_partitioned_parquet_snap.customer_address.ca_address_sk)]
@@ -2300,7 +2300,7 @@ max-parallelism=10 segment-costs=[9917761]
 06:SCAN HDFS [tpcds_partitioned_parquet_snap.customer, RANDOM]
    HDFS partitions=1/1 files=1 size=1.55GB
    predicates: tpcds_partitioned_parquet_snap.customer.c_current_addr_sk IS NOT NULL
-   runtime filters: RF011[min_max] -> tpcds_partitioned_parquet_snap.customer.c_current_addr_sk, RF010[bloom] -> tpcds_partitioned_parquet_snap.customer.c_current_addr_sk
+   runtime filters: RF009[min_max] -> tpcds_partitioned_parquet_snap.customer.c_current_addr_sk, RF008[bloom] -> tpcds_partitioned_parquet_snap.customer.c_current_addr_sk
    stored statistics:
      table: rows=30.00M size=1.55GB
      columns: all

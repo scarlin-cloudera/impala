@@ -51,14 +51,14 @@ Max Per-Host Resource Reservation: Memory=83.75MB Threads=1
 Per-Host Resource Estimates: Memory=139MB
 ImpalaSequence
   ImpalaSortRel(sort0=[$0], dir0=[ASC], fetch=[100:TINYINT])
-    ImpalaProjectRel(RNK=[$3], BEST_PERFORMING=[$1], WORST_PERFORMING=[$5])
-      ImpalaJoinRel(condition=[=($3, $7)], joinType=[inner])
+    ImpalaProjectRel(RNK=[$7], BEST_PERFORMING=[$5], WORST_PERFORMING=[$1])
+      ImpalaJoinRel(condition=[=($7, $3)], joinType=[inner])
         ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
           ImpalaFilterRel(condition=[IS NOT NULL($0)])
             ImpalaProjectRel(i_item_sk=[$0], i_product_name=[$21])
               ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
           ImpalaFilterRel(condition=[AND(<($1, 11), IS NOT NULL($0))])
-            ImpalaAnalyticRel(ITEM_SK=[$0], RNK=[RANK() OVER (ORDER BY $1)])
+            ImpalaAnalyticRel(ITEM_SK=[$0], RNK=[RANK() OVER (ORDER BY $1 DESC)])
               ImpalaJoinRel(condition=[>($1, *(0.9:DECIMAL(2, 1), $2))], joinType=[inner])
                 ImpalaCTEConsumer(cteName=[cte_suggestion_0])
                 ImpalaProjectRel(RANK_COL=[$1])
@@ -68,7 +68,7 @@ ImpalaSequence
             ImpalaProjectRel(i_item_sk=[$0], i_product_name=[$21])
               ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
           ImpalaFilterRel(condition=[AND(<($1, 11), IS NOT NULL($0))])
-            ImpalaAnalyticRel(ITEM_SK=[$0], RNK=[RANK() OVER (ORDER BY $1 DESC)])
+            ImpalaAnalyticRel(ITEM_SK=[$0], RNK=[RANK() OVER (ORDER BY $1)])
               ImpalaJoinRel(condition=[>($1, *(0.9:DECIMAL(2, 1), $2))], joinType=[inner])
                 ImpalaCTEConsumer(cteName=[cte_suggestion_0])
                 ImpalaProjectRel(RANK_COL=[$1])
@@ -178,14 +178,14 @@ PLAN-ROOT SINK
 |  |  |
 |  |  20:ANALYTIC
 |  |  |  functions: rank()
-|  |  |  order by: RANK_COL DESC
+|  |  |  order by: RANK_COL ASC
 |  |  |  window: RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
 |  |  |  mem-estimate=4.00MB mem-reservation=4.00MB spill-buffer=2.00MB thread-reservation=0
 |  |  |  tuple-ids=26,25 row-size=32B cardinality=10 cost=10
 |  |  |  in pipelines: 19(GETNEXT)
 |  |  |
 |  |  19:TOP-N
-|  |  |  order by: RANK_COL DESC NULLS FIRST
+|  |  |  order by: RANK_COL ASC NULLS LAST
 |  |  |  limit with ties: 10
 |  |  |  source expr: rank() < CAST(11 AS BIGINT)
 |  |  |  mem-estimate=240B mem-reservation=0B thread-reservation=0
@@ -237,14 +237,14 @@ PLAN-ROOT SINK
 |  |
 |  12:ANALYTIC
 |  |  functions: rank()
-|  |  order by: RANK_COL ASC
+|  |  order by: RANK_COL DESC
 |  |  window: RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
 |  |  mem-estimate=4.00MB mem-reservation=4.00MB spill-buffer=2.00MB thread-reservation=0
 |  |  tuple-ids=16,15 row-size=32B cardinality=10 cost=10
 |  |  in pipelines: 11(GETNEXT)
 |  |
 |  11:TOP-N
-|  |  order by: RANK_COL ASC NULLS LAST
+|  |  order by: RANK_COL DESC NULLS FIRST
 |  |  limit with ties: 10
 |  |  source expr: rank() < CAST(11 AS BIGINT)
 |  |  mem-estimate=240B mem-reservation=0B thread-reservation=0
@@ -284,14 +284,14 @@ Max Per-Host Resource Reservation: Memory=657.31MB Threads=107
 Per-Host Resource Estimates: Memory=1.55GB
 ImpalaSequence
   ImpalaSortRel(sort0=[$0], dir0=[ASC], fetch=[100:TINYINT])
-    ImpalaProjectRel(RNK=[$3], BEST_PERFORMING=[$1], WORST_PERFORMING=[$5])
-      ImpalaJoinRel(condition=[=($3, $7)], joinType=[inner])
+    ImpalaProjectRel(RNK=[$7], BEST_PERFORMING=[$5], WORST_PERFORMING=[$1])
+      ImpalaJoinRel(condition=[=($7, $3)], joinType=[inner])
         ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
           ImpalaFilterRel(condition=[IS NOT NULL($0)])
             ImpalaProjectRel(i_item_sk=[$0], i_product_name=[$21])
               ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
           ImpalaFilterRel(condition=[AND(<($1, 11), IS NOT NULL($0))])
-            ImpalaAnalyticRel(ITEM_SK=[$0], RNK=[RANK() OVER (ORDER BY $1)])
+            ImpalaAnalyticRel(ITEM_SK=[$0], RNK=[RANK() OVER (ORDER BY $1 DESC)])
               ImpalaJoinRel(condition=[>($1, *(0.9:DECIMAL(2, 1), $2))], joinType=[inner])
                 ImpalaCTEConsumer(cteName=[cte_suggestion_0])
                 ImpalaProjectRel(RANK_COL=[$1])
@@ -301,7 +301,7 @@ ImpalaSequence
             ImpalaProjectRel(i_item_sk=[$0], i_product_name=[$21])
               ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
           ImpalaFilterRel(condition=[AND(<($1, 11), IS NOT NULL($0))])
-            ImpalaAnalyticRel(ITEM_SK=[$0], RNK=[RANK() OVER (ORDER BY $1 DESC)])
+            ImpalaAnalyticRel(ITEM_SK=[$0], RNK=[RANK() OVER (ORDER BY $1)])
               ImpalaJoinRel(condition=[>($1, *(0.9:DECIMAL(2, 1), $2))], joinType=[inner])
                 ImpalaCTEConsumer(cteName=[cte_suggestion_0])
                 ImpalaProjectRel(RANK_COL=[$1])
@@ -399,14 +399,14 @@ max-parallelism=4 segment-costs=[0, 2] cpu-comparison-result=500 [max(8 (self) v
 |  |  |
 |  |  20:ANALYTIC
 |  |  |  functions: rank()
-|  |  |  order by: RANK_COL DESC
+|  |  |  order by: RANK_COL ASC
 |  |  |  window: RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
 |  |  |  mem-estimate=4.00MB mem-reservation=4.00MB spill-buffer=2.00MB thread-reservation=0
 |  |  |  tuple-ids=26,25 row-size=32B cardinality=10 cost=10
 |  |  |  in pipelines: 31(GETNEXT)
 |  |  |
 |  |  31:TOP-N
-|  |  |  order by: RANK_COL DESC NULLS FIRST
+|  |  |  order by: RANK_COL ASC NULLS LAST
 |  |  |  limit with ties: 10
 |  |  |  mem-estimate=240B mem-reservation=0B thread-reservation=0
 |  |  |  tuple-ids=26 row-size=24B cardinality=10 cost=18
@@ -421,7 +421,7 @@ max-parallelism=4 segment-costs=[0, 2] cpu-comparison-result=500 [max(8 (self) v
 |  |  Per-Instance Resources: mem-estimate=4.00MB mem-reservation=4.00MB thread-reservation=1
 |  |  max-parallelism=120 segment-costs=[3822129, 20] cpu-comparison-result=250 [max(120 (self) vs 250 (sum children))]
 |  |  19:TOP-N
-|  |  |  order by: RANK_COL DESC NULLS FIRST
+|  |  |  order by: RANK_COL ASC NULLS LAST
 |  |  |  limit with ties: 10
 |  |  |  source expr: rank() < CAST(11 AS BIGINT)
 |  |  |  mem-estimate=240B mem-reservation=0B thread-reservation=0
@@ -603,14 +603,14 @@ max-parallelism=4 segment-costs=[241660]
 |  |
 |  12:ANALYTIC
 |  |  functions: rank()
-|  |  order by: RANK_COL ASC
+|  |  order by: RANK_COL DESC
 |  |  window: RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
 |  |  mem-estimate=4.00MB mem-reservation=4.00MB spill-buffer=2.00MB thread-reservation=0
 |  |  tuple-ids=16,15 row-size=32B cardinality=10 cost=10
 |  |  in pipelines: 27(GETNEXT)
 |  |
 |  27:TOP-N
-|  |  order by: RANK_COL ASC NULLS LAST
+|  |  order by: RANK_COL DESC NULLS FIRST
 |  |  limit with ties: 10
 |  |  mem-estimate=240B mem-reservation=0B thread-reservation=0
 |  |  tuple-ids=16 row-size=24B cardinality=10 cost=18
@@ -625,7 +625,7 @@ max-parallelism=4 segment-costs=[241660]
 |  Per-Instance Resources: mem-estimate=4.00MB mem-reservation=4.00MB thread-reservation=1
 |  max-parallelism=120 segment-costs=[3822129, 20] cpu-comparison-result=250 [max(120 (self) vs 250 (sum children))]
 |  11:TOP-N
-|  |  order by: RANK_COL ASC NULLS LAST
+|  |  order by: RANK_COL DESC NULLS FIRST
 |  |  limit with ties: 10
 |  |  source expr: rank() < CAST(11 AS BIGINT)
 |  |  mem-estimate=240B mem-reservation=0B thread-reservation=0
@@ -863,14 +863,14 @@ Max Per-Host Resource Reservation: Memory=657.31MB Threads=107
 Per-Host Resource Estimates: Memory=1.55GB
 ImpalaSequence
   ImpalaSortRel(sort0=[$0], dir0=[ASC], fetch=[100:TINYINT])
-    ImpalaProjectRel(RNK=[$3], BEST_PERFORMING=[$1], WORST_PERFORMING=[$5])
-      ImpalaJoinRel(condition=[=($3, $7)], joinType=[inner])
+    ImpalaProjectRel(RNK=[$7], BEST_PERFORMING=[$5], WORST_PERFORMING=[$1])
+      ImpalaJoinRel(condition=[=($7, $3)], joinType=[inner])
         ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
           ImpalaFilterRel(condition=[IS NOT NULL($0)])
             ImpalaProjectRel(i_item_sk=[$0], i_product_name=[$21])
               ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
           ImpalaFilterRel(condition=[AND(<($1, 11), IS NOT NULL($0))])
-            ImpalaAnalyticRel(ITEM_SK=[$0], RNK=[RANK() OVER (ORDER BY $1)])
+            ImpalaAnalyticRel(ITEM_SK=[$0], RNK=[RANK() OVER (ORDER BY $1 DESC)])
               ImpalaJoinRel(condition=[>($1, *(0.9:DECIMAL(2, 1), $2))], joinType=[inner])
                 ImpalaCTEConsumer(cteName=[cte_suggestion_0])
                 ImpalaProjectRel(RANK_COL=[$1])
@@ -880,7 +880,7 @@ ImpalaSequence
             ImpalaProjectRel(i_item_sk=[$0], i_product_name=[$21])
               ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
           ImpalaFilterRel(condition=[AND(<($1, 11), IS NOT NULL($0))])
-            ImpalaAnalyticRel(ITEM_SK=[$0], RNK=[RANK() OVER (ORDER BY $1 DESC)])
+            ImpalaAnalyticRel(ITEM_SK=[$0], RNK=[RANK() OVER (ORDER BY $1)])
               ImpalaJoinRel(condition=[>($1, *(0.9:DECIMAL(2, 1), $2))], joinType=[inner])
                 ImpalaCTEConsumer(cteName=[cte_suggestion_0])
                 ImpalaProjectRel(RANK_COL=[$1])
@@ -978,14 +978,14 @@ max-parallelism=4 segment-costs=[0, 2] cpu-comparison-result=500 [max(8 (self) v
 |  |  |
 |  |  20:ANALYTIC
 |  |  |  functions: rank()
-|  |  |  order by: RANK_COL DESC
+|  |  |  order by: RANK_COL ASC
 |  |  |  window: RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
 |  |  |  mem-estimate=4.00MB mem-reservation=4.00MB spill-buffer=2.00MB thread-reservation=0
 |  |  |  tuple-ids=26,25 row-size=32B cardinality=10 cost=10
 |  |  |  in pipelines: 31(GETNEXT)
 |  |  |
 |  |  31:TOP-N
-|  |  |  order by: RANK_COL DESC NULLS FIRST
+|  |  |  order by: RANK_COL ASC NULLS LAST
 |  |  |  limit with ties: 10
 |  |  |  mem-estimate=240B mem-reservation=0B thread-reservation=0
 |  |  |  tuple-ids=26 row-size=24B cardinality=10 cost=18
@@ -1000,7 +1000,7 @@ max-parallelism=4 segment-costs=[0, 2] cpu-comparison-result=500 [max(8 (self) v
 |  |  Per-Instance Resources: mem-estimate=4.00MB mem-reservation=4.00MB thread-reservation=1
 |  |  max-parallelism=120 segment-costs=[3822129, 20] cpu-comparison-result=250 [max(120 (self) vs 250 (sum children))]
 |  |  19:TOP-N
-|  |  |  order by: RANK_COL DESC NULLS FIRST
+|  |  |  order by: RANK_COL ASC NULLS LAST
 |  |  |  limit with ties: 10
 |  |  |  source expr: rank() < CAST(11 AS BIGINT)
 |  |  |  mem-estimate=240B mem-reservation=0B thread-reservation=0
@@ -1182,14 +1182,14 @@ max-parallelism=4 segment-costs=[241660]
 |  |
 |  12:ANALYTIC
 |  |  functions: rank()
-|  |  order by: RANK_COL ASC
+|  |  order by: RANK_COL DESC
 |  |  window: RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
 |  |  mem-estimate=4.00MB mem-reservation=4.00MB spill-buffer=2.00MB thread-reservation=0
 |  |  tuple-ids=16,15 row-size=32B cardinality=10 cost=10
 |  |  in pipelines: 27(GETNEXT)
 |  |
 |  27:TOP-N
-|  |  order by: RANK_COL ASC NULLS LAST
+|  |  order by: RANK_COL DESC NULLS FIRST
 |  |  limit with ties: 10
 |  |  mem-estimate=240B mem-reservation=0B thread-reservation=0
 |  |  tuple-ids=16 row-size=24B cardinality=10 cost=18
@@ -1204,7 +1204,7 @@ max-parallelism=4 segment-costs=[241660]
 |  Per-Instance Resources: mem-estimate=4.00MB mem-reservation=4.00MB thread-reservation=1
 |  max-parallelism=120 segment-costs=[3822129, 20] cpu-comparison-result=250 [max(120 (self) vs 250 (sum children))]
 |  11:TOP-N
-|  |  order by: RANK_COL ASC NULLS LAST
+|  |  order by: RANK_COL DESC NULLS FIRST
 |  |  limit with ties: 10
 |  |  source expr: rank() < CAST(11 AS BIGINT)
 |  |  mem-estimate=240B mem-reservation=0B thread-reservation=0

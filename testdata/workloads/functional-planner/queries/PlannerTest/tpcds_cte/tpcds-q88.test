@@ -93,7 +93,7 @@ from
 Max Per-Host Resource Reservation: Memory=204.58MB Threads=1
 Per-Host Resource Estimates: Memory=425MB
 ImpalaSequence
-  ImpalaProjectRel(H8_30_TO_9=[$0], H9_TO_9_30=[$7], H9_30_TO_10=[$6], H10_TO_10_30=[$5], H10_30_TO_11=[$4], H11_TO_11_30=[$3], H11_30_TO_12=[$2], H12_TO_12_30=[$1])
+  ImpalaProjectRel(H8_30_TO_9=[$1], H9_TO_9_30=[$0], H9_30_TO_10=[$2], H10_TO_10_30=[$3], H10_30_TO_11=[$4], H11_TO_11_30=[$5], H11_30_TO_12=[$6], H12_TO_12_30=[$7])
     ImpalaJoinRel(condition=[true], joinType=[inner])
       ImpalaJoinRel(condition=[true], joinType=[inner])
         ImpalaJoinRel(condition=[true], joinType=[inner])
@@ -101,6 +101,21 @@ ImpalaSequence
             ImpalaJoinRel(condition=[true], joinType=[inner])
               ImpalaJoinRel(condition=[true], joinType=[inner])
                 ImpalaJoinRel(condition=[true], joinType=[inner])
+                  ImpalaAggRel(group=[{}], H9_TO_9_30=[COUNT()])
+                    ImpalaJoinRel(condition=[=($2, $5)], joinType=[inner])
+                      ImpalaJoinRel(condition=[=($1, $4)], joinType=[inner])
+                        ImpalaJoinRel(condition=[=($0, $3)], joinType=[inner])
+                          ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1), IS NOT NULL($2))])
+                            ImpalaProjectRel(ss_sold_time_sk=[$0], ss_hdemo_sk=[$4], ss_store_sk=[$6])
+                              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
+                          ImpalaProjectRel(t_time_sk=[$0])
+                            ImpalaFilterRel(condition=[AND(=($1, 9), <($2, 30), IS NOT NULL($0))])
+                              ImpalaProjectRel(t_time_sk=[$0], t_hour=[$3], t_minute=[$4])
+                                ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, time_dim]])
+                        ImpalaFilterRel(condition=[IS NOT NULL($0)])
+                          ImpalaCTEConsumer(cteName=[cte_suggestion_0])
+                      ImpalaFilterRel(condition=[IS NOT NULL($0)])
+                        ImpalaCTEConsumer(cteName=[cte_suggestion_1])
                   ImpalaAggRel(group=[{}], H8_30_TO_9=[COUNT()])
                     ImpalaJoinRel(condition=[=($2, $5)], joinType=[inner])
                       ImpalaJoinRel(condition=[=($1, $4)], joinType=[inner])
@@ -116,22 +131,7 @@ ImpalaSequence
                           ImpalaCTEConsumer(cteName=[cte_suggestion_0])
                       ImpalaFilterRel(condition=[IS NOT NULL($0)])
                         ImpalaCTEConsumer(cteName=[cte_suggestion_1])
-                  ImpalaAggRel(group=[{}], H12_TO_12_30=[COUNT()])
-                    ImpalaJoinRel(condition=[=($2, $5)], joinType=[inner])
-                      ImpalaJoinRel(condition=[=($1, $4)], joinType=[inner])
-                        ImpalaJoinRel(condition=[=($0, $3)], joinType=[inner])
-                          ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1), IS NOT NULL($2))])
-                            ImpalaProjectRel(ss_sold_time_sk=[$0], ss_hdemo_sk=[$4], ss_store_sk=[$6])
-                              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
-                          ImpalaProjectRel(t_time_sk=[$0])
-                            ImpalaFilterRel(condition=[AND(=($1, 12), <($2, 30), IS NOT NULL($0))])
-                              ImpalaProjectRel(t_time_sk=[$0], t_hour=[$3], t_minute=[$4])
-                                ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, time_dim]])
-                        ImpalaFilterRel(condition=[IS NOT NULL($0)])
-                          ImpalaCTEConsumer(cteName=[cte_suggestion_0])
-                      ImpalaFilterRel(condition=[IS NOT NULL($0)])
-                        ImpalaCTEConsumer(cteName=[cte_suggestion_1])
-                ImpalaAggRel(group=[{}], H11_30_TO_12=[COUNT()])
+                ImpalaAggRel(group=[{}], H9_30_TO_10=[COUNT()])
                   ImpalaJoinRel(condition=[=($2, $5)], joinType=[inner])
                     ImpalaJoinRel(condition=[=($1, $4)], joinType=[inner])
                       ImpalaJoinRel(condition=[=($0, $3)], joinType=[inner])
@@ -139,14 +139,14 @@ ImpalaSequence
                           ImpalaProjectRel(ss_sold_time_sk=[$0], ss_hdemo_sk=[$4], ss_store_sk=[$6])
                             ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
                         ImpalaProjectRel(t_time_sk=[$0])
-                          ImpalaFilterRel(condition=[AND(=($1, 11), >=($2, 30), IS NOT NULL($0))])
+                          ImpalaFilterRel(condition=[AND(=($1, 9), >=($2, 30), IS NOT NULL($0))])
                             ImpalaProjectRel(t_time_sk=[$0], t_hour=[$3], t_minute=[$4])
                               ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, time_dim]])
                       ImpalaFilterRel(condition=[IS NOT NULL($0)])
                         ImpalaCTEConsumer(cteName=[cte_suggestion_0])
                     ImpalaFilterRel(condition=[IS NOT NULL($0)])
                       ImpalaCTEConsumer(cteName=[cte_suggestion_1])
-              ImpalaAggRel(group=[{}], H11_TO_11_30=[COUNT()])
+              ImpalaAggRel(group=[{}], H10_TO_10_30=[COUNT()])
                 ImpalaJoinRel(condition=[=($2, $5)], joinType=[inner])
                   ImpalaJoinRel(condition=[=($1, $4)], joinType=[inner])
                     ImpalaJoinRel(condition=[=($0, $3)], joinType=[inner])
@@ -154,7 +154,7 @@ ImpalaSequence
                         ImpalaProjectRel(ss_sold_time_sk=[$0], ss_hdemo_sk=[$4], ss_store_sk=[$6])
                           ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
                       ImpalaProjectRel(t_time_sk=[$0])
-                        ImpalaFilterRel(condition=[AND(=($1, 11), <($2, 30), IS NOT NULL($0))])
+                        ImpalaFilterRel(condition=[AND(=($1, 10), <($2, 30), IS NOT NULL($0))])
                           ImpalaProjectRel(t_time_sk=[$0], t_hour=[$3], t_minute=[$4])
                             ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, time_dim]])
                     ImpalaFilterRel(condition=[IS NOT NULL($0)])
@@ -176,7 +176,7 @@ ImpalaSequence
                     ImpalaCTEConsumer(cteName=[cte_suggestion_0])
                 ImpalaFilterRel(condition=[IS NOT NULL($0)])
                   ImpalaCTEConsumer(cteName=[cte_suggestion_1])
-          ImpalaAggRel(group=[{}], H10_TO_10_30=[COUNT()])
+          ImpalaAggRel(group=[{}], H11_TO_11_30=[COUNT()])
             ImpalaJoinRel(condition=[=($2, $5)], joinType=[inner])
               ImpalaJoinRel(condition=[=($1, $4)], joinType=[inner])
                 ImpalaJoinRel(condition=[=($0, $3)], joinType=[inner])
@@ -184,14 +184,14 @@ ImpalaSequence
                     ImpalaProjectRel(ss_sold_time_sk=[$0], ss_hdemo_sk=[$4], ss_store_sk=[$6])
                       ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
                   ImpalaProjectRel(t_time_sk=[$0])
-                    ImpalaFilterRel(condition=[AND(=($1, 10), <($2, 30), IS NOT NULL($0))])
+                    ImpalaFilterRel(condition=[AND(=($1, 11), <($2, 30), IS NOT NULL($0))])
                       ImpalaProjectRel(t_time_sk=[$0], t_hour=[$3], t_minute=[$4])
                         ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, time_dim]])
                 ImpalaFilterRel(condition=[IS NOT NULL($0)])
                   ImpalaCTEConsumer(cteName=[cte_suggestion_0])
               ImpalaFilterRel(condition=[IS NOT NULL($0)])
                 ImpalaCTEConsumer(cteName=[cte_suggestion_1])
-        ImpalaAggRel(group=[{}], H9_30_TO_10=[COUNT()])
+        ImpalaAggRel(group=[{}], H11_30_TO_12=[COUNT()])
           ImpalaJoinRel(condition=[=($2, $5)], joinType=[inner])
             ImpalaJoinRel(condition=[=($1, $4)], joinType=[inner])
               ImpalaJoinRel(condition=[=($0, $3)], joinType=[inner])
@@ -199,14 +199,14 @@ ImpalaSequence
                   ImpalaProjectRel(ss_sold_time_sk=[$0], ss_hdemo_sk=[$4], ss_store_sk=[$6])
                     ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
                 ImpalaProjectRel(t_time_sk=[$0])
-                  ImpalaFilterRel(condition=[AND(=($1, 9), >=($2, 30), IS NOT NULL($0))])
+                  ImpalaFilterRel(condition=[AND(=($1, 11), >=($2, 30), IS NOT NULL($0))])
                     ImpalaProjectRel(t_time_sk=[$0], t_hour=[$3], t_minute=[$4])
                       ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, time_dim]])
               ImpalaFilterRel(condition=[IS NOT NULL($0)])
                 ImpalaCTEConsumer(cteName=[cte_suggestion_0])
             ImpalaFilterRel(condition=[IS NOT NULL($0)])
               ImpalaCTEConsumer(cteName=[cte_suggestion_1])
-      ImpalaAggRel(group=[{}], H9_TO_9_30=[COUNT()])
+      ImpalaAggRel(group=[{}], H12_TO_12_30=[COUNT()])
         ImpalaJoinRel(condition=[=($2, $5)], joinType=[inner])
           ImpalaJoinRel(condition=[=($1, $4)], joinType=[inner])
             ImpalaJoinRel(condition=[=($0, $3)], joinType=[inner])
@@ -214,7 +214,7 @@ ImpalaSequence
                 ImpalaProjectRel(ss_sold_time_sk=[$0], ss_hdemo_sk=[$4], ss_store_sk=[$6])
                   ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
               ImpalaProjectRel(t_time_sk=[$0])
-                ImpalaFilterRel(condition=[AND(=($1, 9), <($2, 30), IS NOT NULL($0))])
+                ImpalaFilterRel(condition=[AND(=($1, 12), <($2, 30), IS NOT NULL($0))])
                   ImpalaProjectRel(t_time_sk=[$0], t_hour=[$3], t_minute=[$4])
                     ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, time_dim]])
             ImpalaFilterRel(condition=[IS NOT NULL($0)])
@@ -338,13 +338,13 @@ PLAN-ROOT SINK
 |  |
 |  |--82:SCAN HDFS [tpcds_partitioned_parquet_snap.time_dim]
 |  |     HDFS partitions=1/1 files=1 size=1.31MB
-|  |     predicates: tpcds_partitioned_parquet_snap.time_dim_6.t_hour = CAST(9 AS INT), tpcds_partitioned_parquet_snap.time_dim_6.t_minute < CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_6.t_time_sk IS NOT NULL
+|  |     predicates: tpcds_partitioned_parquet_snap.time_dim_6.t_hour = CAST(12 AS INT), tpcds_partitioned_parquet_snap.time_dim_6.t_minute < CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_6.t_time_sk IS NOT NULL
 |  |     stored statistics:
 |  |       table: rows=86.40K size=1.31MB
 |  |       columns: all
 |  |     extrapolated-rows=disabled max-scan-range-rows=86.40K
-|  |     parquet statistics predicates: tpcds_partitioned_parquet_snap.time_dim_6.t_hour = CAST(9 AS INT), tpcds_partitioned_parquet_snap.time_dim_6.t_minute < CAST(30 AS INT)
-|  |     parquet dictionary predicates: tpcds_partitioned_parquet_snap.time_dim_6.t_hour = CAST(9 AS INT), tpcds_partitioned_parquet_snap.time_dim_6.t_minute < CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_6.t_time_sk IS NOT NULL
+|  |     parquet statistics predicates: tpcds_partitioned_parquet_snap.time_dim_6.t_hour = CAST(12 AS INT), tpcds_partitioned_parquet_snap.time_dim_6.t_minute < CAST(30 AS INT)
+|  |     parquet dictionary predicates: tpcds_partitioned_parquet_snap.time_dim_6.t_hour = CAST(12 AS INT), tpcds_partitioned_parquet_snap.time_dim_6.t_minute < CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_6.t_time_sk IS NOT NULL
 |  |     mem-estimate=16.00MB mem-reservation=512.00KB thread-reservation=0
 |  |     tuple-ids=55 row-size=12B cardinality=1.14K cost=22213
 |  |     in pipelines: 82(GETNEXT)
@@ -422,13 +422,13 @@ PLAN-ROOT SINK
 |  |
 |  |--71:SCAN HDFS [tpcds_partitioned_parquet_snap.time_dim]
 |  |     HDFS partitions=1/1 files=1 size=1.31MB
-|  |     predicates: tpcds_partitioned_parquet_snap.time_dim_5.t_hour = CAST(9 AS INT), tpcds_partitioned_parquet_snap.time_dim_5.t_minute >= CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_5.t_time_sk IS NOT NULL
+|  |     predicates: tpcds_partitioned_parquet_snap.time_dim_5.t_hour = CAST(11 AS INT), tpcds_partitioned_parquet_snap.time_dim_5.t_minute >= CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_5.t_time_sk IS NOT NULL
 |  |     stored statistics:
 |  |       table: rows=86.40K size=1.31MB
 |  |       columns: all
 |  |     extrapolated-rows=disabled max-scan-range-rows=86.40K
-|  |     parquet statistics predicates: tpcds_partitioned_parquet_snap.time_dim_5.t_hour = CAST(9 AS INT), tpcds_partitioned_parquet_snap.time_dim_5.t_minute >= CAST(30 AS INT)
-|  |     parquet dictionary predicates: tpcds_partitioned_parquet_snap.time_dim_5.t_hour = CAST(9 AS INT), tpcds_partitioned_parquet_snap.time_dim_5.t_minute >= CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_5.t_time_sk IS NOT NULL
+|  |     parquet statistics predicates: tpcds_partitioned_parquet_snap.time_dim_5.t_hour = CAST(11 AS INT), tpcds_partitioned_parquet_snap.time_dim_5.t_minute >= CAST(30 AS INT)
+|  |     parquet dictionary predicates: tpcds_partitioned_parquet_snap.time_dim_5.t_hour = CAST(11 AS INT), tpcds_partitioned_parquet_snap.time_dim_5.t_minute >= CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_5.t_time_sk IS NOT NULL
 |  |     mem-estimate=16.00MB mem-reservation=512.00KB thread-reservation=0
 |  |     tuple-ids=48 row-size=12B cardinality=1.14K cost=22213
 |  |     in pipelines: 71(GETNEXT)
@@ -506,13 +506,13 @@ PLAN-ROOT SINK
 |  |
 |  |--60:SCAN HDFS [tpcds_partitioned_parquet_snap.time_dim]
 |  |     HDFS partitions=1/1 files=1 size=1.31MB
-|  |     predicates: tpcds_partitioned_parquet_snap.time_dim_4.t_hour = CAST(10 AS INT), tpcds_partitioned_parquet_snap.time_dim_4.t_minute < CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_4.t_time_sk IS NOT NULL
+|  |     predicates: tpcds_partitioned_parquet_snap.time_dim_4.t_hour = CAST(11 AS INT), tpcds_partitioned_parquet_snap.time_dim_4.t_minute < CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_4.t_time_sk IS NOT NULL
 |  |     stored statistics:
 |  |       table: rows=86.40K size=1.31MB
 |  |       columns: all
 |  |     extrapolated-rows=disabled max-scan-range-rows=86.40K
-|  |     parquet statistics predicates: tpcds_partitioned_parquet_snap.time_dim_4.t_hour = CAST(10 AS INT), tpcds_partitioned_parquet_snap.time_dim_4.t_minute < CAST(30 AS INT)
-|  |     parquet dictionary predicates: tpcds_partitioned_parquet_snap.time_dim_4.t_hour = CAST(10 AS INT), tpcds_partitioned_parquet_snap.time_dim_4.t_minute < CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_4.t_time_sk IS NOT NULL
+|  |     parquet statistics predicates: tpcds_partitioned_parquet_snap.time_dim_4.t_hour = CAST(11 AS INT), tpcds_partitioned_parquet_snap.time_dim_4.t_minute < CAST(30 AS INT)
+|  |     parquet dictionary predicates: tpcds_partitioned_parquet_snap.time_dim_4.t_hour = CAST(11 AS INT), tpcds_partitioned_parquet_snap.time_dim_4.t_minute < CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_4.t_time_sk IS NOT NULL
 |  |     mem-estimate=16.00MB mem-reservation=512.00KB thread-reservation=0
 |  |     tuple-ids=41 row-size=12B cardinality=1.14K cost=22213
 |  |     in pipelines: 60(GETNEXT)
@@ -674,13 +674,13 @@ PLAN-ROOT SINK
 |  |
 |  |--38:SCAN HDFS [tpcds_partitioned_parquet_snap.time_dim]
 |  |     HDFS partitions=1/1 files=1 size=1.31MB
-|  |     predicates: tpcds_partitioned_parquet_snap.time_dim_2.t_hour = CAST(11 AS INT), tpcds_partitioned_parquet_snap.time_dim_2.t_minute < CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_2.t_time_sk IS NOT NULL
+|  |     predicates: tpcds_partitioned_parquet_snap.time_dim_2.t_hour = CAST(10 AS INT), tpcds_partitioned_parquet_snap.time_dim_2.t_minute < CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_2.t_time_sk IS NOT NULL
 |  |     stored statistics:
 |  |       table: rows=86.40K size=1.31MB
 |  |       columns: all
 |  |     extrapolated-rows=disabled max-scan-range-rows=86.40K
-|  |     parquet statistics predicates: tpcds_partitioned_parquet_snap.time_dim_2.t_hour = CAST(11 AS INT), tpcds_partitioned_parquet_snap.time_dim_2.t_minute < CAST(30 AS INT)
-|  |     parquet dictionary predicates: tpcds_partitioned_parquet_snap.time_dim_2.t_hour = CAST(11 AS INT), tpcds_partitioned_parquet_snap.time_dim_2.t_minute < CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_2.t_time_sk IS NOT NULL
+|  |     parquet statistics predicates: tpcds_partitioned_parquet_snap.time_dim_2.t_hour = CAST(10 AS INT), tpcds_partitioned_parquet_snap.time_dim_2.t_minute < CAST(30 AS INT)
+|  |     parquet dictionary predicates: tpcds_partitioned_parquet_snap.time_dim_2.t_hour = CAST(10 AS INT), tpcds_partitioned_parquet_snap.time_dim_2.t_minute < CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_2.t_time_sk IS NOT NULL
 |  |     mem-estimate=16.00MB mem-reservation=512.00KB thread-reservation=0
 |  |     tuple-ids=27 row-size=12B cardinality=1.14K cost=22213
 |  |     in pipelines: 38(GETNEXT)
@@ -758,13 +758,13 @@ PLAN-ROOT SINK
 |  |
 |  |--27:SCAN HDFS [tpcds_partitioned_parquet_snap.time_dim]
 |  |     HDFS partitions=1/1 files=1 size=1.31MB
-|  |     predicates: tpcds_partitioned_parquet_snap.time_dim_1.t_hour = CAST(11 AS INT), tpcds_partitioned_parquet_snap.time_dim_1.t_minute >= CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_1.t_time_sk IS NOT NULL
+|  |     predicates: tpcds_partitioned_parquet_snap.time_dim_1.t_hour = CAST(9 AS INT), tpcds_partitioned_parquet_snap.time_dim_1.t_minute >= CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_1.t_time_sk IS NOT NULL
 |  |     stored statistics:
 |  |       table: rows=86.40K size=1.31MB
 |  |       columns: all
 |  |     extrapolated-rows=disabled max-scan-range-rows=86.40K
-|  |     parquet statistics predicates: tpcds_partitioned_parquet_snap.time_dim_1.t_hour = CAST(11 AS INT), tpcds_partitioned_parquet_snap.time_dim_1.t_minute >= CAST(30 AS INT)
-|  |     parquet dictionary predicates: tpcds_partitioned_parquet_snap.time_dim_1.t_hour = CAST(11 AS INT), tpcds_partitioned_parquet_snap.time_dim_1.t_minute >= CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_1.t_time_sk IS NOT NULL
+|  |     parquet statistics predicates: tpcds_partitioned_parquet_snap.time_dim_1.t_hour = CAST(9 AS INT), tpcds_partitioned_parquet_snap.time_dim_1.t_minute >= CAST(30 AS INT)
+|  |     parquet dictionary predicates: tpcds_partitioned_parquet_snap.time_dim_1.t_hour = CAST(9 AS INT), tpcds_partitioned_parquet_snap.time_dim_1.t_minute >= CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_1.t_time_sk IS NOT NULL
 |  |     mem-estimate=16.00MB mem-reservation=512.00KB thread-reservation=0
 |  |     tuple-ids=20 row-size=12B cardinality=1.14K cost=22213
 |  |     in pipelines: 27(GETNEXT)
@@ -842,13 +842,13 @@ PLAN-ROOT SINK
 |  |
 |  |--16:SCAN HDFS [tpcds_partitioned_parquet_snap.time_dim]
 |  |     HDFS partitions=1/1 files=1 size=1.31MB
-|  |     predicates: tpcds_partitioned_parquet_snap.time_dim_0.t_hour = CAST(12 AS INT), tpcds_partitioned_parquet_snap.time_dim_0.t_minute < CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_0.t_time_sk IS NOT NULL
+|  |     predicates: tpcds_partitioned_parquet_snap.time_dim_0.t_hour = CAST(8 AS INT), tpcds_partitioned_parquet_snap.time_dim_0.t_minute >= CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_0.t_time_sk IS NOT NULL
 |  |     stored statistics:
 |  |       table: rows=86.40K size=1.31MB
 |  |       columns: all
 |  |     extrapolated-rows=disabled max-scan-range-rows=86.40K
-|  |     parquet statistics predicates: tpcds_partitioned_parquet_snap.time_dim_0.t_hour = CAST(12 AS INT), tpcds_partitioned_parquet_snap.time_dim_0.t_minute < CAST(30 AS INT)
-|  |     parquet dictionary predicates: tpcds_partitioned_parquet_snap.time_dim_0.t_hour = CAST(12 AS INT), tpcds_partitioned_parquet_snap.time_dim_0.t_minute < CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_0.t_time_sk IS NOT NULL
+|  |     parquet statistics predicates: tpcds_partitioned_parquet_snap.time_dim_0.t_hour = CAST(8 AS INT), tpcds_partitioned_parquet_snap.time_dim_0.t_minute >= CAST(30 AS INT)
+|  |     parquet dictionary predicates: tpcds_partitioned_parquet_snap.time_dim_0.t_hour = CAST(8 AS INT), tpcds_partitioned_parquet_snap.time_dim_0.t_minute >= CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_0.t_time_sk IS NOT NULL
 |  |     mem-estimate=16.00MB mem-reservation=512.00KB thread-reservation=0
 |  |     tuple-ids=13 row-size=12B cardinality=1.14K cost=22213
 |  |     in pipelines: 16(GETNEXT)
@@ -921,13 +921,13 @@ PLAN-ROOT SINK
 |
 |--06:SCAN HDFS [tpcds_partitioned_parquet_snap.time_dim]
 |     HDFS partitions=1/1 files=1 size=1.31MB
-|     predicates: tpcds_partitioned_parquet_snap.time_dim.t_hour = CAST(8 AS INT), tpcds_partitioned_parquet_snap.time_dim.t_minute >= CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim.t_time_sk IS NOT NULL
+|     predicates: tpcds_partitioned_parquet_snap.time_dim.t_hour = CAST(9 AS INT), tpcds_partitioned_parquet_snap.time_dim.t_minute < CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim.t_time_sk IS NOT NULL
 |     stored statistics:
 |       table: rows=86.40K size=1.31MB
 |       columns: all
 |     extrapolated-rows=disabled max-scan-range-rows=86.40K
-|     parquet statistics predicates: tpcds_partitioned_parquet_snap.time_dim.t_hour = CAST(8 AS INT), tpcds_partitioned_parquet_snap.time_dim.t_minute >= CAST(30 AS INT)
-|     parquet dictionary predicates: tpcds_partitioned_parquet_snap.time_dim.t_hour = CAST(8 AS INT), tpcds_partitioned_parquet_snap.time_dim.t_minute >= CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim.t_time_sk IS NOT NULL
+|     parquet statistics predicates: tpcds_partitioned_parquet_snap.time_dim.t_hour = CAST(9 AS INT), tpcds_partitioned_parquet_snap.time_dim.t_minute < CAST(30 AS INT)
+|     parquet dictionary predicates: tpcds_partitioned_parquet_snap.time_dim.t_hour = CAST(9 AS INT), tpcds_partitioned_parquet_snap.time_dim.t_minute < CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim.t_time_sk IS NOT NULL
 |     mem-estimate=16.00MB mem-reservation=512.00KB thread-reservation=0
 |     tuple-ids=6 row-size=12B cardinality=1.14K cost=22213
 |     in pipelines: 06(GETNEXT)
@@ -949,7 +949,7 @@ PLAN-ROOT SINK
 Max Per-Host Resource Reservation: Memory=1.40GB Threads=161
 Per-Host Resource Estimates: Memory=2.30GB
 ImpalaSequence
-  ImpalaProjectRel(H8_30_TO_9=[$0], H9_TO_9_30=[$7], H9_30_TO_10=[$6], H10_TO_10_30=[$5], H10_30_TO_11=[$4], H11_TO_11_30=[$3], H11_30_TO_12=[$2], H12_TO_12_30=[$1])
+  ImpalaProjectRel(H8_30_TO_9=[$1], H9_TO_9_30=[$0], H9_30_TO_10=[$2], H10_TO_10_30=[$3], H10_30_TO_11=[$4], H11_TO_11_30=[$5], H11_30_TO_12=[$6], H12_TO_12_30=[$7])
     ImpalaJoinRel(condition=[true], joinType=[inner])
       ImpalaJoinRel(condition=[true], joinType=[inner])
         ImpalaJoinRel(condition=[true], joinType=[inner])
@@ -957,6 +957,21 @@ ImpalaSequence
             ImpalaJoinRel(condition=[true], joinType=[inner])
               ImpalaJoinRel(condition=[true], joinType=[inner])
                 ImpalaJoinRel(condition=[true], joinType=[inner])
+                  ImpalaAggRel(group=[{}], H9_TO_9_30=[COUNT()])
+                    ImpalaJoinRel(condition=[=($2, $5)], joinType=[inner])
+                      ImpalaJoinRel(condition=[=($1, $4)], joinType=[inner])
+                        ImpalaJoinRel(condition=[=($0, $3)], joinType=[inner])
+                          ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1), IS NOT NULL($2))])
+                            ImpalaProjectRel(ss_sold_time_sk=[$0], ss_hdemo_sk=[$4], ss_store_sk=[$6])
+                              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
+                          ImpalaProjectRel(t_time_sk=[$0])
+                            ImpalaFilterRel(condition=[AND(=($1, 9), <($2, 30), IS NOT NULL($0))])
+                              ImpalaProjectRel(t_time_sk=[$0], t_hour=[$3], t_minute=[$4])
+                                ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, time_dim]])
+                        ImpalaFilterRel(condition=[IS NOT NULL($0)])
+                          ImpalaCTEConsumer(cteName=[cte_suggestion_0])
+                      ImpalaFilterRel(condition=[IS NOT NULL($0)])
+                        ImpalaCTEConsumer(cteName=[cte_suggestion_1])
                   ImpalaAggRel(group=[{}], H8_30_TO_9=[COUNT()])
                     ImpalaJoinRel(condition=[=($2, $5)], joinType=[inner])
                       ImpalaJoinRel(condition=[=($1, $4)], joinType=[inner])
@@ -972,22 +987,7 @@ ImpalaSequence
                           ImpalaCTEConsumer(cteName=[cte_suggestion_0])
                       ImpalaFilterRel(condition=[IS NOT NULL($0)])
                         ImpalaCTEConsumer(cteName=[cte_suggestion_1])
-                  ImpalaAggRel(group=[{}], H12_TO_12_30=[COUNT()])
-                    ImpalaJoinRel(condition=[=($2, $5)], joinType=[inner])
-                      ImpalaJoinRel(condition=[=($1, $4)], joinType=[inner])
-                        ImpalaJoinRel(condition=[=($0, $3)], joinType=[inner])
-                          ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1), IS NOT NULL($2))])
-                            ImpalaProjectRel(ss_sold_time_sk=[$0], ss_hdemo_sk=[$4], ss_store_sk=[$6])
-                              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
-                          ImpalaProjectRel(t_time_sk=[$0])
-                            ImpalaFilterRel(condition=[AND(=($1, 12), <($2, 30), IS NOT NULL($0))])
-                              ImpalaProjectRel(t_time_sk=[$0], t_hour=[$3], t_minute=[$4])
-                                ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, time_dim]])
-                        ImpalaFilterRel(condition=[IS NOT NULL($0)])
-                          ImpalaCTEConsumer(cteName=[cte_suggestion_0])
-                      ImpalaFilterRel(condition=[IS NOT NULL($0)])
-                        ImpalaCTEConsumer(cteName=[cte_suggestion_1])
-                ImpalaAggRel(group=[{}], H11_30_TO_12=[COUNT()])
+                ImpalaAggRel(group=[{}], H9_30_TO_10=[COUNT()])
                   ImpalaJoinRel(condition=[=($2, $5)], joinType=[inner])
                     ImpalaJoinRel(condition=[=($1, $4)], joinType=[inner])
                       ImpalaJoinRel(condition=[=($0, $3)], joinType=[inner])
@@ -995,14 +995,14 @@ ImpalaSequence
                           ImpalaProjectRel(ss_sold_time_sk=[$0], ss_hdemo_sk=[$4], ss_store_sk=[$6])
                             ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
                         ImpalaProjectRel(t_time_sk=[$0])
-                          ImpalaFilterRel(condition=[AND(=($1, 11), >=($2, 30), IS NOT NULL($0))])
+                          ImpalaFilterRel(condition=[AND(=($1, 9), >=($2, 30), IS NOT NULL($0))])
                             ImpalaProjectRel(t_time_sk=[$0], t_hour=[$3], t_minute=[$4])
                               ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, time_dim]])
                       ImpalaFilterRel(condition=[IS NOT NULL($0)])
                         ImpalaCTEConsumer(cteName=[cte_suggestion_0])
                     ImpalaFilterRel(condition=[IS NOT NULL($0)])
                       ImpalaCTEConsumer(cteName=[cte_suggestion_1])
-              ImpalaAggRel(group=[{}], H11_TO_11_30=[COUNT()])
+              ImpalaAggRel(group=[{}], H10_TO_10_30=[COUNT()])
                 ImpalaJoinRel(condition=[=($2, $5)], joinType=[inner])
                   ImpalaJoinRel(condition=[=($1, $4)], joinType=[inner])
                     ImpalaJoinRel(condition=[=($0, $3)], joinType=[inner])
@@ -1010,7 +1010,7 @@ ImpalaSequence
                         ImpalaProjectRel(ss_sold_time_sk=[$0], ss_hdemo_sk=[$4], ss_store_sk=[$6])
                           ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
                       ImpalaProjectRel(t_time_sk=[$0])
-                        ImpalaFilterRel(condition=[AND(=($1, 11), <($2, 30), IS NOT NULL($0))])
+                        ImpalaFilterRel(condition=[AND(=($1, 10), <($2, 30), IS NOT NULL($0))])
                           ImpalaProjectRel(t_time_sk=[$0], t_hour=[$3], t_minute=[$4])
                             ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, time_dim]])
                     ImpalaFilterRel(condition=[IS NOT NULL($0)])
@@ -1032,7 +1032,7 @@ ImpalaSequence
                     ImpalaCTEConsumer(cteName=[cte_suggestion_0])
                 ImpalaFilterRel(condition=[IS NOT NULL($0)])
                   ImpalaCTEConsumer(cteName=[cte_suggestion_1])
-          ImpalaAggRel(group=[{}], H10_TO_10_30=[COUNT()])
+          ImpalaAggRel(group=[{}], H11_TO_11_30=[COUNT()])
             ImpalaJoinRel(condition=[=($2, $5)], joinType=[inner])
               ImpalaJoinRel(condition=[=($1, $4)], joinType=[inner])
                 ImpalaJoinRel(condition=[=($0, $3)], joinType=[inner])
@@ -1040,14 +1040,14 @@ ImpalaSequence
                     ImpalaProjectRel(ss_sold_time_sk=[$0], ss_hdemo_sk=[$4], ss_store_sk=[$6])
                       ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
                   ImpalaProjectRel(t_time_sk=[$0])
-                    ImpalaFilterRel(condition=[AND(=($1, 10), <($2, 30), IS NOT NULL($0))])
+                    ImpalaFilterRel(condition=[AND(=($1, 11), <($2, 30), IS NOT NULL($0))])
                       ImpalaProjectRel(t_time_sk=[$0], t_hour=[$3], t_minute=[$4])
                         ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, time_dim]])
                 ImpalaFilterRel(condition=[IS NOT NULL($0)])
                   ImpalaCTEConsumer(cteName=[cte_suggestion_0])
               ImpalaFilterRel(condition=[IS NOT NULL($0)])
                 ImpalaCTEConsumer(cteName=[cte_suggestion_1])
-        ImpalaAggRel(group=[{}], H9_30_TO_10=[COUNT()])
+        ImpalaAggRel(group=[{}], H11_30_TO_12=[COUNT()])
           ImpalaJoinRel(condition=[=($2, $5)], joinType=[inner])
             ImpalaJoinRel(condition=[=($1, $4)], joinType=[inner])
               ImpalaJoinRel(condition=[=($0, $3)], joinType=[inner])
@@ -1055,14 +1055,14 @@ ImpalaSequence
                   ImpalaProjectRel(ss_sold_time_sk=[$0], ss_hdemo_sk=[$4], ss_store_sk=[$6])
                     ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
                 ImpalaProjectRel(t_time_sk=[$0])
-                  ImpalaFilterRel(condition=[AND(=($1, 9), >=($2, 30), IS NOT NULL($0))])
+                  ImpalaFilterRel(condition=[AND(=($1, 11), >=($2, 30), IS NOT NULL($0))])
                     ImpalaProjectRel(t_time_sk=[$0], t_hour=[$3], t_minute=[$4])
                       ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, time_dim]])
               ImpalaFilterRel(condition=[IS NOT NULL($0)])
                 ImpalaCTEConsumer(cteName=[cte_suggestion_0])
             ImpalaFilterRel(condition=[IS NOT NULL($0)])
               ImpalaCTEConsumer(cteName=[cte_suggestion_1])
-      ImpalaAggRel(group=[{}], H9_TO_9_30=[COUNT()])
+      ImpalaAggRel(group=[{}], H12_TO_12_30=[COUNT()])
         ImpalaJoinRel(condition=[=($2, $5)], joinType=[inner])
           ImpalaJoinRel(condition=[=($1, $4)], joinType=[inner])
             ImpalaJoinRel(condition=[=($0, $3)], joinType=[inner])
@@ -1070,7 +1070,7 @@ ImpalaSequence
                 ImpalaProjectRel(ss_sold_time_sk=[$0], ss_hdemo_sk=[$4], ss_store_sk=[$6])
                   ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
               ImpalaProjectRel(t_time_sk=[$0])
-                ImpalaFilterRel(condition=[AND(=($1, 9), <($2, 30), IS NOT NULL($0))])
+                ImpalaFilterRel(condition=[AND(=($1, 12), <($2, 30), IS NOT NULL($0))])
                   ImpalaProjectRel(t_time_sk=[$0], t_hour=[$3], t_minute=[$4])
                     ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, time_dim]])
             ImpalaFilterRel(condition=[IS NOT NULL($0)])
@@ -1277,13 +1277,13 @@ PLAN-ROOT SINK
 |  |  max-parallelism=1 segment-costs=[22274]
 |  |  82:SCAN HDFS [tpcds_partitioned_parquet_snap.time_dim, RANDOM]
 |  |     HDFS partitions=1/1 files=1 size=1.31MB
-|  |     predicates: tpcds_partitioned_parquet_snap.time_dim_6.t_hour = CAST(9 AS INT), tpcds_partitioned_parquet_snap.time_dim_6.t_minute < CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_6.t_time_sk IS NOT NULL
+|  |     predicates: tpcds_partitioned_parquet_snap.time_dim_6.t_hour = CAST(12 AS INT), tpcds_partitioned_parquet_snap.time_dim_6.t_minute < CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_6.t_time_sk IS NOT NULL
 |  |     stored statistics:
 |  |       table: rows=86.40K size=1.31MB
 |  |       columns: all
 |  |     extrapolated-rows=disabled max-scan-range-rows=86.40K
-|  |     parquet statistics predicates: tpcds_partitioned_parquet_snap.time_dim_6.t_hour = CAST(9 AS INT), tpcds_partitioned_parquet_snap.time_dim_6.t_minute < CAST(30 AS INT)
-|  |     parquet dictionary predicates: tpcds_partitioned_parquet_snap.time_dim_6.t_hour = CAST(9 AS INT), tpcds_partitioned_parquet_snap.time_dim_6.t_minute < CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_6.t_time_sk IS NOT NULL
+|  |     parquet statistics predicates: tpcds_partitioned_parquet_snap.time_dim_6.t_hour = CAST(12 AS INT), tpcds_partitioned_parquet_snap.time_dim_6.t_minute < CAST(30 AS INT)
+|  |     parquet dictionary predicates: tpcds_partitioned_parquet_snap.time_dim_6.t_hour = CAST(12 AS INT), tpcds_partitioned_parquet_snap.time_dim_6.t_minute < CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_6.t_time_sk IS NOT NULL
 |  |     mem-estimate=16.00MB mem-reservation=512.00KB thread-reservation=0
 |  |     tuple-ids=55 row-size=12B cardinality=1.14K cost=22213
 |  |     in pipelines: 82(GETNEXT)
@@ -1485,13 +1485,13 @@ PLAN-ROOT SINK
 |  |  max-parallelism=1 segment-costs=[22274]
 |  |  71:SCAN HDFS [tpcds_partitioned_parquet_snap.time_dim, RANDOM]
 |  |     HDFS partitions=1/1 files=1 size=1.31MB
-|  |     predicates: tpcds_partitioned_parquet_snap.time_dim_5.t_hour = CAST(9 AS INT), tpcds_partitioned_parquet_snap.time_dim_5.t_minute >= CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_5.t_time_sk IS NOT NULL
+|  |     predicates: tpcds_partitioned_parquet_snap.time_dim_5.t_hour = CAST(11 AS INT), tpcds_partitioned_parquet_snap.time_dim_5.t_minute >= CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_5.t_time_sk IS NOT NULL
 |  |     stored statistics:
 |  |       table: rows=86.40K size=1.31MB
 |  |       columns: all
 |  |     extrapolated-rows=disabled max-scan-range-rows=86.40K
-|  |     parquet statistics predicates: tpcds_partitioned_parquet_snap.time_dim_5.t_hour = CAST(9 AS INT), tpcds_partitioned_parquet_snap.time_dim_5.t_minute >= CAST(30 AS INT)
-|  |     parquet dictionary predicates: tpcds_partitioned_parquet_snap.time_dim_5.t_hour = CAST(9 AS INT), tpcds_partitioned_parquet_snap.time_dim_5.t_minute >= CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_5.t_time_sk IS NOT NULL
+|  |     parquet statistics predicates: tpcds_partitioned_parquet_snap.time_dim_5.t_hour = CAST(11 AS INT), tpcds_partitioned_parquet_snap.time_dim_5.t_minute >= CAST(30 AS INT)
+|  |     parquet dictionary predicates: tpcds_partitioned_parquet_snap.time_dim_5.t_hour = CAST(11 AS INT), tpcds_partitioned_parquet_snap.time_dim_5.t_minute >= CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_5.t_time_sk IS NOT NULL
 |  |     mem-estimate=16.00MB mem-reservation=512.00KB thread-reservation=0
 |  |     tuple-ids=48 row-size=12B cardinality=1.14K cost=22213
 |  |     in pipelines: 71(GETNEXT)
@@ -1693,13 +1693,13 @@ PLAN-ROOT SINK
 |  |  max-parallelism=1 segment-costs=[22274]
 |  |  60:SCAN HDFS [tpcds_partitioned_parquet_snap.time_dim, RANDOM]
 |  |     HDFS partitions=1/1 files=1 size=1.31MB
-|  |     predicates: tpcds_partitioned_parquet_snap.time_dim_4.t_hour = CAST(10 AS INT), tpcds_partitioned_parquet_snap.time_dim_4.t_minute < CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_4.t_time_sk IS NOT NULL
+|  |     predicates: tpcds_partitioned_parquet_snap.time_dim_4.t_hour = CAST(11 AS INT), tpcds_partitioned_parquet_snap.time_dim_4.t_minute < CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_4.t_time_sk IS NOT NULL
 |  |     stored statistics:
 |  |       table: rows=86.40K size=1.31MB
 |  |       columns: all
 |  |     extrapolated-rows=disabled max-scan-range-rows=86.40K
-|  |     parquet statistics predicates: tpcds_partitioned_parquet_snap.time_dim_4.t_hour = CAST(10 AS INT), tpcds_partitioned_parquet_snap.time_dim_4.t_minute < CAST(30 AS INT)
-|  |     parquet dictionary predicates: tpcds_partitioned_parquet_snap.time_dim_4.t_hour = CAST(10 AS INT), tpcds_partitioned_parquet_snap.time_dim_4.t_minute < CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_4.t_time_sk IS NOT NULL
+|  |     parquet statistics predicates: tpcds_partitioned_parquet_snap.time_dim_4.t_hour = CAST(11 AS INT), tpcds_partitioned_parquet_snap.time_dim_4.t_minute < CAST(30 AS INT)
+|  |     parquet dictionary predicates: tpcds_partitioned_parquet_snap.time_dim_4.t_hour = CAST(11 AS INT), tpcds_partitioned_parquet_snap.time_dim_4.t_minute < CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_4.t_time_sk IS NOT NULL
 |  |     mem-estimate=16.00MB mem-reservation=512.00KB thread-reservation=0
 |  |     tuple-ids=41 row-size=12B cardinality=1.14K cost=22213
 |  |     in pipelines: 60(GETNEXT)
@@ -2109,13 +2109,13 @@ PLAN-ROOT SINK
 |  |  max-parallelism=1 segment-costs=[22274]
 |  |  38:SCAN HDFS [tpcds_partitioned_parquet_snap.time_dim, RANDOM]
 |  |     HDFS partitions=1/1 files=1 size=1.31MB
-|  |     predicates: tpcds_partitioned_parquet_snap.time_dim_2.t_hour = CAST(11 AS INT), tpcds_partitioned_parquet_snap.time_dim_2.t_minute < CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_2.t_time_sk IS NOT NULL
+|  |     predicates: tpcds_partitioned_parquet_snap.time_dim_2.t_hour = CAST(10 AS INT), tpcds_partitioned_parquet_snap.time_dim_2.t_minute < CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_2.t_time_sk IS NOT NULL
 |  |     stored statistics:
 |  |       table: rows=86.40K size=1.31MB
 |  |       columns: all
 |  |     extrapolated-rows=disabled max-scan-range-rows=86.40K
-|  |     parquet statistics predicates: tpcds_partitioned_parquet_snap.time_dim_2.t_hour = CAST(11 AS INT), tpcds_partitioned_parquet_snap.time_dim_2.t_minute < CAST(30 AS INT)
-|  |     parquet dictionary predicates: tpcds_partitioned_parquet_snap.time_dim_2.t_hour = CAST(11 AS INT), tpcds_partitioned_parquet_snap.time_dim_2.t_minute < CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_2.t_time_sk IS NOT NULL
+|  |     parquet statistics predicates: tpcds_partitioned_parquet_snap.time_dim_2.t_hour = CAST(10 AS INT), tpcds_partitioned_parquet_snap.time_dim_2.t_minute < CAST(30 AS INT)
+|  |     parquet dictionary predicates: tpcds_partitioned_parquet_snap.time_dim_2.t_hour = CAST(10 AS INT), tpcds_partitioned_parquet_snap.time_dim_2.t_minute < CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_2.t_time_sk IS NOT NULL
 |  |     mem-estimate=16.00MB mem-reservation=512.00KB thread-reservation=0
 |  |     tuple-ids=27 row-size=12B cardinality=1.14K cost=22213
 |  |     in pipelines: 38(GETNEXT)
@@ -2317,13 +2317,13 @@ PLAN-ROOT SINK
 |  |  max-parallelism=1 segment-costs=[22274]
 |  |  27:SCAN HDFS [tpcds_partitioned_parquet_snap.time_dim, RANDOM]
 |  |     HDFS partitions=1/1 files=1 size=1.31MB
-|  |     predicates: tpcds_partitioned_parquet_snap.time_dim_1.t_hour = CAST(11 AS INT), tpcds_partitioned_parquet_snap.time_dim_1.t_minute >= CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_1.t_time_sk IS NOT NULL
+|  |     predicates: tpcds_partitioned_parquet_snap.time_dim_1.t_hour = CAST(9 AS INT), tpcds_partitioned_parquet_snap.time_dim_1.t_minute >= CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_1.t_time_sk IS NOT NULL
 |  |     stored statistics:
 |  |       table: rows=86.40K size=1.31MB
 |  |       columns: all
 |  |     extrapolated-rows=disabled max-scan-range-rows=86.40K
-|  |     parquet statistics predicates: tpcds_partitioned_parquet_snap.time_dim_1.t_hour = CAST(11 AS INT), tpcds_partitioned_parquet_snap.time_dim_1.t_minute >= CAST(30 AS INT)
-|  |     parquet dictionary predicates: tpcds_partitioned_parquet_snap.time_dim_1.t_hour = CAST(11 AS INT), tpcds_partitioned_parquet_snap.time_dim_1.t_minute >= CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_1.t_time_sk IS NOT NULL
+|  |     parquet statistics predicates: tpcds_partitioned_parquet_snap.time_dim_1.t_hour = CAST(9 AS INT), tpcds_partitioned_parquet_snap.time_dim_1.t_minute >= CAST(30 AS INT)
+|  |     parquet dictionary predicates: tpcds_partitioned_parquet_snap.time_dim_1.t_hour = CAST(9 AS INT), tpcds_partitioned_parquet_snap.time_dim_1.t_minute >= CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_1.t_time_sk IS NOT NULL
 |  |     mem-estimate=16.00MB mem-reservation=512.00KB thread-reservation=0
 |  |     tuple-ids=20 row-size=12B cardinality=1.14K cost=22213
 |  |     in pipelines: 27(GETNEXT)
@@ -2525,13 +2525,13 @@ PLAN-ROOT SINK
 |  |  max-parallelism=1 segment-costs=[22274]
 |  |  16:SCAN HDFS [tpcds_partitioned_parquet_snap.time_dim, RANDOM]
 |  |     HDFS partitions=1/1 files=1 size=1.31MB
-|  |     predicates: tpcds_partitioned_parquet_snap.time_dim_0.t_hour = CAST(12 AS INT), tpcds_partitioned_parquet_snap.time_dim_0.t_minute < CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_0.t_time_sk IS NOT NULL
+|  |     predicates: tpcds_partitioned_parquet_snap.time_dim_0.t_hour = CAST(8 AS INT), tpcds_partitioned_parquet_snap.time_dim_0.t_minute >= CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_0.t_time_sk IS NOT NULL
 |  |     stored statistics:
 |  |       table: rows=86.40K size=1.31MB
 |  |       columns: all
 |  |     extrapolated-rows=disabled max-scan-range-rows=86.40K
-|  |     parquet statistics predicates: tpcds_partitioned_parquet_snap.time_dim_0.t_hour = CAST(12 AS INT), tpcds_partitioned_parquet_snap.time_dim_0.t_minute < CAST(30 AS INT)
-|  |     parquet dictionary predicates: tpcds_partitioned_parquet_snap.time_dim_0.t_hour = CAST(12 AS INT), tpcds_partitioned_parquet_snap.time_dim_0.t_minute < CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_0.t_time_sk IS NOT NULL
+|  |     parquet statistics predicates: tpcds_partitioned_parquet_snap.time_dim_0.t_hour = CAST(8 AS INT), tpcds_partitioned_parquet_snap.time_dim_0.t_minute >= CAST(30 AS INT)
+|  |     parquet dictionary predicates: tpcds_partitioned_parquet_snap.time_dim_0.t_hour = CAST(8 AS INT), tpcds_partitioned_parquet_snap.time_dim_0.t_minute >= CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_0.t_time_sk IS NOT NULL
 |  |     mem-estimate=16.00MB mem-reservation=512.00KB thread-reservation=0
 |  |     tuple-ids=13 row-size=12B cardinality=1.14K cost=22213
 |  |     in pipelines: 16(GETNEXT)
@@ -2712,13 +2712,13 @@ max-parallelism=230 segment-costs=[2279184945, 123] cpu-comparison-result=120 [m
 |  max-parallelism=1 segment-costs=[22274]
 |  06:SCAN HDFS [tpcds_partitioned_parquet_snap.time_dim, RANDOM]
 |     HDFS partitions=1/1 files=1 size=1.31MB
-|     predicates: tpcds_partitioned_parquet_snap.time_dim.t_hour = CAST(8 AS INT), tpcds_partitioned_parquet_snap.time_dim.t_minute >= CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim.t_time_sk IS NOT NULL
+|     predicates: tpcds_partitioned_parquet_snap.time_dim.t_hour = CAST(9 AS INT), tpcds_partitioned_parquet_snap.time_dim.t_minute < CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim.t_time_sk IS NOT NULL
 |     stored statistics:
 |       table: rows=86.40K size=1.31MB
 |       columns: all
 |     extrapolated-rows=disabled max-scan-range-rows=86.40K
-|     parquet statistics predicates: tpcds_partitioned_parquet_snap.time_dim.t_hour = CAST(8 AS INT), tpcds_partitioned_parquet_snap.time_dim.t_minute >= CAST(30 AS INT)
-|     parquet dictionary predicates: tpcds_partitioned_parquet_snap.time_dim.t_hour = CAST(8 AS INT), tpcds_partitioned_parquet_snap.time_dim.t_minute >= CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim.t_time_sk IS NOT NULL
+|     parquet statistics predicates: tpcds_partitioned_parquet_snap.time_dim.t_hour = CAST(9 AS INT), tpcds_partitioned_parquet_snap.time_dim.t_minute < CAST(30 AS INT)
+|     parquet dictionary predicates: tpcds_partitioned_parquet_snap.time_dim.t_hour = CAST(9 AS INT), tpcds_partitioned_parquet_snap.time_dim.t_minute < CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim.t_time_sk IS NOT NULL
 |     mem-estimate=16.00MB mem-reservation=512.00KB thread-reservation=0
 |     tuple-ids=6 row-size=12B cardinality=1.14K cost=22213
 |     in pipelines: 06(GETNEXT)
@@ -2788,7 +2788,7 @@ LOCAL MULTI SINK [FRAGMENT=F40, EXCHANGE=01, cte_suggestion_0]
 Max Per-Host Resource Reservation: Memory=1.40GB Threads=161
 Per-Host Resource Estimates: Memory=2.30GB
 ImpalaSequence
-  ImpalaProjectRel(H8_30_TO_9=[$0], H9_TO_9_30=[$7], H9_30_TO_10=[$6], H10_TO_10_30=[$5], H10_30_TO_11=[$4], H11_TO_11_30=[$3], H11_30_TO_12=[$2], H12_TO_12_30=[$1])
+  ImpalaProjectRel(H8_30_TO_9=[$1], H9_TO_9_30=[$0], H9_30_TO_10=[$2], H10_TO_10_30=[$3], H10_30_TO_11=[$4], H11_TO_11_30=[$5], H11_30_TO_12=[$6], H12_TO_12_30=[$7])
     ImpalaJoinRel(condition=[true], joinType=[inner])
       ImpalaJoinRel(condition=[true], joinType=[inner])
         ImpalaJoinRel(condition=[true], joinType=[inner])
@@ -2796,6 +2796,21 @@ ImpalaSequence
             ImpalaJoinRel(condition=[true], joinType=[inner])
               ImpalaJoinRel(condition=[true], joinType=[inner])
                 ImpalaJoinRel(condition=[true], joinType=[inner])
+                  ImpalaAggRel(group=[{}], H9_TO_9_30=[COUNT()])
+                    ImpalaJoinRel(condition=[=($2, $5)], joinType=[inner])
+                      ImpalaJoinRel(condition=[=($1, $4)], joinType=[inner])
+                        ImpalaJoinRel(condition=[=($0, $3)], joinType=[inner])
+                          ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1), IS NOT NULL($2))])
+                            ImpalaProjectRel(ss_sold_time_sk=[$0], ss_hdemo_sk=[$4], ss_store_sk=[$6])
+                              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
+                          ImpalaProjectRel(t_time_sk=[$0])
+                            ImpalaFilterRel(condition=[AND(=($1, 9), <($2, 30), IS NOT NULL($0))])
+                              ImpalaProjectRel(t_time_sk=[$0], t_hour=[$3], t_minute=[$4])
+                                ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, time_dim]])
+                        ImpalaFilterRel(condition=[IS NOT NULL($0)])
+                          ImpalaCTEConsumer(cteName=[cte_suggestion_0])
+                      ImpalaFilterRel(condition=[IS NOT NULL($0)])
+                        ImpalaCTEConsumer(cteName=[cte_suggestion_1])
                   ImpalaAggRel(group=[{}], H8_30_TO_9=[COUNT()])
                     ImpalaJoinRel(condition=[=($2, $5)], joinType=[inner])
                       ImpalaJoinRel(condition=[=($1, $4)], joinType=[inner])
@@ -2811,22 +2826,7 @@ ImpalaSequence
                           ImpalaCTEConsumer(cteName=[cte_suggestion_0])
                       ImpalaFilterRel(condition=[IS NOT NULL($0)])
                         ImpalaCTEConsumer(cteName=[cte_suggestion_1])
-                  ImpalaAggRel(group=[{}], H12_TO_12_30=[COUNT()])
-                    ImpalaJoinRel(condition=[=($2, $5)], joinType=[inner])
-                      ImpalaJoinRel(condition=[=($1, $4)], joinType=[inner])
-                        ImpalaJoinRel(condition=[=($0, $3)], joinType=[inner])
-                          ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1), IS NOT NULL($2))])
-                            ImpalaProjectRel(ss_sold_time_sk=[$0], ss_hdemo_sk=[$4], ss_store_sk=[$6])
-                              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
-                          ImpalaProjectRel(t_time_sk=[$0])
-                            ImpalaFilterRel(condition=[AND(=($1, 12), <($2, 30), IS NOT NULL($0))])
-                              ImpalaProjectRel(t_time_sk=[$0], t_hour=[$3], t_minute=[$4])
-                                ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, time_dim]])
-                        ImpalaFilterRel(condition=[IS NOT NULL($0)])
-                          ImpalaCTEConsumer(cteName=[cte_suggestion_0])
-                      ImpalaFilterRel(condition=[IS NOT NULL($0)])
-                        ImpalaCTEConsumer(cteName=[cte_suggestion_1])
-                ImpalaAggRel(group=[{}], H11_30_TO_12=[COUNT()])
+                ImpalaAggRel(group=[{}], H9_30_TO_10=[COUNT()])
                   ImpalaJoinRel(condition=[=($2, $5)], joinType=[inner])
                     ImpalaJoinRel(condition=[=($1, $4)], joinType=[inner])
                       ImpalaJoinRel(condition=[=($0, $3)], joinType=[inner])
@@ -2834,14 +2834,14 @@ ImpalaSequence
                           ImpalaProjectRel(ss_sold_time_sk=[$0], ss_hdemo_sk=[$4], ss_store_sk=[$6])
                             ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
                         ImpalaProjectRel(t_time_sk=[$0])
-                          ImpalaFilterRel(condition=[AND(=($1, 11), >=($2, 30), IS NOT NULL($0))])
+                          ImpalaFilterRel(condition=[AND(=($1, 9), >=($2, 30), IS NOT NULL($0))])
                             ImpalaProjectRel(t_time_sk=[$0], t_hour=[$3], t_minute=[$4])
                               ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, time_dim]])
                       ImpalaFilterRel(condition=[IS NOT NULL($0)])
                         ImpalaCTEConsumer(cteName=[cte_suggestion_0])
                     ImpalaFilterRel(condition=[IS NOT NULL($0)])
                       ImpalaCTEConsumer(cteName=[cte_suggestion_1])
-              ImpalaAggRel(group=[{}], H11_TO_11_30=[COUNT()])
+              ImpalaAggRel(group=[{}], H10_TO_10_30=[COUNT()])
                 ImpalaJoinRel(condition=[=($2, $5)], joinType=[inner])
                   ImpalaJoinRel(condition=[=($1, $4)], joinType=[inner])
                     ImpalaJoinRel(condition=[=($0, $3)], joinType=[inner])
@@ -2849,7 +2849,7 @@ ImpalaSequence
                         ImpalaProjectRel(ss_sold_time_sk=[$0], ss_hdemo_sk=[$4], ss_store_sk=[$6])
                           ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
                       ImpalaProjectRel(t_time_sk=[$0])
-                        ImpalaFilterRel(condition=[AND(=($1, 11), <($2, 30), IS NOT NULL($0))])
+                        ImpalaFilterRel(condition=[AND(=($1, 10), <($2, 30), IS NOT NULL($0))])
                           ImpalaProjectRel(t_time_sk=[$0], t_hour=[$3], t_minute=[$4])
                             ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, time_dim]])
                     ImpalaFilterRel(condition=[IS NOT NULL($0)])
@@ -2871,7 +2871,7 @@ ImpalaSequence
                     ImpalaCTEConsumer(cteName=[cte_suggestion_0])
                 ImpalaFilterRel(condition=[IS NOT NULL($0)])
                   ImpalaCTEConsumer(cteName=[cte_suggestion_1])
-          ImpalaAggRel(group=[{}], H10_TO_10_30=[COUNT()])
+          ImpalaAggRel(group=[{}], H11_TO_11_30=[COUNT()])
             ImpalaJoinRel(condition=[=($2, $5)], joinType=[inner])
               ImpalaJoinRel(condition=[=($1, $4)], joinType=[inner])
                 ImpalaJoinRel(condition=[=($0, $3)], joinType=[inner])
@@ -2879,14 +2879,14 @@ ImpalaSequence
                     ImpalaProjectRel(ss_sold_time_sk=[$0], ss_hdemo_sk=[$4], ss_store_sk=[$6])
                       ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
                   ImpalaProjectRel(t_time_sk=[$0])
-                    ImpalaFilterRel(condition=[AND(=($1, 10), <($2, 30), IS NOT NULL($0))])
+                    ImpalaFilterRel(condition=[AND(=($1, 11), <($2, 30), IS NOT NULL($0))])
                       ImpalaProjectRel(t_time_sk=[$0], t_hour=[$3], t_minute=[$4])
                         ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, time_dim]])
                 ImpalaFilterRel(condition=[IS NOT NULL($0)])
                   ImpalaCTEConsumer(cteName=[cte_suggestion_0])
               ImpalaFilterRel(condition=[IS NOT NULL($0)])
                 ImpalaCTEConsumer(cteName=[cte_suggestion_1])
-        ImpalaAggRel(group=[{}], H9_30_TO_10=[COUNT()])
+        ImpalaAggRel(group=[{}], H11_30_TO_12=[COUNT()])
           ImpalaJoinRel(condition=[=($2, $5)], joinType=[inner])
             ImpalaJoinRel(condition=[=($1, $4)], joinType=[inner])
               ImpalaJoinRel(condition=[=($0, $3)], joinType=[inner])
@@ -2894,14 +2894,14 @@ ImpalaSequence
                   ImpalaProjectRel(ss_sold_time_sk=[$0], ss_hdemo_sk=[$4], ss_store_sk=[$6])
                     ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
                 ImpalaProjectRel(t_time_sk=[$0])
-                  ImpalaFilterRel(condition=[AND(=($1, 9), >=($2, 30), IS NOT NULL($0))])
+                  ImpalaFilterRel(condition=[AND(=($1, 11), >=($2, 30), IS NOT NULL($0))])
                     ImpalaProjectRel(t_time_sk=[$0], t_hour=[$3], t_minute=[$4])
                       ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, time_dim]])
               ImpalaFilterRel(condition=[IS NOT NULL($0)])
                 ImpalaCTEConsumer(cteName=[cte_suggestion_0])
             ImpalaFilterRel(condition=[IS NOT NULL($0)])
               ImpalaCTEConsumer(cteName=[cte_suggestion_1])
-      ImpalaAggRel(group=[{}], H9_TO_9_30=[COUNT()])
+      ImpalaAggRel(group=[{}], H12_TO_12_30=[COUNT()])
         ImpalaJoinRel(condition=[=($2, $5)], joinType=[inner])
           ImpalaJoinRel(condition=[=($1, $4)], joinType=[inner])
             ImpalaJoinRel(condition=[=($0, $3)], joinType=[inner])
@@ -2909,7 +2909,7 @@ ImpalaSequence
                 ImpalaProjectRel(ss_sold_time_sk=[$0], ss_hdemo_sk=[$4], ss_store_sk=[$6])
                   ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
               ImpalaProjectRel(t_time_sk=[$0])
-                ImpalaFilterRel(condition=[AND(=($1, 9), <($2, 30), IS NOT NULL($0))])
+                ImpalaFilterRel(condition=[AND(=($1, 12), <($2, 30), IS NOT NULL($0))])
                   ImpalaProjectRel(t_time_sk=[$0], t_hour=[$3], t_minute=[$4])
                     ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, time_dim]])
             ImpalaFilterRel(condition=[IS NOT NULL($0)])
@@ -3116,13 +3116,13 @@ PLAN-ROOT SINK
 |  |  max-parallelism=1 segment-costs=[22274]
 |  |  82:SCAN HDFS [tpcds_partitioned_parquet_snap.time_dim, RANDOM]
 |  |     HDFS partitions=1/1 files=1 size=1.31MB
-|  |     predicates: tpcds_partitioned_parquet_snap.time_dim_6.t_hour = CAST(9 AS INT), tpcds_partitioned_parquet_snap.time_dim_6.t_minute < CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_6.t_time_sk IS NOT NULL
+|  |     predicates: tpcds_partitioned_parquet_snap.time_dim_6.t_hour = CAST(12 AS INT), tpcds_partitioned_parquet_snap.time_dim_6.t_minute < CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_6.t_time_sk IS NOT NULL
 |  |     stored statistics:
 |  |       table: rows=86.40K size=1.31MB
 |  |       columns: all
 |  |     extrapolated-rows=disabled max-scan-range-rows=86.40K
-|  |     parquet statistics predicates: tpcds_partitioned_parquet_snap.time_dim_6.t_hour = CAST(9 AS INT), tpcds_partitioned_parquet_snap.time_dim_6.t_minute < CAST(30 AS INT)
-|  |     parquet dictionary predicates: tpcds_partitioned_parquet_snap.time_dim_6.t_hour = CAST(9 AS INT), tpcds_partitioned_parquet_snap.time_dim_6.t_minute < CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_6.t_time_sk IS NOT NULL
+|  |     parquet statistics predicates: tpcds_partitioned_parquet_snap.time_dim_6.t_hour = CAST(12 AS INT), tpcds_partitioned_parquet_snap.time_dim_6.t_minute < CAST(30 AS INT)
+|  |     parquet dictionary predicates: tpcds_partitioned_parquet_snap.time_dim_6.t_hour = CAST(12 AS INT), tpcds_partitioned_parquet_snap.time_dim_6.t_minute < CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_6.t_time_sk IS NOT NULL
 |  |     mem-estimate=16.00MB mem-reservation=512.00KB thread-reservation=0
 |  |     tuple-ids=55 row-size=12B cardinality=1.14K cost=22213
 |  |     in pipelines: 82(GETNEXT)
@@ -3324,13 +3324,13 @@ PLAN-ROOT SINK
 |  |  max-parallelism=1 segment-costs=[22274]
 |  |  71:SCAN HDFS [tpcds_partitioned_parquet_snap.time_dim, RANDOM]
 |  |     HDFS partitions=1/1 files=1 size=1.31MB
-|  |     predicates: tpcds_partitioned_parquet_snap.time_dim_5.t_hour = CAST(9 AS INT), tpcds_partitioned_parquet_snap.time_dim_5.t_minute >= CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_5.t_time_sk IS NOT NULL
+|  |     predicates: tpcds_partitioned_parquet_snap.time_dim_5.t_hour = CAST(11 AS INT), tpcds_partitioned_parquet_snap.time_dim_5.t_minute >= CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_5.t_time_sk IS NOT NULL
 |  |     stored statistics:
 |  |       table: rows=86.40K size=1.31MB
 |  |       columns: all
 |  |     extrapolated-rows=disabled max-scan-range-rows=86.40K
-|  |     parquet statistics predicates: tpcds_partitioned_parquet_snap.time_dim_5.t_hour = CAST(9 AS INT), tpcds_partitioned_parquet_snap.time_dim_5.t_minute >= CAST(30 AS INT)
-|  |     parquet dictionary predicates: tpcds_partitioned_parquet_snap.time_dim_5.t_hour = CAST(9 AS INT), tpcds_partitioned_parquet_snap.time_dim_5.t_minute >= CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_5.t_time_sk IS NOT NULL
+|  |     parquet statistics predicates: tpcds_partitioned_parquet_snap.time_dim_5.t_hour = CAST(11 AS INT), tpcds_partitioned_parquet_snap.time_dim_5.t_minute >= CAST(30 AS INT)
+|  |     parquet dictionary predicates: tpcds_partitioned_parquet_snap.time_dim_5.t_hour = CAST(11 AS INT), tpcds_partitioned_parquet_snap.time_dim_5.t_minute >= CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_5.t_time_sk IS NOT NULL
 |  |     mem-estimate=16.00MB mem-reservation=512.00KB thread-reservation=0
 |  |     tuple-ids=48 row-size=12B cardinality=1.14K cost=22213
 |  |     in pipelines: 71(GETNEXT)
@@ -3532,13 +3532,13 @@ PLAN-ROOT SINK
 |  |  max-parallelism=1 segment-costs=[22274]
 |  |  60:SCAN HDFS [tpcds_partitioned_parquet_snap.time_dim, RANDOM]
 |  |     HDFS partitions=1/1 files=1 size=1.31MB
-|  |     predicates: tpcds_partitioned_parquet_snap.time_dim_4.t_hour = CAST(10 AS INT), tpcds_partitioned_parquet_snap.time_dim_4.t_minute < CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_4.t_time_sk IS NOT NULL
+|  |     predicates: tpcds_partitioned_parquet_snap.time_dim_4.t_hour = CAST(11 AS INT), tpcds_partitioned_parquet_snap.time_dim_4.t_minute < CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_4.t_time_sk IS NOT NULL
 |  |     stored statistics:
 |  |       table: rows=86.40K size=1.31MB
 |  |       columns: all
 |  |     extrapolated-rows=disabled max-scan-range-rows=86.40K
-|  |     parquet statistics predicates: tpcds_partitioned_parquet_snap.time_dim_4.t_hour = CAST(10 AS INT), tpcds_partitioned_parquet_snap.time_dim_4.t_minute < CAST(30 AS INT)
-|  |     parquet dictionary predicates: tpcds_partitioned_parquet_snap.time_dim_4.t_hour = CAST(10 AS INT), tpcds_partitioned_parquet_snap.time_dim_4.t_minute < CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_4.t_time_sk IS NOT NULL
+|  |     parquet statistics predicates: tpcds_partitioned_parquet_snap.time_dim_4.t_hour = CAST(11 AS INT), tpcds_partitioned_parquet_snap.time_dim_4.t_minute < CAST(30 AS INT)
+|  |     parquet dictionary predicates: tpcds_partitioned_parquet_snap.time_dim_4.t_hour = CAST(11 AS INT), tpcds_partitioned_parquet_snap.time_dim_4.t_minute < CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_4.t_time_sk IS NOT NULL
 |  |     mem-estimate=16.00MB mem-reservation=512.00KB thread-reservation=0
 |  |     tuple-ids=41 row-size=12B cardinality=1.14K cost=22213
 |  |     in pipelines: 60(GETNEXT)
@@ -3948,13 +3948,13 @@ PLAN-ROOT SINK
 |  |  max-parallelism=1 segment-costs=[22274]
 |  |  38:SCAN HDFS [tpcds_partitioned_parquet_snap.time_dim, RANDOM]
 |  |     HDFS partitions=1/1 files=1 size=1.31MB
-|  |     predicates: tpcds_partitioned_parquet_snap.time_dim_2.t_hour = CAST(11 AS INT), tpcds_partitioned_parquet_snap.time_dim_2.t_minute < CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_2.t_time_sk IS NOT NULL
+|  |     predicates: tpcds_partitioned_parquet_snap.time_dim_2.t_hour = CAST(10 AS INT), tpcds_partitioned_parquet_snap.time_dim_2.t_minute < CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_2.t_time_sk IS NOT NULL
 |  |     stored statistics:
 |  |       table: rows=86.40K size=1.31MB
 |  |       columns: all
 |  |     extrapolated-rows=disabled max-scan-range-rows=86.40K
-|  |     parquet statistics predicates: tpcds_partitioned_parquet_snap.time_dim_2.t_hour = CAST(11 AS INT), tpcds_partitioned_parquet_snap.time_dim_2.t_minute < CAST(30 AS INT)
-|  |     parquet dictionary predicates: tpcds_partitioned_parquet_snap.time_dim_2.t_hour = CAST(11 AS INT), tpcds_partitioned_parquet_snap.time_dim_2.t_minute < CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_2.t_time_sk IS NOT NULL
+|  |     parquet statistics predicates: tpcds_partitioned_parquet_snap.time_dim_2.t_hour = CAST(10 AS INT), tpcds_partitioned_parquet_snap.time_dim_2.t_minute < CAST(30 AS INT)
+|  |     parquet dictionary predicates: tpcds_partitioned_parquet_snap.time_dim_2.t_hour = CAST(10 AS INT), tpcds_partitioned_parquet_snap.time_dim_2.t_minute < CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_2.t_time_sk IS NOT NULL
 |  |     mem-estimate=16.00MB mem-reservation=512.00KB thread-reservation=0
 |  |     tuple-ids=27 row-size=12B cardinality=1.14K cost=22213
 |  |     in pipelines: 38(GETNEXT)
@@ -4156,13 +4156,13 @@ PLAN-ROOT SINK
 |  |  max-parallelism=1 segment-costs=[22274]
 |  |  27:SCAN HDFS [tpcds_partitioned_parquet_snap.time_dim, RANDOM]
 |  |     HDFS partitions=1/1 files=1 size=1.31MB
-|  |     predicates: tpcds_partitioned_parquet_snap.time_dim_1.t_hour = CAST(11 AS INT), tpcds_partitioned_parquet_snap.time_dim_1.t_minute >= CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_1.t_time_sk IS NOT NULL
+|  |     predicates: tpcds_partitioned_parquet_snap.time_dim_1.t_hour = CAST(9 AS INT), tpcds_partitioned_parquet_snap.time_dim_1.t_minute >= CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_1.t_time_sk IS NOT NULL
 |  |     stored statistics:
 |  |       table: rows=86.40K size=1.31MB
 |  |       columns: all
 |  |     extrapolated-rows=disabled max-scan-range-rows=86.40K
-|  |     parquet statistics predicates: tpcds_partitioned_parquet_snap.time_dim_1.t_hour = CAST(11 AS INT), tpcds_partitioned_parquet_snap.time_dim_1.t_minute >= CAST(30 AS INT)
-|  |     parquet dictionary predicates: tpcds_partitioned_parquet_snap.time_dim_1.t_hour = CAST(11 AS INT), tpcds_partitioned_parquet_snap.time_dim_1.t_minute >= CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_1.t_time_sk IS NOT NULL
+|  |     parquet statistics predicates: tpcds_partitioned_parquet_snap.time_dim_1.t_hour = CAST(9 AS INT), tpcds_partitioned_parquet_snap.time_dim_1.t_minute >= CAST(30 AS INT)
+|  |     parquet dictionary predicates: tpcds_partitioned_parquet_snap.time_dim_1.t_hour = CAST(9 AS INT), tpcds_partitioned_parquet_snap.time_dim_1.t_minute >= CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_1.t_time_sk IS NOT NULL
 |  |     mem-estimate=16.00MB mem-reservation=512.00KB thread-reservation=0
 |  |     tuple-ids=20 row-size=12B cardinality=1.14K cost=22213
 |  |     in pipelines: 27(GETNEXT)
@@ -4364,13 +4364,13 @@ PLAN-ROOT SINK
 |  |  max-parallelism=1 segment-costs=[22274]
 |  |  16:SCAN HDFS [tpcds_partitioned_parquet_snap.time_dim, RANDOM]
 |  |     HDFS partitions=1/1 files=1 size=1.31MB
-|  |     predicates: tpcds_partitioned_parquet_snap.time_dim_0.t_hour = CAST(12 AS INT), tpcds_partitioned_parquet_snap.time_dim_0.t_minute < CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_0.t_time_sk IS NOT NULL
+|  |     predicates: tpcds_partitioned_parquet_snap.time_dim_0.t_hour = CAST(8 AS INT), tpcds_partitioned_parquet_snap.time_dim_0.t_minute >= CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_0.t_time_sk IS NOT NULL
 |  |     stored statistics:
 |  |       table: rows=86.40K size=1.31MB
 |  |       columns: all
 |  |     extrapolated-rows=disabled max-scan-range-rows=86.40K
-|  |     parquet statistics predicates: tpcds_partitioned_parquet_snap.time_dim_0.t_hour = CAST(12 AS INT), tpcds_partitioned_parquet_snap.time_dim_0.t_minute < CAST(30 AS INT)
-|  |     parquet dictionary predicates: tpcds_partitioned_parquet_snap.time_dim_0.t_hour = CAST(12 AS INT), tpcds_partitioned_parquet_snap.time_dim_0.t_minute < CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_0.t_time_sk IS NOT NULL
+|  |     parquet statistics predicates: tpcds_partitioned_parquet_snap.time_dim_0.t_hour = CAST(8 AS INT), tpcds_partitioned_parquet_snap.time_dim_0.t_minute >= CAST(30 AS INT)
+|  |     parquet dictionary predicates: tpcds_partitioned_parquet_snap.time_dim_0.t_hour = CAST(8 AS INT), tpcds_partitioned_parquet_snap.time_dim_0.t_minute >= CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim_0.t_time_sk IS NOT NULL
 |  |     mem-estimate=16.00MB mem-reservation=512.00KB thread-reservation=0
 |  |     tuple-ids=13 row-size=12B cardinality=1.14K cost=22213
 |  |     in pipelines: 16(GETNEXT)
@@ -4551,13 +4551,13 @@ max-parallelism=230 segment-costs=[2279184945, 123] cpu-comparison-result=120 [m
 |  max-parallelism=1 segment-costs=[22274]
 |  06:SCAN HDFS [tpcds_partitioned_parquet_snap.time_dim, RANDOM]
 |     HDFS partitions=1/1 files=1 size=1.31MB
-|     predicates: tpcds_partitioned_parquet_snap.time_dim.t_hour = CAST(8 AS INT), tpcds_partitioned_parquet_snap.time_dim.t_minute >= CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim.t_time_sk IS NOT NULL
+|     predicates: tpcds_partitioned_parquet_snap.time_dim.t_hour = CAST(9 AS INT), tpcds_partitioned_parquet_snap.time_dim.t_minute < CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim.t_time_sk IS NOT NULL
 |     stored statistics:
 |       table: rows=86.40K size=1.31MB
 |       columns: all
 |     extrapolated-rows=disabled max-scan-range-rows=86.40K
-|     parquet statistics predicates: tpcds_partitioned_parquet_snap.time_dim.t_hour = CAST(8 AS INT), tpcds_partitioned_parquet_snap.time_dim.t_minute >= CAST(30 AS INT)
-|     parquet dictionary predicates: tpcds_partitioned_parquet_snap.time_dim.t_hour = CAST(8 AS INT), tpcds_partitioned_parquet_snap.time_dim.t_minute >= CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim.t_time_sk IS NOT NULL
+|     parquet statistics predicates: tpcds_partitioned_parquet_snap.time_dim.t_hour = CAST(9 AS INT), tpcds_partitioned_parquet_snap.time_dim.t_minute < CAST(30 AS INT)
+|     parquet dictionary predicates: tpcds_partitioned_parquet_snap.time_dim.t_hour = CAST(9 AS INT), tpcds_partitioned_parquet_snap.time_dim.t_minute < CAST(30 AS INT), tpcds_partitioned_parquet_snap.time_dim.t_time_sk IS NOT NULL
 |     mem-estimate=16.00MB mem-reservation=512.00KB thread-reservation=0
 |     tuple-ids=6 row-size=12B cardinality=1.14K cost=22213
 |     in pipelines: 06(GETNEXT)

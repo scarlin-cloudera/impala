@@ -361,7 +361,6 @@ public class CalciteOptimizer implements CompilerStep {
 
   private RelNode runMultiJoin(RelNode plan,
       ImpalaRexSimplify simplifier) throws ImpalaException {
-    LOG.info("SJC: GONNA RUN MULTI");
    try {
     HepProgramBuilder builder = new HepProgramBuilder();
     builder.addMatchOrder(HepMatchOrder.BOTTOM_UP);
@@ -371,7 +370,6 @@ public class CalciteOptimizer implements CompilerStep {
 
     return runProgram(plan, builder.build(), simplifier);
    } catch (Exception e) {
-     LOG.info("SJC: THREW MULTI EXC: " + ExceptionUtils.getStackTrace(e));
      throw e;
    }
   }
@@ -546,6 +544,9 @@ public class CalciteOptimizer implements CompilerStep {
     // We use Volcano planner as the decision on whether to use MVs or not and which MVs
     // to use should be cost-based.
     optCluster.invalidateMetadataQuery();
+    if (planner.getContext() instanceof ImpalaMQContext) {
+      ((ImpalaMQContext) planner.getContext()).clear();
+    }
 
     // Add materializations to planner.
     for (RelOptMaterialization materialization : materializations) {
