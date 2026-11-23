@@ -34,26 +34,27 @@ Max Per-Host Resource Reservation: Memory=51.19MB Threads=1
 Per-Host Resource Estimates: Memory=109MB
 ImpalaProjectRel(GROSS_MARGIN=[$0], I_CATEGORY=[$1], I_CLASS=[$2], LOCHIERARCHY=[$3], RANK_WITHIN_PARENT=[$4])
   ImpalaSortRel(sort0=[$3], sort1=[$5], sort2=[$4], dir0=[DESC], dir1=[ASC], dir2=[ASC], fetch=[100:TINYINT])
-    ImpalaAnalyticRel(GROSS_MARGIN=[/($2, $3)], I_CATEGORY=[$0], I_CLASS=[$1], LOCHIERARCHY=[+(CAST($4):SMALLINT, CAST($5):SMALLINT)], RANK_WITHIN_PARENT=[RANK() OVER (PARTITION BY +(CAST($4):SMALLINT, CAST($5):SMALLINT), CASE(=($5, 0), $0, null:VARCHAR(2147483647) CHARACTER SET "UTF-8") ORDER BY /($2, $3))], EXPR$5=[CASE(=(+(CAST($4):SMALLINT, CAST($5):SMALLINT), 0), $0, null:VARCHAR(2147483647) CHARACTER SET "UTF-8")])
-      ImpalaAggRel(group=[{0, 1}], groups=[[{0, 1}, {0}, {}]], agg#0=[SUM($2)], agg#1=[SUM($3)], agg#2=[GROUPING($0)], agg#3=[GROUPING($1)])
-        ImpalaProjectRel(I_CATEGORY=[$9], I_CLASS=[$8], ss_net_profit=[$3], ss_ext_sales_price=[$2])
-          ImpalaJoinRel(condition=[=($7, $0)], joinType=[inner])
-            ImpalaJoinRel(condition=[=($6, $1)], joinType=[inner])
-              ImpalaJoinRel(condition=[=($5, $4)], joinType=[inner])
-                ImpalaFilterRel(condition=[AND(IS NOT NULL($4), IS NOT NULL($1), IS NOT NULL($0))])
-                  ImpalaProjectRel(ss_item_sk=[$1], ss_store_sk=[$6], ss_ext_sales_price=[$14], ss_net_profit=[$21], ss_sold_date_sk=[$22])
-                    ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
-                ImpalaProjectRel(d_date_sk=[$0])
-                  ImpalaFilterRel(condition=[AND(=($1, 1998), IS NOT NULL($0))])
-                    ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
-                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
+    ImpalaAnalyticRel(GROSS_MARGIN=[/($2, $3)], I_CATEGORY=[$1], I_CLASS=[$0], LOCHIERARCHY=[+(CAST($4):SMALLINT, CAST($5):SMALLINT)], RANK_WITHIN_PARENT=[RANK() OVER (PARTITION BY +(CAST($4):SMALLINT, CAST($5):SMALLINT), CASE(=($5, 0), $1, null:VARCHAR(2147483647) CHARACTER SET "UTF-8") ORDER BY /($2, $3))], EXPR$5=[CASE(=(+(CAST($4):SMALLINT, CAST($5):SMALLINT), 0), $1, null:VARCHAR(2147483647) CHARACTER SET "UTF-8")])
+      ImpalaAggRel(group=[{4, 5}], groups=[[{4, 5}, {5}, {}]], agg#0=[SUM($2)], agg#1=[SUM($1)], agg#2=[GROUPING($5)], agg#3=[GROUPING($4)])
+        ImpalaJoinRel(condition=[=($3, $0)], joinType=[inner])
+          ImpalaProjectRel(ss_item_sk=[$0], ss_ext_sales_price=[$2], ss_net_profit=[$3])
+            ImpalaJoinRel(condition=[=($4, $1)], joinType=[inner])
+              ImpalaProjectRel(ss_item_sk=[$0], ss_store_sk=[$1], ss_ext_sales_price=[$2], ss_net_profit=[$3])
+                ImpalaJoinRel(condition=[=($5, $4)], joinType=[inner])
+                  ImpalaFilterRel(condition=[AND(IS NOT NULL($4), IS NOT NULL($1), IS NOT NULL($0))])
+                    ImpalaProjectRel(ss_item_sk=[$1], ss_store_sk=[$6], ss_ext_sales_price=[$14], ss_net_profit=[$21], ss_sold_date_sk=[$22])
+                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
+                  ImpalaProjectRel(d_date_sk=[$0])
+                    ImpalaFilterRel(condition=[AND(=($1, 1998), IS NOT NULL($0))])
+                      ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
+                        ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
               ImpalaProjectRel(s_store_sk=[$0])
                 ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[_UTF-8'MI':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'MN':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'MO':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'NM':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'OH':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'PA':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'TN':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'WV':VARCHAR(2147483647) CHARACTER SET "UTF-8"]:VARCHAR(2147483647) CHARACTER SET "UTF-8"), IS NOT NULL($0))])
                   ImpalaProjectRel(s_store_sk=[$0], s_state=[$24])
                     ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store]])
-            ImpalaFilterRel(condition=[IS NOT NULL($0)])
-              ImpalaProjectRel(i_item_sk=[$0], i_class=[$10], i_category=[$12])
-                ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
+          ImpalaFilterRel(condition=[IS NOT NULL($0)])
+            ImpalaProjectRel(i_item_sk=[$0], i_class=[$10], i_category=[$12])
+              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
 F00:PLAN FRAGMENT [UNPARTITIONED] hosts=1 instances=1
 |  Per-Instance Resources: mem-estimate=108.88MB mem-reservation=51.19MB thread-reservation=1 runtime-filters-memory=3.00MB
 |  max-parallelism=1 segment-costs=[6137546321, 6118, 3107, 6626, 500]
@@ -84,7 +85,7 @@ PLAN-ROOT SINK
 |
 08:AGGREGATE [FINALIZE]
 |  output: aggif(valid_tid(8,9,10) IN (CAST(8 AS INT), CAST(9 AS INT), CAST(10 AS INT)), CASE valid_tid(8,9,10) WHEN CAST(8 AS INT) THEN sum(tpcds_partitioned_parquet_snap.store_sales.ss_net_profit) WHEN CAST(9 AS INT) THEN sum(tpcds_partitioned_parquet_snap.store_sales.ss_net_profit) WHEN CAST(10 AS INT) THEN sum(tpcds_partitioned_parquet_snap.store_sales.ss_net_profit) END), aggif(valid_tid(8,9,10) IN (CAST(8 AS INT), CAST(9 AS INT), CAST(10 AS INT)), CASE valid_tid(8,9,10) WHEN CAST(8 AS INT) THEN sum(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price) WHEN CAST(9 AS INT) THEN sum(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price) WHEN CAST(10 AS INT) THEN sum(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price) END), aggif(valid_tid(8,9,10) IN (CAST(8 AS INT), CAST(9 AS INT), CAST(10 AS INT)), CASE valid_tid(8,9,10) WHEN CAST(8 AS INT) THEN CAST(0 AS TINYINT) WHEN CAST(9 AS INT) THEN CAST(0 AS TINYINT) WHEN CAST(10 AS INT) THEN CAST(1 AS TINYINT) END), aggif(valid_tid(8,9,10) IN (CAST(8 AS INT), CAST(9 AS INT), CAST(10 AS INT)), CASE valid_tid(8,9,10) WHEN CAST(8 AS INT) THEN CAST(0 AS TINYINT) WHEN CAST(9 AS INT) THEN CAST(1 AS TINYINT) WHEN CAST(10 AS INT) THEN CAST(1 AS TINYINT) END)
-|  group by: CASE valid_tid(8,9,10) WHEN CAST(8 AS INT) THEN tpcds_partitioned_parquet_snap.item.i_category WHEN CAST(9 AS INT) THEN tpcds_partitioned_parquet_snap.item.i_category WHEN CAST(10 AS INT) THEN NULL END, CASE valid_tid(8,9,10) WHEN CAST(8 AS INT) THEN tpcds_partitioned_parquet_snap.item.i_class WHEN CAST(9 AS INT) THEN NULL WHEN CAST(10 AS INT) THEN NULL END, CASE valid_tid(8,9,10) WHEN CAST(8 AS INT) THEN CAST(8 AS INT) WHEN CAST(9 AS INT) THEN CAST(9 AS INT) WHEN CAST(10 AS INT) THEN CAST(10 AS INT) END
+|  group by: CASE valid_tid(8,9,10) WHEN CAST(8 AS INT) THEN tpcds_partitioned_parquet_snap.item.i_class WHEN CAST(9 AS INT) THEN NULL WHEN CAST(10 AS INT) THEN NULL END, CASE valid_tid(8,9,10) WHEN CAST(8 AS INT) THEN tpcds_partitioned_parquet_snap.item.i_category WHEN CAST(9 AS INT) THEN tpcds_partitioned_parquet_snap.item.i_category WHEN CAST(10 AS INT) THEN NULL END, CASE valid_tid(8,9,10) WHEN CAST(8 AS INT) THEN CAST(8 AS INT) WHEN CAST(9 AS INT) THEN CAST(9 AS INT) WHEN CAST(10 AS INT) THEN CAST(10 AS INT) END
 |  mem-estimate=10.00MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0
 |  tuple-ids=11 row-size=62B cardinality=1.00K cost=6118
 |  in pipelines: 08(GETNEXT), 07(OPEN)
@@ -92,10 +93,10 @@ PLAN-ROOT SINK
 07:AGGREGATE [FINALIZE]
 |  Class 0
 |    output: sum(tpcds_partitioned_parquet_snap.store_sales.ss_net_profit), sum(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price)
-|    group by: tpcds_partitioned_parquet_snap.item.i_category, tpcds_partitioned_parquet_snap.item.i_class
+|    group by: tpcds_partitioned_parquet_snap.item.i_class, tpcds_partitioned_parquet_snap.item.i_category
 |  Class 1
 |    output: sum(tpcds_partitioned_parquet_snap.store_sales.ss_net_profit), sum(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price)
-|    group by: tpcds_partitioned_parquet_snap.item.i_category, NULL
+|    group by: NULL, tpcds_partitioned_parquet_snap.item.i_category
 |  Class 2
 |    output: sum(tpcds_partitioned_parquet_snap.store_sales.ss_net_profit), sum(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price)
 |    group by: NULL, NULL
@@ -184,26 +185,27 @@ Max Per-Host Resource Reservation: Memory=567.27MB Threads=21
 Per-Host Resource Estimates: Memory=1.21GB
 ImpalaProjectRel(GROSS_MARGIN=[$0], I_CATEGORY=[$1], I_CLASS=[$2], LOCHIERARCHY=[$3], RANK_WITHIN_PARENT=[$4])
   ImpalaSortRel(sort0=[$3], sort1=[$5], sort2=[$4], dir0=[DESC], dir1=[ASC], dir2=[ASC], fetch=[100:TINYINT])
-    ImpalaAnalyticRel(GROSS_MARGIN=[/($2, $3)], I_CATEGORY=[$0], I_CLASS=[$1], LOCHIERARCHY=[+(CAST($4):SMALLINT, CAST($5):SMALLINT)], RANK_WITHIN_PARENT=[RANK() OVER (PARTITION BY +(CAST($4):SMALLINT, CAST($5):SMALLINT), CASE(=($5, 0), $0, null:VARCHAR(2147483647) CHARACTER SET "UTF-8") ORDER BY /($2, $3))], EXPR$5=[CASE(=(+(CAST($4):SMALLINT, CAST($5):SMALLINT), 0), $0, null:VARCHAR(2147483647) CHARACTER SET "UTF-8")])
-      ImpalaAggRel(group=[{0, 1}], groups=[[{0, 1}, {0}, {}]], agg#0=[SUM($2)], agg#1=[SUM($3)], agg#2=[GROUPING($0)], agg#3=[GROUPING($1)])
-        ImpalaProjectRel(I_CATEGORY=[$9], I_CLASS=[$8], ss_net_profit=[$3], ss_ext_sales_price=[$2])
-          ImpalaJoinRel(condition=[=($7, $0)], joinType=[inner])
-            ImpalaJoinRel(condition=[=($6, $1)], joinType=[inner])
-              ImpalaJoinRel(condition=[=($5, $4)], joinType=[inner])
-                ImpalaFilterRel(condition=[AND(IS NOT NULL($4), IS NOT NULL($1), IS NOT NULL($0))])
-                  ImpalaProjectRel(ss_item_sk=[$1], ss_store_sk=[$6], ss_ext_sales_price=[$14], ss_net_profit=[$21], ss_sold_date_sk=[$22])
-                    ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
-                ImpalaProjectRel(d_date_sk=[$0])
-                  ImpalaFilterRel(condition=[AND(=($1, 1998), IS NOT NULL($0))])
-                    ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
-                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
+    ImpalaAnalyticRel(GROSS_MARGIN=[/($2, $3)], I_CATEGORY=[$1], I_CLASS=[$0], LOCHIERARCHY=[+(CAST($4):SMALLINT, CAST($5):SMALLINT)], RANK_WITHIN_PARENT=[RANK() OVER (PARTITION BY +(CAST($4):SMALLINT, CAST($5):SMALLINT), CASE(=($5, 0), $1, null:VARCHAR(2147483647) CHARACTER SET "UTF-8") ORDER BY /($2, $3))], EXPR$5=[CASE(=(+(CAST($4):SMALLINT, CAST($5):SMALLINT), 0), $1, null:VARCHAR(2147483647) CHARACTER SET "UTF-8")])
+      ImpalaAggRel(group=[{4, 5}], groups=[[{4, 5}, {5}, {}]], agg#0=[SUM($2)], agg#1=[SUM($1)], agg#2=[GROUPING($5)], agg#3=[GROUPING($4)])
+        ImpalaJoinRel(condition=[=($3, $0)], joinType=[inner])
+          ImpalaProjectRel(ss_item_sk=[$0], ss_ext_sales_price=[$2], ss_net_profit=[$3])
+            ImpalaJoinRel(condition=[=($4, $1)], joinType=[inner])
+              ImpalaProjectRel(ss_item_sk=[$0], ss_store_sk=[$1], ss_ext_sales_price=[$2], ss_net_profit=[$3])
+                ImpalaJoinRel(condition=[=($5, $4)], joinType=[inner])
+                  ImpalaFilterRel(condition=[AND(IS NOT NULL($4), IS NOT NULL($1), IS NOT NULL($0))])
+                    ImpalaProjectRel(ss_item_sk=[$1], ss_store_sk=[$6], ss_ext_sales_price=[$14], ss_net_profit=[$21], ss_sold_date_sk=[$22])
+                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
+                  ImpalaProjectRel(d_date_sk=[$0])
+                    ImpalaFilterRel(condition=[AND(=($1, 1998), IS NOT NULL($0))])
+                      ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
+                        ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
               ImpalaProjectRel(s_store_sk=[$0])
                 ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[_UTF-8'MI':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'MN':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'MO':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'NM':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'OH':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'PA':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'TN':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'WV':VARCHAR(2147483647) CHARACTER SET "UTF-8"]:VARCHAR(2147483647) CHARACTER SET "UTF-8"), IS NOT NULL($0))])
                   ImpalaProjectRel(s_store_sk=[$0], s_state=[$24])
                     ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store]])
-            ImpalaFilterRel(condition=[IS NOT NULL($0)])
-              ImpalaProjectRel(i_item_sk=[$0], i_class=[$10], i_category=[$12])
-                ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
+          ImpalaFilterRel(condition=[IS NOT NULL($0)])
+            ImpalaProjectRel(i_item_sk=[$0], i_class=[$10], i_category=[$12])
+              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
 F06:PLAN FRAGMENT [UNPARTITIONED] hosts=1 instances=1
 |  Per-Instance Resources: mem-estimate=4.07MB mem-reservation=4.00MB thread-reservation=1
 |  max-parallelism=1 segment-costs=[538] cpu-comparison-result=120 [max(1 (self) vs 120 (sum children))]
@@ -247,12 +249,12 @@ max-parallelism=10 segment-costs=[3503, 6626, 204] cpu-comparison-result=120 [ma
 |  tuple-ids=11 row-size=62B cardinality=1.00K cost=396
 |  in pipelines: 08(GETNEXT)
 |
-F04:PLAN FRAGMENT [HASH(CASE valid_tid(8,9,10) WHEN 8 THEN murmur_hash(tpcds_partitioned_parquet_snap.item.i_category) WHEN 9 THEN murmur_hash(tpcds_partitioned_parquet_snap.item.i_category) WHEN 10 THEN murmur_hash(NULL) END,CASE valid_tid(8,9,10) WHEN 8 THEN murmur_hash(tpcds_partitioned_parquet_snap.item.i_class) WHEN 9 THEN murmur_hash(NULL) WHEN 10 THEN murmur_hash(NULL) END)] hosts=10 instances=10 (adjusted from 120)
+F04:PLAN FRAGMENT [HASH(CASE valid_tid(8,9,10) WHEN 8 THEN murmur_hash(tpcds_partitioned_parquet_snap.item.i_class) WHEN 9 THEN murmur_hash(NULL) WHEN 10 THEN murmur_hash(NULL) END,CASE valid_tid(8,9,10) WHEN 8 THEN murmur_hash(tpcds_partitioned_parquet_snap.item.i_category) WHEN 9 THEN murmur_hash(tpcds_partitioned_parquet_snap.item.i_category) WHEN 10 THEN murmur_hash(NULL) END)] hosts=10 instances=10 (adjusted from 120)
 Per-Instance Resources: mem-estimate=55.54MB mem-reservation=7.75MB thread-reservation=1
 max-parallelism=10 segment-costs=[303840, 6118, 4512] cpu-comparison-result=120 [max(10 (self) vs 120 (sum children))]
 08:AGGREGATE [FINALIZE]
 |  output: aggif(valid_tid(8,9,10) IN (CAST(8 AS INT), CAST(9 AS INT), CAST(10 AS INT)), CASE valid_tid(8,9,10) WHEN CAST(8 AS INT) THEN sum(tpcds_partitioned_parquet_snap.store_sales.ss_net_profit) WHEN CAST(9 AS INT) THEN sum(tpcds_partitioned_parquet_snap.store_sales.ss_net_profit) WHEN CAST(10 AS INT) THEN sum(tpcds_partitioned_parquet_snap.store_sales.ss_net_profit) END), aggif(valid_tid(8,9,10) IN (CAST(8 AS INT), CAST(9 AS INT), CAST(10 AS INT)), CASE valid_tid(8,9,10) WHEN CAST(8 AS INT) THEN sum(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price) WHEN CAST(9 AS INT) THEN sum(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price) WHEN CAST(10 AS INT) THEN sum(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price) END), aggif(valid_tid(8,9,10) IN (CAST(8 AS INT), CAST(9 AS INT), CAST(10 AS INT)), CASE valid_tid(8,9,10) WHEN CAST(8 AS INT) THEN CAST(0 AS TINYINT) WHEN CAST(9 AS INT) THEN CAST(0 AS TINYINT) WHEN CAST(10 AS INT) THEN CAST(1 AS TINYINT) END), aggif(valid_tid(8,9,10) IN (CAST(8 AS INT), CAST(9 AS INT), CAST(10 AS INT)), CASE valid_tid(8,9,10) WHEN CAST(8 AS INT) THEN CAST(0 AS TINYINT) WHEN CAST(9 AS INT) THEN CAST(1 AS TINYINT) WHEN CAST(10 AS INT) THEN CAST(1 AS TINYINT) END)
-|  group by: CASE valid_tid(8,9,10) WHEN CAST(8 AS INT) THEN tpcds_partitioned_parquet_snap.item.i_category WHEN CAST(9 AS INT) THEN tpcds_partitioned_parquet_snap.item.i_category WHEN CAST(10 AS INT) THEN NULL END, CASE valid_tid(8,9,10) WHEN CAST(8 AS INT) THEN tpcds_partitioned_parquet_snap.item.i_class WHEN CAST(9 AS INT) THEN NULL WHEN CAST(10 AS INT) THEN NULL END, CASE valid_tid(8,9,10) WHEN CAST(8 AS INT) THEN CAST(8 AS INT) WHEN CAST(9 AS INT) THEN CAST(9 AS INT) WHEN CAST(10 AS INT) THEN CAST(10 AS INT) END
+|  group by: CASE valid_tid(8,9,10) WHEN CAST(8 AS INT) THEN tpcds_partitioned_parquet_snap.item.i_class WHEN CAST(9 AS INT) THEN NULL WHEN CAST(10 AS INT) THEN NULL END, CASE valid_tid(8,9,10) WHEN CAST(8 AS INT) THEN tpcds_partitioned_parquet_snap.item.i_category WHEN CAST(9 AS INT) THEN tpcds_partitioned_parquet_snap.item.i_category WHEN CAST(10 AS INT) THEN NULL END, CASE valid_tid(8,9,10) WHEN CAST(8 AS INT) THEN CAST(8 AS INT) WHEN CAST(9 AS INT) THEN CAST(9 AS INT) WHEN CAST(10 AS INT) THEN CAST(10 AS INT) END
 |  mem-estimate=10.00MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0
 |  tuple-ids=11 row-size=62B cardinality=1.00K cost=6118
 |  in pipelines: 08(GETNEXT), 16(OPEN)
@@ -260,10 +262,10 @@ max-parallelism=10 segment-costs=[303840, 6118, 4512] cpu-comparison-result=120 
 16:AGGREGATE [FINALIZE]
 |  Class 0
 |    output: sum:merge(tpcds_partitioned_parquet_snap.store_sales.ss_net_profit), sum:merge(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price)
-|    group by: tpcds_partitioned_parquet_snap.item.i_category, tpcds_partitioned_parquet_snap.item.i_class
+|    group by: tpcds_partitioned_parquet_snap.item.i_class, tpcds_partitioned_parquet_snap.item.i_category
 |  Class 1
 |    output: sum:merge(tpcds_partitioned_parquet_snap.store_sales.ss_net_profit), sum:merge(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price)
-|    group by: tpcds_partitioned_parquet_snap.item.i_category, NULL
+|    group by: NULL, tpcds_partitioned_parquet_snap.item.i_category
 |  Class 2
 |    output: sum:merge(tpcds_partitioned_parquet_snap.store_sales.ss_net_profit), sum:merge(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price)
 |    group by: NULL, NULL
@@ -271,7 +273,7 @@ max-parallelism=10 segment-costs=[303840, 6118, 4512] cpu-comparison-result=120 
 |  tuple-ids=8N,9N,10N row-size=188B cardinality=1.00K cost=177997
 |  in pipelines: 16(GETNEXT), 00(OPEN)
 |
-15:EXCHANGE [HASH(CASE valid_tid(8,9,10) WHEN 8 THEN murmur_hash(tpcds_partitioned_parquet_snap.item.i_category) WHEN 9 THEN murmur_hash(tpcds_partitioned_parquet_snap.item.i_category) WHEN 10 THEN murmur_hash(NULL) END,CASE valid_tid(8,9,10) WHEN 8 THEN murmur_hash(tpcds_partitioned_parquet_snap.item.i_class) WHEN 9 THEN murmur_hash(NULL) WHEN 10 THEN murmur_hash(NULL) END)]
+15:EXCHANGE [HASH(CASE valid_tid(8,9,10) WHEN 8 THEN murmur_hash(tpcds_partitioned_parquet_snap.item.i_class) WHEN 9 THEN murmur_hash(NULL) WHEN 10 THEN murmur_hash(NULL) END,CASE valid_tid(8,9,10) WHEN 8 THEN murmur_hash(tpcds_partitioned_parquet_snap.item.i_category) WHEN 9 THEN murmur_hash(tpcds_partitioned_parquet_snap.item.i_category) WHEN 10 THEN murmur_hash(NULL) END)]
 |  mem-estimate=25.54MB mem-reservation=0B thread-reservation=0
 |  tuple-ids=8N,9N,10N row-size=188B cardinality=120.12K cost=125843
 |  in pipelines: 00(GETNEXT)
@@ -283,11 +285,11 @@ max-parallelism=373 segment-costs=[6137610458, 1636865] cpu-comparison-result=12
 07:AGGREGATE [STREAMING]
 |  Class 0
 |    output: sum(tpcds_partitioned_parquet_snap.store_sales.ss_net_profit), sum(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price)
-|    group by: tpcds_partitioned_parquet_snap.item.i_category, tpcds_partitioned_parquet_snap.item.i_class
+|    group by: tpcds_partitioned_parquet_snap.item.i_class, tpcds_partitioned_parquet_snap.item.i_category
 |  Class 1
 |    input: Class 0
 |    output: sum:merge(tpcds_partitioned_parquet_snap.store_sales.ss_net_profit), sum:merge(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price)
-|    group by: tpcds_partitioned_parquet_snap.item.i_category, NULL
+|    group by: NULL, tpcds_partitioned_parquet_snap.item.i_category
 |  Class 2
 |    input: Class 1
 |    output: sum:merge(tpcds_partitioned_parquet_snap.store_sales.ss_net_profit), sum:merge(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price)
@@ -428,26 +430,27 @@ Max Per-Host Resource Reservation: Memory=567.27MB Threads=21
 Per-Host Resource Estimates: Memory=1.21GB
 ImpalaProjectRel(GROSS_MARGIN=[$0], I_CATEGORY=[$1], I_CLASS=[$2], LOCHIERARCHY=[$3], RANK_WITHIN_PARENT=[$4])
   ImpalaSortRel(sort0=[$3], sort1=[$5], sort2=[$4], dir0=[DESC], dir1=[ASC], dir2=[ASC], fetch=[100:TINYINT])
-    ImpalaAnalyticRel(GROSS_MARGIN=[/($2, $3)], I_CATEGORY=[$0], I_CLASS=[$1], LOCHIERARCHY=[+(CAST($4):SMALLINT, CAST($5):SMALLINT)], RANK_WITHIN_PARENT=[RANK() OVER (PARTITION BY +(CAST($4):SMALLINT, CAST($5):SMALLINT), CASE(=($5, 0), $0, null:VARCHAR(2147483647) CHARACTER SET "UTF-8") ORDER BY /($2, $3))], EXPR$5=[CASE(=(+(CAST($4):SMALLINT, CAST($5):SMALLINT), 0), $0, null:VARCHAR(2147483647) CHARACTER SET "UTF-8")])
-      ImpalaAggRel(group=[{0, 1}], groups=[[{0, 1}, {0}, {}]], agg#0=[SUM($2)], agg#1=[SUM($3)], agg#2=[GROUPING($0)], agg#3=[GROUPING($1)])
-        ImpalaProjectRel(I_CATEGORY=[$9], I_CLASS=[$8], ss_net_profit=[$3], ss_ext_sales_price=[$2])
-          ImpalaJoinRel(condition=[=($7, $0)], joinType=[inner])
-            ImpalaJoinRel(condition=[=($6, $1)], joinType=[inner])
-              ImpalaJoinRel(condition=[=($5, $4)], joinType=[inner])
-                ImpalaFilterRel(condition=[AND(IS NOT NULL($4), IS NOT NULL($1), IS NOT NULL($0))])
-                  ImpalaProjectRel(ss_item_sk=[$1], ss_store_sk=[$6], ss_ext_sales_price=[$14], ss_net_profit=[$21], ss_sold_date_sk=[$22])
-                    ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
-                ImpalaProjectRel(d_date_sk=[$0])
-                  ImpalaFilterRel(condition=[AND(=($1, 1998), IS NOT NULL($0))])
-                    ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
-                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
+    ImpalaAnalyticRel(GROSS_MARGIN=[/($2, $3)], I_CATEGORY=[$1], I_CLASS=[$0], LOCHIERARCHY=[+(CAST($4):SMALLINT, CAST($5):SMALLINT)], RANK_WITHIN_PARENT=[RANK() OVER (PARTITION BY +(CAST($4):SMALLINT, CAST($5):SMALLINT), CASE(=($5, 0), $1, null:VARCHAR(2147483647) CHARACTER SET "UTF-8") ORDER BY /($2, $3))], EXPR$5=[CASE(=(+(CAST($4):SMALLINT, CAST($5):SMALLINT), 0), $1, null:VARCHAR(2147483647) CHARACTER SET "UTF-8")])
+      ImpalaAggRel(group=[{4, 5}], groups=[[{4, 5}, {5}, {}]], agg#0=[SUM($2)], agg#1=[SUM($1)], agg#2=[GROUPING($5)], agg#3=[GROUPING($4)])
+        ImpalaJoinRel(condition=[=($3, $0)], joinType=[inner])
+          ImpalaProjectRel(ss_item_sk=[$0], ss_ext_sales_price=[$2], ss_net_profit=[$3])
+            ImpalaJoinRel(condition=[=($4, $1)], joinType=[inner])
+              ImpalaProjectRel(ss_item_sk=[$0], ss_store_sk=[$1], ss_ext_sales_price=[$2], ss_net_profit=[$3])
+                ImpalaJoinRel(condition=[=($5, $4)], joinType=[inner])
+                  ImpalaFilterRel(condition=[AND(IS NOT NULL($4), IS NOT NULL($1), IS NOT NULL($0))])
+                    ImpalaProjectRel(ss_item_sk=[$1], ss_store_sk=[$6], ss_ext_sales_price=[$14], ss_net_profit=[$21], ss_sold_date_sk=[$22])
+                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
+                  ImpalaProjectRel(d_date_sk=[$0])
+                    ImpalaFilterRel(condition=[AND(=($1, 1998), IS NOT NULL($0))])
+                      ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
+                        ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
               ImpalaProjectRel(s_store_sk=[$0])
                 ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[_UTF-8'MI':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'MN':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'MO':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'NM':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'OH':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'PA':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'TN':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'WV':VARCHAR(2147483647) CHARACTER SET "UTF-8"]:VARCHAR(2147483647) CHARACTER SET "UTF-8"), IS NOT NULL($0))])
                   ImpalaProjectRel(s_store_sk=[$0], s_state=[$24])
                     ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store]])
-            ImpalaFilterRel(condition=[IS NOT NULL($0)])
-              ImpalaProjectRel(i_item_sk=[$0], i_class=[$10], i_category=[$12])
-                ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
+          ImpalaFilterRel(condition=[IS NOT NULL($0)])
+            ImpalaProjectRel(i_item_sk=[$0], i_class=[$10], i_category=[$12])
+              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
 F06:PLAN FRAGMENT [UNPARTITIONED] hosts=1 instances=1
 |  Per-Instance Resources: mem-estimate=4.07MB mem-reservation=4.00MB thread-reservation=1
 |  max-parallelism=1 segment-costs=[538] cpu-comparison-result=120 [max(1 (self) vs 120 (sum children))]
@@ -491,12 +494,12 @@ max-parallelism=10 segment-costs=[3503, 6626, 204] cpu-comparison-result=120 [ma
 |  tuple-ids=11 row-size=62B cardinality=1.00K cost=396
 |  in pipelines: 08(GETNEXT)
 |
-F04:PLAN FRAGMENT [HASH(CASE valid_tid(8,9,10) WHEN 8 THEN murmur_hash(tpcds_partitioned_parquet_snap.item.i_category) WHEN 9 THEN murmur_hash(tpcds_partitioned_parquet_snap.item.i_category) WHEN 10 THEN murmur_hash(NULL) END,CASE valid_tid(8,9,10) WHEN 8 THEN murmur_hash(tpcds_partitioned_parquet_snap.item.i_class) WHEN 9 THEN murmur_hash(NULL) WHEN 10 THEN murmur_hash(NULL) END)] hosts=10 instances=10 (adjusted from 120)
+F04:PLAN FRAGMENT [HASH(CASE valid_tid(8,9,10) WHEN 8 THEN murmur_hash(tpcds_partitioned_parquet_snap.item.i_class) WHEN 9 THEN murmur_hash(NULL) WHEN 10 THEN murmur_hash(NULL) END,CASE valid_tid(8,9,10) WHEN 8 THEN murmur_hash(tpcds_partitioned_parquet_snap.item.i_category) WHEN 9 THEN murmur_hash(tpcds_partitioned_parquet_snap.item.i_category) WHEN 10 THEN murmur_hash(NULL) END)] hosts=10 instances=10 (adjusted from 120)
 Per-Instance Resources: mem-estimate=55.54MB mem-reservation=7.75MB thread-reservation=1
 max-parallelism=10 segment-costs=[303840, 6118, 4512] cpu-comparison-result=120 [max(10 (self) vs 120 (sum children))]
 08:AGGREGATE [FINALIZE]
 |  output: aggif(valid_tid(8,9,10) IN (CAST(8 AS INT), CAST(9 AS INT), CAST(10 AS INT)), CASE valid_tid(8,9,10) WHEN CAST(8 AS INT) THEN sum(tpcds_partitioned_parquet_snap.store_sales.ss_net_profit) WHEN CAST(9 AS INT) THEN sum(tpcds_partitioned_parquet_snap.store_sales.ss_net_profit) WHEN CAST(10 AS INT) THEN sum(tpcds_partitioned_parquet_snap.store_sales.ss_net_profit) END), aggif(valid_tid(8,9,10) IN (CAST(8 AS INT), CAST(9 AS INT), CAST(10 AS INT)), CASE valid_tid(8,9,10) WHEN CAST(8 AS INT) THEN sum(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price) WHEN CAST(9 AS INT) THEN sum(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price) WHEN CAST(10 AS INT) THEN sum(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price) END), aggif(valid_tid(8,9,10) IN (CAST(8 AS INT), CAST(9 AS INT), CAST(10 AS INT)), CASE valid_tid(8,9,10) WHEN CAST(8 AS INT) THEN CAST(0 AS TINYINT) WHEN CAST(9 AS INT) THEN CAST(0 AS TINYINT) WHEN CAST(10 AS INT) THEN CAST(1 AS TINYINT) END), aggif(valid_tid(8,9,10) IN (CAST(8 AS INT), CAST(9 AS INT), CAST(10 AS INT)), CASE valid_tid(8,9,10) WHEN CAST(8 AS INT) THEN CAST(0 AS TINYINT) WHEN CAST(9 AS INT) THEN CAST(1 AS TINYINT) WHEN CAST(10 AS INT) THEN CAST(1 AS TINYINT) END)
-|  group by: CASE valid_tid(8,9,10) WHEN CAST(8 AS INT) THEN tpcds_partitioned_parquet_snap.item.i_category WHEN CAST(9 AS INT) THEN tpcds_partitioned_parquet_snap.item.i_category WHEN CAST(10 AS INT) THEN NULL END, CASE valid_tid(8,9,10) WHEN CAST(8 AS INT) THEN tpcds_partitioned_parquet_snap.item.i_class WHEN CAST(9 AS INT) THEN NULL WHEN CAST(10 AS INT) THEN NULL END, CASE valid_tid(8,9,10) WHEN CAST(8 AS INT) THEN CAST(8 AS INT) WHEN CAST(9 AS INT) THEN CAST(9 AS INT) WHEN CAST(10 AS INT) THEN CAST(10 AS INT) END
+|  group by: CASE valid_tid(8,9,10) WHEN CAST(8 AS INT) THEN tpcds_partitioned_parquet_snap.item.i_class WHEN CAST(9 AS INT) THEN NULL WHEN CAST(10 AS INT) THEN NULL END, CASE valid_tid(8,9,10) WHEN CAST(8 AS INT) THEN tpcds_partitioned_parquet_snap.item.i_category WHEN CAST(9 AS INT) THEN tpcds_partitioned_parquet_snap.item.i_category WHEN CAST(10 AS INT) THEN NULL END, CASE valid_tid(8,9,10) WHEN CAST(8 AS INT) THEN CAST(8 AS INT) WHEN CAST(9 AS INT) THEN CAST(9 AS INT) WHEN CAST(10 AS INT) THEN CAST(10 AS INT) END
 |  mem-estimate=10.00MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0
 |  tuple-ids=11 row-size=62B cardinality=1.00K cost=6118
 |  in pipelines: 08(GETNEXT), 16(OPEN)
@@ -504,10 +507,10 @@ max-parallelism=10 segment-costs=[303840, 6118, 4512] cpu-comparison-result=120 
 16:AGGREGATE [FINALIZE]
 |  Class 0
 |    output: sum:merge(tpcds_partitioned_parquet_snap.store_sales.ss_net_profit), sum:merge(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price)
-|    group by: tpcds_partitioned_parquet_snap.item.i_category, tpcds_partitioned_parquet_snap.item.i_class
+|    group by: tpcds_partitioned_parquet_snap.item.i_class, tpcds_partitioned_parquet_snap.item.i_category
 |  Class 1
 |    output: sum:merge(tpcds_partitioned_parquet_snap.store_sales.ss_net_profit), sum:merge(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price)
-|    group by: tpcds_partitioned_parquet_snap.item.i_category, NULL
+|    group by: NULL, tpcds_partitioned_parquet_snap.item.i_category
 |  Class 2
 |    output: sum:merge(tpcds_partitioned_parquet_snap.store_sales.ss_net_profit), sum:merge(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price)
 |    group by: NULL, NULL
@@ -515,7 +518,7 @@ max-parallelism=10 segment-costs=[303840, 6118, 4512] cpu-comparison-result=120 
 |  tuple-ids=8N,9N,10N row-size=188B cardinality=1.00K cost=177997
 |  in pipelines: 16(GETNEXT), 00(OPEN)
 |
-15:EXCHANGE [HASH(CASE valid_tid(8,9,10) WHEN 8 THEN murmur_hash(tpcds_partitioned_parquet_snap.item.i_category) WHEN 9 THEN murmur_hash(tpcds_partitioned_parquet_snap.item.i_category) WHEN 10 THEN murmur_hash(NULL) END,CASE valid_tid(8,9,10) WHEN 8 THEN murmur_hash(tpcds_partitioned_parquet_snap.item.i_class) WHEN 9 THEN murmur_hash(NULL) WHEN 10 THEN murmur_hash(NULL) END)]
+15:EXCHANGE [HASH(CASE valid_tid(8,9,10) WHEN 8 THEN murmur_hash(tpcds_partitioned_parquet_snap.item.i_class) WHEN 9 THEN murmur_hash(NULL) WHEN 10 THEN murmur_hash(NULL) END,CASE valid_tid(8,9,10) WHEN 8 THEN murmur_hash(tpcds_partitioned_parquet_snap.item.i_category) WHEN 9 THEN murmur_hash(tpcds_partitioned_parquet_snap.item.i_category) WHEN 10 THEN murmur_hash(NULL) END)]
 |  mem-estimate=25.54MB mem-reservation=0B thread-reservation=0
 |  tuple-ids=8N,9N,10N row-size=188B cardinality=120.12K cost=125843
 |  in pipelines: 00(GETNEXT)
@@ -527,11 +530,11 @@ max-parallelism=373 segment-costs=[6137610458, 1636865] cpu-comparison-result=12
 07:AGGREGATE [STREAMING]
 |  Class 0
 |    output: sum(tpcds_partitioned_parquet_snap.store_sales.ss_net_profit), sum(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price)
-|    group by: tpcds_partitioned_parquet_snap.item.i_category, tpcds_partitioned_parquet_snap.item.i_class
+|    group by: tpcds_partitioned_parquet_snap.item.i_class, tpcds_partitioned_parquet_snap.item.i_category
 |  Class 1
 |    input: Class 0
 |    output: sum:merge(tpcds_partitioned_parquet_snap.store_sales.ss_net_profit), sum:merge(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price)
-|    group by: tpcds_partitioned_parquet_snap.item.i_category, NULL
+|    group by: NULL, tpcds_partitioned_parquet_snap.item.i_category
 |  Class 2
 |    input: Class 1
 |    output: sum:merge(tpcds_partitioned_parquet_snap.store_sales.ss_net_profit), sum:merge(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price)

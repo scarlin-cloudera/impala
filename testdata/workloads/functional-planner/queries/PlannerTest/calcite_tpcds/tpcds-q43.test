@@ -22,17 +22,18 @@ select  s_store_name, s_store_id,
 Max Per-Host Resource Reservation: Memory=9.25MB Threads=1
 Per-Host Resource Estimates: Memory=54MB
 ImpalaSortRel(sort0=[$0], sort1=[$1], sort2=[$2], sort3=[$3], sort4=[$4], sort5=[$5], sort6=[$6], sort7=[$7], sort8=[$8], dir0=[ASC], dir1=[ASC], dir2=[ASC], dir3=[ASC], dir4=[ASC], dir5=[ASC], dir6=[ASC], dir7=[ASC], dir8=[ASC], fetch=[100:TINYINT])
-  ImpalaAggRel(group=[{0, 1}], SUN_SALES=[SUM($2)], MON_SALES=[SUM($3)], TUE_SALES=[SUM($4)], WED_SALES=[SUM($5)], THU_SALES=[SUM($6)], FRI_SALES=[SUM($7)], SAT_SALES=[SUM($8)])
-    ImpalaProjectRel(S_STORE_NAME=[$7], S_STORE_ID=[$6], $f2=[CASE(=($4, _UTF-8'Sunday'), $1, null:DECIMAL(7, 2))], $f3=[CASE(=($4, _UTF-8'Monday'), $1, null:DECIMAL(7, 2))], $f4=[CASE(=($4, _UTF-8'Tuesday'), $1, null:DECIMAL(7, 2))], $f5=[CASE(=($4, _UTF-8'Wednesday'), $1, null:DECIMAL(7, 2))], $f6=[CASE(=($4, _UTF-8'Thursday'), $1, null:DECIMAL(7, 2))], $f7=[CASE(=($4, _UTF-8'Friday'), $1, null:DECIMAL(7, 2))], $f8=[CASE(=($4, _UTF-8'Saturday'), $1, null:DECIMAL(7, 2))])
-      ImpalaJoinRel(condition=[=($5, $0)], joinType=[inner])
-        ImpalaJoinRel(condition=[=($3, $2)], joinType=[inner])
-          ImpalaFilterRel(condition=[AND(IS NOT NULL($2), IS NOT NULL($0))])
-            ImpalaProjectRel(ss_store_sk=[$6], ss_sales_price=[$12], ss_sold_date_sk=[$22])
-              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
-          ImpalaProjectRel(d_date_sk=[$0], d_day_name=[$2])
-            ImpalaFilterRel(condition=[AND(=($1, 1999), IS NOT NULL($0))])
-              ImpalaProjectRel(d_date_sk=[$0], d_year=[$6], d_day_name=[$14])
-                ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
+  ImpalaProjectRel(s_store_name=[$1], s_store_id=[$0], SUN_SALES=[$2], MON_SALES=[$3], TUE_SALES=[$4], WED_SALES=[$5], THU_SALES=[$6], FRI_SALES=[$7], SAT_SALES=[$8])
+    ImpalaAggRel(group=[{9, 10}], SUN_SALES=[SUM($1)], MON_SALES=[SUM($2)], TUE_SALES=[SUM($3)], WED_SALES=[SUM($4)], THU_SALES=[SUM($5)], FRI_SALES=[SUM($6)], SAT_SALES=[SUM($7)])
+      ImpalaJoinRel(condition=[=($8, $0)], joinType=[inner])
+        ImpalaProjectRel(ss_store_sk=[$0], $f2=[CASE($4, $1, null:DECIMAL(7, 2))], $f3=[CASE($5, $1, null:DECIMAL(7, 2))], $f4=[CASE($6, $1, null:DECIMAL(7, 2))], $f5=[CASE($7, $1, null:DECIMAL(7, 2))], $f6=[CASE($8, $1, null:DECIMAL(7, 2))], $f7=[CASE($9, $1, null:DECIMAL(7, 2))], $f8=[CASE($10, $1, null:DECIMAL(7, 2))])
+          ImpalaJoinRel(condition=[=($3, $2)], joinType=[inner])
+            ImpalaFilterRel(condition=[AND(IS NOT NULL($2), IS NOT NULL($0))])
+              ImpalaProjectRel(ss_store_sk=[$6], ss_sales_price=[$12], ss_sold_date_sk=[$22])
+                ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
+            ImpalaProjectRel(d_date_sk=[$0], EXPR$0=[=($2, _UTF-8'Sunday')], EXPR$1=[=($2, _UTF-8'Monday')], EXPR$2=[=($2, _UTF-8'Tuesday')], EXPR$3=[=($2, _UTF-8'Wednesday')], EXPR$4=[=($2, _UTF-8'Thursday')], EXPR$5=[=($2, _UTF-8'Friday')], EXPR$6=[=($2, _UTF-8'Saturday')])
+              ImpalaFilterRel(condition=[AND(=($1, 1999), IS NOT NULL($0))])
+                ImpalaProjectRel(d_date_sk=[$0], d_year=[$6], d_day_name=[$14])
+                  ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
         ImpalaProjectRel(s_store_sk=[$0], s_store_id=[$1], s_store_name=[$2])
           ImpalaFilterRel(condition=[AND(=($3, -6.00), IS NOT NULL($0))])
             ImpalaProjectRel(s_store_sk=[$0], s_store_id=[$1], s_store_name=[$5], s_gmt_offset=[$27])
@@ -52,7 +53,7 @@ PLAN-ROOT SINK
 |
 05:AGGREGATE [FINALIZE]
 |  output: sum(CASE WHEN tpcds_partitioned_parquet_snap.date_dim.d_day_name = 'Sunday' THEN tpcds_partitioned_parquet_snap.store_sales.ss_sales_price ELSE NULL END), sum(CASE WHEN tpcds_partitioned_parquet_snap.date_dim.d_day_name = 'Monday' THEN tpcds_partitioned_parquet_snap.store_sales.ss_sales_price ELSE NULL END), sum(CASE WHEN tpcds_partitioned_parquet_snap.date_dim.d_day_name = 'Tuesday' THEN tpcds_partitioned_parquet_snap.store_sales.ss_sales_price ELSE NULL END), sum(CASE WHEN tpcds_partitioned_parquet_snap.date_dim.d_day_name = 'Wednesday' THEN tpcds_partitioned_parquet_snap.store_sales.ss_sales_price ELSE NULL END), sum(CASE WHEN tpcds_partitioned_parquet_snap.date_dim.d_day_name = 'Thursday' THEN tpcds_partitioned_parquet_snap.store_sales.ss_sales_price ELSE NULL END), sum(CASE WHEN tpcds_partitioned_parquet_snap.date_dim.d_day_name = 'Friday' THEN tpcds_partitioned_parquet_snap.store_sales.ss_sales_price ELSE NULL END), sum(CASE WHEN tpcds_partitioned_parquet_snap.date_dim.d_day_name = 'Saturday' THEN tpcds_partitioned_parquet_snap.store_sales.ss_sales_price ELSE NULL END)
-|  group by: tpcds_partitioned_parquet_snap.store.s_store_name, tpcds_partitioned_parquet_snap.store.s_store_id
+|  group by: tpcds_partitioned_parquet_snap.store.s_store_id, tpcds_partitioned_parquet_snap.store.s_store_name
 |  mem-estimate=10.00MB mem-reservation=2.88MB spill-buffer=128.00KB thread-reservation=0
 |  tuple-ids=6 row-size=156B cardinality=1.35K cost=1453163568
 |  in pipelines: 05(GETNEXT), 00(OPEN)
@@ -117,17 +118,18 @@ PLAN-ROOT SINK
 Max Per-Host Resource Reservation: Memory=98.97MB Threads=18
 Per-Host Resource Estimates: Memory=505MB
 ImpalaSortRel(sort0=[$0], sort1=[$1], sort2=[$2], sort3=[$3], sort4=[$4], sort5=[$5], sort6=[$6], sort7=[$7], sort8=[$8], dir0=[ASC], dir1=[ASC], dir2=[ASC], dir3=[ASC], dir4=[ASC], dir5=[ASC], dir6=[ASC], dir7=[ASC], dir8=[ASC], fetch=[100:TINYINT])
-  ImpalaAggRel(group=[{0, 1}], SUN_SALES=[SUM($2)], MON_SALES=[SUM($3)], TUE_SALES=[SUM($4)], WED_SALES=[SUM($5)], THU_SALES=[SUM($6)], FRI_SALES=[SUM($7)], SAT_SALES=[SUM($8)])
-    ImpalaProjectRel(S_STORE_NAME=[$7], S_STORE_ID=[$6], $f2=[CASE(=($4, _UTF-8'Sunday'), $1, null:DECIMAL(7, 2))], $f3=[CASE(=($4, _UTF-8'Monday'), $1, null:DECIMAL(7, 2))], $f4=[CASE(=($4, _UTF-8'Tuesday'), $1, null:DECIMAL(7, 2))], $f5=[CASE(=($4, _UTF-8'Wednesday'), $1, null:DECIMAL(7, 2))], $f6=[CASE(=($4, _UTF-8'Thursday'), $1, null:DECIMAL(7, 2))], $f7=[CASE(=($4, _UTF-8'Friday'), $1, null:DECIMAL(7, 2))], $f8=[CASE(=($4, _UTF-8'Saturday'), $1, null:DECIMAL(7, 2))])
-      ImpalaJoinRel(condition=[=($5, $0)], joinType=[inner])
-        ImpalaJoinRel(condition=[=($3, $2)], joinType=[inner])
-          ImpalaFilterRel(condition=[AND(IS NOT NULL($2), IS NOT NULL($0))])
-            ImpalaProjectRel(ss_store_sk=[$6], ss_sales_price=[$12], ss_sold_date_sk=[$22])
-              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
-          ImpalaProjectRel(d_date_sk=[$0], d_day_name=[$2])
-            ImpalaFilterRel(condition=[AND(=($1, 1999), IS NOT NULL($0))])
-              ImpalaProjectRel(d_date_sk=[$0], d_year=[$6], d_day_name=[$14])
-                ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
+  ImpalaProjectRel(s_store_name=[$1], s_store_id=[$0], SUN_SALES=[$2], MON_SALES=[$3], TUE_SALES=[$4], WED_SALES=[$5], THU_SALES=[$6], FRI_SALES=[$7], SAT_SALES=[$8])
+    ImpalaAggRel(group=[{9, 10}], SUN_SALES=[SUM($1)], MON_SALES=[SUM($2)], TUE_SALES=[SUM($3)], WED_SALES=[SUM($4)], THU_SALES=[SUM($5)], FRI_SALES=[SUM($6)], SAT_SALES=[SUM($7)])
+      ImpalaJoinRel(condition=[=($8, $0)], joinType=[inner])
+        ImpalaProjectRel(ss_store_sk=[$0], $f2=[CASE($4, $1, null:DECIMAL(7, 2))], $f3=[CASE($5, $1, null:DECIMAL(7, 2))], $f4=[CASE($6, $1, null:DECIMAL(7, 2))], $f5=[CASE($7, $1, null:DECIMAL(7, 2))], $f6=[CASE($8, $1, null:DECIMAL(7, 2))], $f7=[CASE($9, $1, null:DECIMAL(7, 2))], $f8=[CASE($10, $1, null:DECIMAL(7, 2))])
+          ImpalaJoinRel(condition=[=($3, $2)], joinType=[inner])
+            ImpalaFilterRel(condition=[AND(IS NOT NULL($2), IS NOT NULL($0))])
+              ImpalaProjectRel(ss_store_sk=[$6], ss_sales_price=[$12], ss_sold_date_sk=[$22])
+                ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
+            ImpalaProjectRel(d_date_sk=[$0], EXPR$0=[=($2, _UTF-8'Sunday')], EXPR$1=[=($2, _UTF-8'Monday')], EXPR$2=[=($2, _UTF-8'Tuesday')], EXPR$3=[=($2, _UTF-8'Wednesday')], EXPR$4=[=($2, _UTF-8'Thursday')], EXPR$5=[=($2, _UTF-8'Friday')], EXPR$6=[=($2, _UTF-8'Saturday')])
+              ImpalaFilterRel(condition=[AND(=($1, 1999), IS NOT NULL($0))])
+                ImpalaProjectRel(d_date_sk=[$0], d_year=[$6], d_day_name=[$14])
+                  ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
         ImpalaProjectRel(s_store_sk=[$0], s_store_id=[$1], s_store_name=[$2])
           ImpalaFilterRel(condition=[AND(=($3, -6.00), IS NOT NULL($0))])
             ImpalaProjectRel(s_store_sk=[$0], s_store_id=[$1], s_store_name=[$5], s_gmt_offset=[$27])
@@ -146,7 +148,7 @@ PLAN-ROOT SINK
 |  tuple-ids=7 row-size=156B cardinality=100 cost=56
 |  in pipelines: 06(GETNEXT)
 |
-F03:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.store.s_store_name,tpcds_partitioned_parquet_snap.store.s_store_id)] hosts=10 instances=10 (adjusted from 120)
+F03:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.store.s_store_id,tpcds_partitioned_parquet_snap.store.s_store_name)] hosts=10 instances=10 (adjusted from 120)
 Per-Instance Resources: mem-estimate=31.15MB mem-reservation=1.94MB thread-reservation=1
 max-parallelism=10 segment-costs=[430960, 7914, 439] cpu-comparison-result=120 [max(10 (self) vs 120 (sum children))]
 06:TOP-N [LIMIT=100]
@@ -157,12 +159,12 @@ max-parallelism=10 segment-costs=[430960, 7914, 439] cpu-comparison-result=120 [
 |
 10:AGGREGATE [FINALIZE]
 |  output: sum:merge(CASE WHEN tpcds_partitioned_parquet_snap.date_dim.d_day_name = 'Sunday' THEN tpcds_partitioned_parquet_snap.store_sales.ss_sales_price ELSE NULL END), sum:merge(CASE WHEN tpcds_partitioned_parquet_snap.date_dim.d_day_name = 'Monday' THEN tpcds_partitioned_parquet_snap.store_sales.ss_sales_price ELSE NULL END), sum:merge(CASE WHEN tpcds_partitioned_parquet_snap.date_dim.d_day_name = 'Tuesday' THEN tpcds_partitioned_parquet_snap.store_sales.ss_sales_price ELSE NULL END), sum:merge(CASE WHEN tpcds_partitioned_parquet_snap.date_dim.d_day_name = 'Wednesday' THEN tpcds_partitioned_parquet_snap.store_sales.ss_sales_price ELSE NULL END), sum:merge(CASE WHEN tpcds_partitioned_parquet_snap.date_dim.d_day_name = 'Thursday' THEN tpcds_partitioned_parquet_snap.store_sales.ss_sales_price ELSE NULL END), sum:merge(CASE WHEN tpcds_partitioned_parquet_snap.date_dim.d_day_name = 'Friday' THEN tpcds_partitioned_parquet_snap.store_sales.ss_sales_price ELSE NULL END), sum:merge(CASE WHEN tpcds_partitioned_parquet_snap.date_dim.d_day_name = 'Saturday' THEN tpcds_partitioned_parquet_snap.store_sales.ss_sales_price ELSE NULL END)
-|  group by: tpcds_partitioned_parquet_snap.store.s_store_name, tpcds_partitioned_parquet_snap.store.s_store_id
+|  group by: tpcds_partitioned_parquet_snap.store.s_store_id, tpcds_partitioned_parquet_snap.store.s_store_name
 |  mem-estimate=10.00MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0
 |  tuple-ids=6 row-size=156B cardinality=1.35K cost=296757
 |  in pipelines: 10(GETNEXT), 00(OPEN)
 |
-09:EXCHANGE [HASH(tpcds_partitioned_parquet_snap.store.s_store_name,tpcds_partitioned_parquet_snap.store.s_store_id)]
+09:EXCHANGE [HASH(tpcds_partitioned_parquet_snap.store.s_store_id,tpcds_partitioned_parquet_snap.store.s_store_name)]
 |  mem-estimate=21.15MB mem-reservation=0B thread-reservation=0
 |  tuple-ids=6 row-size=156B cardinality=162.00K cost=134203
 |  in pipelines: 00(GETNEXT)
@@ -173,7 +175,7 @@ Per-Instance Resources: mem-estimate=32.25MB mem-reservation=3.50MB thread-reser
 max-parallelism=310 segment-costs=[3058023158, 1710341] cpu-comparison-result=120 [max(120 (self) vs 22 (sum children))]
 05:AGGREGATE [STREAMING]
 |  output: sum(CASE WHEN tpcds_partitioned_parquet_snap.date_dim.d_day_name = 'Sunday' THEN tpcds_partitioned_parquet_snap.store_sales.ss_sales_price ELSE NULL END), sum(CASE WHEN tpcds_partitioned_parquet_snap.date_dim.d_day_name = 'Monday' THEN tpcds_partitioned_parquet_snap.store_sales.ss_sales_price ELSE NULL END), sum(CASE WHEN tpcds_partitioned_parquet_snap.date_dim.d_day_name = 'Tuesday' THEN tpcds_partitioned_parquet_snap.store_sales.ss_sales_price ELSE NULL END), sum(CASE WHEN tpcds_partitioned_parquet_snap.date_dim.d_day_name = 'Wednesday' THEN tpcds_partitioned_parquet_snap.store_sales.ss_sales_price ELSE NULL END), sum(CASE WHEN tpcds_partitioned_parquet_snap.date_dim.d_day_name = 'Thursday' THEN tpcds_partitioned_parquet_snap.store_sales.ss_sales_price ELSE NULL END), sum(CASE WHEN tpcds_partitioned_parquet_snap.date_dim.d_day_name = 'Friday' THEN tpcds_partitioned_parquet_snap.store_sales.ss_sales_price ELSE NULL END), sum(CASE WHEN tpcds_partitioned_parquet_snap.date_dim.d_day_name = 'Saturday' THEN tpcds_partitioned_parquet_snap.store_sales.ss_sales_price ELSE NULL END)
-|  group by: tpcds_partitioned_parquet_snap.store.s_store_name, tpcds_partitioned_parquet_snap.store.s_store_id
+|  group by: tpcds_partitioned_parquet_snap.store.s_store_id, tpcds_partitioned_parquet_snap.store.s_store_name
 |  mem-estimate=10.00MB mem-reservation=3.00MB spill-buffer=128.00KB thread-reservation=0
 |  tuple-ids=6 row-size=156B cardinality=162.00K cost=1453891071
 |  in pipelines: 00(GETNEXT)
@@ -272,17 +274,18 @@ max-parallelism=310 segment-costs=[3058023158, 1710341] cpu-comparison-result=12
 Max Per-Host Resource Reservation: Memory=98.97MB Threads=18
 Per-Host Resource Estimates: Memory=505MB
 ImpalaSortRel(sort0=[$0], sort1=[$1], sort2=[$2], sort3=[$3], sort4=[$4], sort5=[$5], sort6=[$6], sort7=[$7], sort8=[$8], dir0=[ASC], dir1=[ASC], dir2=[ASC], dir3=[ASC], dir4=[ASC], dir5=[ASC], dir6=[ASC], dir7=[ASC], dir8=[ASC], fetch=[100:TINYINT])
-  ImpalaAggRel(group=[{0, 1}], SUN_SALES=[SUM($2)], MON_SALES=[SUM($3)], TUE_SALES=[SUM($4)], WED_SALES=[SUM($5)], THU_SALES=[SUM($6)], FRI_SALES=[SUM($7)], SAT_SALES=[SUM($8)])
-    ImpalaProjectRel(S_STORE_NAME=[$7], S_STORE_ID=[$6], $f2=[CASE(=($4, _UTF-8'Sunday'), $1, null:DECIMAL(7, 2))], $f3=[CASE(=($4, _UTF-8'Monday'), $1, null:DECIMAL(7, 2))], $f4=[CASE(=($4, _UTF-8'Tuesday'), $1, null:DECIMAL(7, 2))], $f5=[CASE(=($4, _UTF-8'Wednesday'), $1, null:DECIMAL(7, 2))], $f6=[CASE(=($4, _UTF-8'Thursday'), $1, null:DECIMAL(7, 2))], $f7=[CASE(=($4, _UTF-8'Friday'), $1, null:DECIMAL(7, 2))], $f8=[CASE(=($4, _UTF-8'Saturday'), $1, null:DECIMAL(7, 2))])
-      ImpalaJoinRel(condition=[=($5, $0)], joinType=[inner])
-        ImpalaJoinRel(condition=[=($3, $2)], joinType=[inner])
-          ImpalaFilterRel(condition=[AND(IS NOT NULL($2), IS NOT NULL($0))])
-            ImpalaProjectRel(ss_store_sk=[$6], ss_sales_price=[$12], ss_sold_date_sk=[$22])
-              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
-          ImpalaProjectRel(d_date_sk=[$0], d_day_name=[$2])
-            ImpalaFilterRel(condition=[AND(=($1, 1999), IS NOT NULL($0))])
-              ImpalaProjectRel(d_date_sk=[$0], d_year=[$6], d_day_name=[$14])
-                ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
+  ImpalaProjectRel(s_store_name=[$1], s_store_id=[$0], SUN_SALES=[$2], MON_SALES=[$3], TUE_SALES=[$4], WED_SALES=[$5], THU_SALES=[$6], FRI_SALES=[$7], SAT_SALES=[$8])
+    ImpalaAggRel(group=[{9, 10}], SUN_SALES=[SUM($1)], MON_SALES=[SUM($2)], TUE_SALES=[SUM($3)], WED_SALES=[SUM($4)], THU_SALES=[SUM($5)], FRI_SALES=[SUM($6)], SAT_SALES=[SUM($7)])
+      ImpalaJoinRel(condition=[=($8, $0)], joinType=[inner])
+        ImpalaProjectRel(ss_store_sk=[$0], $f2=[CASE($4, $1, null:DECIMAL(7, 2))], $f3=[CASE($5, $1, null:DECIMAL(7, 2))], $f4=[CASE($6, $1, null:DECIMAL(7, 2))], $f5=[CASE($7, $1, null:DECIMAL(7, 2))], $f6=[CASE($8, $1, null:DECIMAL(7, 2))], $f7=[CASE($9, $1, null:DECIMAL(7, 2))], $f8=[CASE($10, $1, null:DECIMAL(7, 2))])
+          ImpalaJoinRel(condition=[=($3, $2)], joinType=[inner])
+            ImpalaFilterRel(condition=[AND(IS NOT NULL($2), IS NOT NULL($0))])
+              ImpalaProjectRel(ss_store_sk=[$6], ss_sales_price=[$12], ss_sold_date_sk=[$22])
+                ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
+            ImpalaProjectRel(d_date_sk=[$0], EXPR$0=[=($2, _UTF-8'Sunday')], EXPR$1=[=($2, _UTF-8'Monday')], EXPR$2=[=($2, _UTF-8'Tuesday')], EXPR$3=[=($2, _UTF-8'Wednesday')], EXPR$4=[=($2, _UTF-8'Thursday')], EXPR$5=[=($2, _UTF-8'Friday')], EXPR$6=[=($2, _UTF-8'Saturday')])
+              ImpalaFilterRel(condition=[AND(=($1, 1999), IS NOT NULL($0))])
+                ImpalaProjectRel(d_date_sk=[$0], d_year=[$6], d_day_name=[$14])
+                  ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
         ImpalaProjectRel(s_store_sk=[$0], s_store_id=[$1], s_store_name=[$2])
           ImpalaFilterRel(condition=[AND(=($3, -6.00), IS NOT NULL($0))])
             ImpalaProjectRel(s_store_sk=[$0], s_store_id=[$1], s_store_name=[$5], s_gmt_offset=[$27])
@@ -301,7 +304,7 @@ PLAN-ROOT SINK
 |  tuple-ids=7 row-size=156B cardinality=100 cost=56
 |  in pipelines: 06(GETNEXT)
 |
-F03:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.store.s_store_name,tpcds_partitioned_parquet_snap.store.s_store_id)] hosts=10 instances=10 (adjusted from 120)
+F03:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.store.s_store_id,tpcds_partitioned_parquet_snap.store.s_store_name)] hosts=10 instances=10 (adjusted from 120)
 Per-Instance Resources: mem-estimate=31.15MB mem-reservation=1.94MB thread-reservation=1
 max-parallelism=10 segment-costs=[430960, 7914, 439] cpu-comparison-result=120 [max(10 (self) vs 120 (sum children))]
 06:TOP-N [LIMIT=100]
@@ -312,12 +315,12 @@ max-parallelism=10 segment-costs=[430960, 7914, 439] cpu-comparison-result=120 [
 |
 10:AGGREGATE [FINALIZE]
 |  output: sum:merge(CASE WHEN tpcds_partitioned_parquet_snap.date_dim.d_day_name = 'Sunday' THEN tpcds_partitioned_parquet_snap.store_sales.ss_sales_price ELSE NULL END), sum:merge(CASE WHEN tpcds_partitioned_parquet_snap.date_dim.d_day_name = 'Monday' THEN tpcds_partitioned_parquet_snap.store_sales.ss_sales_price ELSE NULL END), sum:merge(CASE WHEN tpcds_partitioned_parquet_snap.date_dim.d_day_name = 'Tuesday' THEN tpcds_partitioned_parquet_snap.store_sales.ss_sales_price ELSE NULL END), sum:merge(CASE WHEN tpcds_partitioned_parquet_snap.date_dim.d_day_name = 'Wednesday' THEN tpcds_partitioned_parquet_snap.store_sales.ss_sales_price ELSE NULL END), sum:merge(CASE WHEN tpcds_partitioned_parquet_snap.date_dim.d_day_name = 'Thursday' THEN tpcds_partitioned_parquet_snap.store_sales.ss_sales_price ELSE NULL END), sum:merge(CASE WHEN tpcds_partitioned_parquet_snap.date_dim.d_day_name = 'Friday' THEN tpcds_partitioned_parquet_snap.store_sales.ss_sales_price ELSE NULL END), sum:merge(CASE WHEN tpcds_partitioned_parquet_snap.date_dim.d_day_name = 'Saturday' THEN tpcds_partitioned_parquet_snap.store_sales.ss_sales_price ELSE NULL END)
-|  group by: tpcds_partitioned_parquet_snap.store.s_store_name, tpcds_partitioned_parquet_snap.store.s_store_id
+|  group by: tpcds_partitioned_parquet_snap.store.s_store_id, tpcds_partitioned_parquet_snap.store.s_store_name
 |  mem-estimate=10.00MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0
 |  tuple-ids=6 row-size=156B cardinality=1.35K cost=296757
 |  in pipelines: 10(GETNEXT), 00(OPEN)
 |
-09:EXCHANGE [HASH(tpcds_partitioned_parquet_snap.store.s_store_name,tpcds_partitioned_parquet_snap.store.s_store_id)]
+09:EXCHANGE [HASH(tpcds_partitioned_parquet_snap.store.s_store_id,tpcds_partitioned_parquet_snap.store.s_store_name)]
 |  mem-estimate=21.15MB mem-reservation=0B thread-reservation=0
 |  tuple-ids=6 row-size=156B cardinality=162.00K cost=134203
 |  in pipelines: 00(GETNEXT)
@@ -328,7 +331,7 @@ Per-Instance Resources: mem-estimate=32.25MB mem-reservation=3.50MB thread-reser
 max-parallelism=310 segment-costs=[3058023158, 1710341] cpu-comparison-result=120 [max(120 (self) vs 22 (sum children))]
 05:AGGREGATE [STREAMING]
 |  output: sum(CASE WHEN tpcds_partitioned_parquet_snap.date_dim.d_day_name = 'Sunday' THEN tpcds_partitioned_parquet_snap.store_sales.ss_sales_price ELSE NULL END), sum(CASE WHEN tpcds_partitioned_parquet_snap.date_dim.d_day_name = 'Monday' THEN tpcds_partitioned_parquet_snap.store_sales.ss_sales_price ELSE NULL END), sum(CASE WHEN tpcds_partitioned_parquet_snap.date_dim.d_day_name = 'Tuesday' THEN tpcds_partitioned_parquet_snap.store_sales.ss_sales_price ELSE NULL END), sum(CASE WHEN tpcds_partitioned_parquet_snap.date_dim.d_day_name = 'Wednesday' THEN tpcds_partitioned_parquet_snap.store_sales.ss_sales_price ELSE NULL END), sum(CASE WHEN tpcds_partitioned_parquet_snap.date_dim.d_day_name = 'Thursday' THEN tpcds_partitioned_parquet_snap.store_sales.ss_sales_price ELSE NULL END), sum(CASE WHEN tpcds_partitioned_parquet_snap.date_dim.d_day_name = 'Friday' THEN tpcds_partitioned_parquet_snap.store_sales.ss_sales_price ELSE NULL END), sum(CASE WHEN tpcds_partitioned_parquet_snap.date_dim.d_day_name = 'Saturday' THEN tpcds_partitioned_parquet_snap.store_sales.ss_sales_price ELSE NULL END)
-|  group by: tpcds_partitioned_parquet_snap.store.s_store_name, tpcds_partitioned_parquet_snap.store.s_store_id
+|  group by: tpcds_partitioned_parquet_snap.store.s_store_id, tpcds_partitioned_parquet_snap.store.s_store_name
 |  mem-estimate=10.00MB mem-reservation=3.00MB spill-buffer=128.00KB thread-reservation=0
 |  tuple-ids=6 row-size=156B cardinality=162.00K cost=1453891071
 |  in pipelines: 00(GETNEXT)

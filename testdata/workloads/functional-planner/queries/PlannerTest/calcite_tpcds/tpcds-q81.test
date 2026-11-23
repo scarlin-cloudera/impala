@@ -34,50 +34,53 @@ with customer_total_return as
 Max Per-Host Resource Reservation: Memory=245.94MB Threads=1
 Per-Host Resource Estimates: Memory=6.03GB
 ImpalaSortRel(sort0=[$0], sort1=[$1], sort2=[$2], sort3=[$3], sort4=[$4], sort5=[$5], sort6=[$6], sort7=[$7], sort8=[$8], sort9=[$9], sort10=[$11], sort11=[$12], sort12=[$13], sort13=[$14], sort14=[$15], dir0=[ASC], dir1=[ASC], dir2=[ASC], dir3=[ASC], dir4=[ASC], dir5=[ASC], dir6=[ASC], dir7=[ASC], dir8=[ASC], dir9=[ASC], dir10=[ASC], dir11=[ASC], dir12=[ASC], dir13=[ASC], dir14=[ASC], fetch=[100:TINYINT])
-  ImpalaProjectRel(C_CUSTOMER_ID=[$4], C_SALUTATION=[$6], C_FIRST_NAME=[$7], C_LAST_NAME=[$8], CA_STREET_NUMBER=[$10], CA_STREET_NAME=[$11], CA_STREET_TYPE=[$12], CA_SUITE_NUMBER=[$13], CA_CITY=[$14], CA_COUNTY=[$15], CA_STATE=[$16], CA_ZIP=[$17], CA_COUNTRY=[$18], CA_GMT_OFFSET=[$19], CA_LOCATION_TYPE=[$20], CTR_TOTAL_RETURN=[$2])
-    ImpalaJoinRel(condition=[AND(=($1, $21), >($2, *($22, 1.2:DECIMAL(2, 1))))], joinType=[inner])
-      ImpalaJoinRel(condition=[=($0, $3)], joinType=[inner])
-        ImpalaFilterRel(condition=[IS NOT NULL($2)])
-          ImpalaAggRel(group=[{0, 1}], CTR_TOTAL_RETURN=[SUM($2)])
-            ImpalaProjectRel(CTR_CUSTOMER_SK=[$0], CTR_STATE=[$6], cr_return_amt_inc_tax=[$2])
-              ImpalaJoinRel(condition=[=($1, $5)], joinType=[inner])
-                ImpalaJoinRel(condition=[=($3, $4)], joinType=[inner])
-                  ImpalaFilterRel(condition=[AND(IS NOT NULL($3), IS NOT NULL($1), IS NOT NULL($0))])
-                    ImpalaProjectRel(cr_returning_customer_sk=[$6], cr_returning_addr_sk=[$9], cr_return_amt_inc_tax=[$19], cr_returned_date_sk=[$26])
-                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, catalog_returns]])
-                  ImpalaProjectRel(d_date_sk=[$0])
-                    ImpalaFilterRel(condition=[AND(=($1, 2001), IS NOT NULL($0))])
-                      ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
-                        ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
+  ImpalaProjectRel(C_CUSTOMER_ID=[$2], C_SALUTATION=[$3], C_FIRST_NAME=[$4], C_LAST_NAME=[$5], CA_STREET_NUMBER=[$6], CA_STREET_NAME=[$7], CA_STREET_TYPE=[$8], CA_SUITE_NUMBER=[$9], CA_CITY=[$10], CA_COUNTY=[$11], CA_STATE=[$12], CA_ZIP=[$13], CA_COUNTRY=[$14], CA_GMT_OFFSET=[$15], CA_LOCATION_TYPE=[$16], CTR_TOTAL_RETURN=[$1])
+    ImpalaJoinRel(condition=[AND(=($0, $17), >($1, $18))], joinType=[inner])
+      ImpalaProjectRel(CTR_STATE=[$1], CTR_TOTAL_RETURN=[$2], c_customer_id=[$4], c_salutation=[$5], c_first_name=[$6], c_last_name=[$7], ca_street_number=[$8], ca_street_name=[$9], ca_street_type=[$10], ca_suite_number=[$11], ca_city=[$12], ca_county=[$13], ca_state=[$14], ca_zip=[$15], ca_country=[$16], ca_gmt_offset=[$17], ca_location_type=[$18])
+        ImpalaJoinRel(condition=[=($0, $3)], joinType=[inner])
+          ImpalaFilterRel(condition=[IS NOT NULL($2)])
+            ImpalaAggRel(group=[{0, 4}], CTR_TOTAL_RETURN=[SUM($2)])
+              ImpalaJoinRel(condition=[=($1, $3)], joinType=[inner])
+                ImpalaProjectRel(cr_returning_customer_sk=[$0], cr_returning_addr_sk=[$1], cr_return_amt_inc_tax=[$2])
+                  ImpalaJoinRel(condition=[=($3, $4)], joinType=[inner])
+                    ImpalaFilterRel(condition=[AND(IS NOT NULL($3), IS NOT NULL($1), IS NOT NULL($0))])
+                      ImpalaProjectRel(cr_returning_customer_sk=[$6], cr_returning_addr_sk=[$9], cr_return_amt_inc_tax=[$19], cr_returned_date_sk=[$26])
+                        ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, catalog_returns]])
+                    ImpalaProjectRel(d_date_sk=[$0])
+                      ImpalaFilterRel(condition=[AND(=($1, 2001), IS NOT NULL($0))])
+                        ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
+                          ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
                 ImpalaFilterRel(condition=[AND(IS NOT NULL($1), IS NOT NULL($0))])
                   ImpalaProjectRel(ca_address_sk=[$0], ca_state=[$8])
                     ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, customer_address]])
-        ImpalaJoinRel(condition=[=($6, $2)], joinType=[inner])
-          ImpalaFilterRel(condition=[AND(IS NOT NULL($2), IS NOT NULL($0))])
-            ImpalaProjectRel(c_customer_sk=[$0], c_customer_id=[$1], c_current_addr_sk=[$4], c_salutation=[$7], c_first_name=[$8], c_last_name=[$9])
-              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, customer]])
-          ImpalaFilterRel(condition=[AND(=($7, _UTF-8'NC'), IS NOT NULL($0))])
-            ImpalaProjectRel(ca_address_sk=[$0], ca_street_number=[$2], ca_street_name=[$3], ca_street_type=[$4], ca_suite_number=[$5], ca_city=[$6], ca_county=[$7], ca_state=[$8], ca_zip=[$9], ca_country=[$10], ca_gmt_offset=[$11], ca_location_type=[$12])
-              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, customer_address]])
-      ImpalaAggRel(group=[{0}], agg#0=[AVG($1)])
-        ImpalaProjectRel(CTR_STATE=[$1], CTR_TOTAL_RETURN=[$2])
-          ImpalaAggRel(group=[{0, 1}], CTR_TOTAL_RETURN=[SUM($2)])
-            ImpalaProjectRel(CTR_CUSTOMER_SK=[$0], CTR_STATE=[$6], cr_return_amt_inc_tax=[$2])
-              ImpalaJoinRel(condition=[=($1, $5)], joinType=[inner])
-                ImpalaJoinRel(condition=[=($3, $4)], joinType=[inner])
-                  ImpalaFilterRel(condition=[AND(IS NOT NULL($3), IS NOT NULL($1))])
-                    ImpalaProjectRel(cr_returning_customer_sk=[$6], cr_returning_addr_sk=[$9], cr_return_amt_inc_tax=[$19], cr_returned_date_sk=[$26])
-                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, catalog_returns]])
-                  ImpalaProjectRel(d_date_sk=[$0])
-                    ImpalaFilterRel(condition=[AND(=($1, 2001), IS NOT NULL($0))])
-                      ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
-                        ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
+          ImpalaProjectRel(c_customer_sk=[$0], c_customer_id=[$1], c_salutation=[$3], c_first_name=[$4], c_last_name=[$5], ca_street_number=[$7], ca_street_name=[$8], ca_street_type=[$9], ca_suite_number=[$10], ca_city=[$11], ca_county=[$12], ca_state=[$13], ca_zip=[$14], ca_country=[$15], ca_gmt_offset=[$16], ca_location_type=[$17])
+            ImpalaJoinRel(condition=[=($6, $2)], joinType=[inner])
+              ImpalaFilterRel(condition=[AND(IS NOT NULL($2), IS NOT NULL($0))])
+                ImpalaProjectRel(c_customer_sk=[$0], c_customer_id=[$1], c_current_addr_sk=[$4], c_salutation=[$7], c_first_name=[$8], c_last_name=[$9])
+                  ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, customer]])
+              ImpalaFilterRel(condition=[AND(=($7, _UTF-8'NC'), IS NOT NULL($0))])
+                ImpalaProjectRel(ca_address_sk=[$0], ca_street_number=[$2], ca_street_name=[$3], ca_street_type=[$4], ca_suite_number=[$5], ca_city=[$6], ca_county=[$7], ca_state=[$8], ca_zip=[$9], ca_country=[$10], ca_gmt_offset=[$11], ca_location_type=[$12])
+                  ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, customer_address]])
+      ImpalaProjectRel(ca_state=[$0], EXPR$0=[*($1, 1.2:DECIMAL(2, 1))])
+        ImpalaFilterRel(condition=[IS NOT NULL(*($1, 1.2:DECIMAL(2, 1)))])
+          ImpalaAggRel(group=[{1}], agg#0=[AVG($2)])
+            ImpalaAggRel(group=[{0, 4}], CTR_TOTAL_RETURN=[SUM($2)])
+              ImpalaJoinRel(condition=[=($1, $3)], joinType=[inner])
+                ImpalaProjectRel(cr_returning_customer_sk=[$0], cr_returning_addr_sk=[$1], cr_return_amt_inc_tax=[$2])
+                  ImpalaJoinRel(condition=[=($3, $4)], joinType=[inner])
+                    ImpalaFilterRel(condition=[AND(IS NOT NULL($3), IS NOT NULL($1))])
+                      ImpalaProjectRel(cr_returning_customer_sk=[$6], cr_returning_addr_sk=[$9], cr_return_amt_inc_tax=[$19], cr_returned_date_sk=[$26])
+                        ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, catalog_returns]])
+                    ImpalaProjectRel(d_date_sk=[$0])
+                      ImpalaFilterRel(condition=[AND(=($1, 2001), IS NOT NULL($0))])
+                        ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
+                          ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
                 ImpalaFilterRel(condition=[AND(IS NOT NULL($1), IS NOT NULL($0))])
                   ImpalaProjectRel(ca_address_sk=[$0], ca_state=[$8])
                     ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, customer_address]])
 F00:PLAN FRAGMENT [UNPARTITIONED] hosts=1 instances=1
 |  Per-Instance Resources: mem-estimate=6.03GB mem-reservation=245.94MB thread-reservation=1 runtime-filters-memory=37.00MB
-|  max-parallelism=1 segment-costs=[525140773, 527876181, 21045825, 133634113, 1600]
+|  max-parallelism=1 segment-costs=[525140773, 527876181, 21045825, 48418287, 1600]
 PLAN-ROOT SINK
 |  output exprs: c_customer_id, c_salutation, c_first_name, c_last_name, ca_street_number, ca_street_name, ca_street_type, ca_suite_number, ca_city, ca_county, ca_state, ca_zip, ca_country, ca_gmt_offset, ca_location_type, sum(tpcds_partitioned_parquet_snap.catalog_returns.cr_return_amt_inc_tax)
 |  mem-estimate=4.00MB mem-reservation=4.00MB spill-buffer=2.00MB thread-reservation=0 cost=1600
@@ -85,7 +88,7 @@ PLAN-ROOT SINK
 18:TOP-N [LIMIT=100]
 |  order by: c_customer_id ASC NULLS LAST, c_salutation ASC NULLS LAST, c_first_name ASC NULLS LAST, c_last_name ASC NULLS LAST, ca_street_number ASC NULLS LAST, ca_street_name ASC NULLS LAST, ca_street_type ASC NULLS LAST, ca_suite_number ASC NULLS LAST, ca_city ASC NULLS LAST, ca_county ASC NULLS LAST, ca_zip ASC NULLS LAST, ca_country ASC NULLS LAST, ca_gmt_offset ASC NULLS LAST, ca_location_type ASC NULLS LAST, sum(tpcds_partitioned_parquet_snap.catalog_returns.cr_return_amt_inc_tax) ASC NULLS LAST
 |  mem-estimate=28.79KB mem-reservation=0B thread-reservation=0
-|  tuple-ids=20 row-size=295B cardinality=100 cost=91716708
+|  tuple-ids=20 row-size=295B cardinality=100 cost=7668639
 |  in pipelines: 18(GETNEXT), 05(OPEN)
 |
 17:HASH JOIN [INNER JOIN]
@@ -94,14 +97,15 @@ PLAN-ROOT SINK
 |  other join predicates: sum(tpcds_partitioned_parquet_snap.catalog_returns.cr_return_amt_inc_tax) > multiply(avg(sum(tpcds_partitioned_parquet_snap.catalog_returns_0.cr_return_amt_inc_tax)), CAST(1.2 AS DECIMAL(2,1)))
 |  runtime filters: RF000[bloom] <- tpcds_partitioned_parquet_snap.customer_address_1.ca_state, RF001[min_max] <- tpcds_partitioned_parquet_snap.customer_address_1.ca_state
 |  mem-estimate=1.94MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0
-|  tuple-ids=6,7,9,19 row-size=355B cardinality=7.14M cost=1330621
+|  tuple-ids=6,7,9,19 row-size=355B cardinality=700.47K cost=162864
 |  in pipelines: 05(GETNEXT), 16(OPEN)
 |
 |--16:AGGREGATE [FINALIZE]
 |  |  output: avg(sum(tpcds_partitioned_parquet_snap.catalog_returns_0.cr_return_amt_inc_tax))
 |  |  group by: tpcds_partitioned_parquet_snap.customer_address_1.ca_state
+|  |  having: multiply(avg(sum(tpcds_partitioned_parquet_snap.catalog_returns_0.cr_return_amt_inc_tax)), CAST(1.2 AS DECIMAL(2,1))) IS NOT NULL
 |  |  mem-estimate=10.00MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0
-|  |  tuple-ids=19 row-size=30B cardinality=51 cost=21045825
+|  |  tuple-ids=19 row-size=30B cardinality=5 cost=21045825
 |  |  in pipelines: 16(GETNEXT), 15(OPEN)
 |  |
 |  15:AGGREGATE [FINALIZE]
@@ -277,44 +281,47 @@ PLAN-ROOT SINK
 Max Per-Host Resource Reservation: Memory=1.13GB Threads=50
 Per-Host Resource Estimates: Memory=2.28GB
 ImpalaSortRel(sort0=[$0], sort1=[$1], sort2=[$2], sort3=[$3], sort4=[$4], sort5=[$5], sort6=[$6], sort7=[$7], sort8=[$8], sort9=[$9], sort10=[$11], sort11=[$12], sort12=[$13], sort13=[$14], sort14=[$15], dir0=[ASC], dir1=[ASC], dir2=[ASC], dir3=[ASC], dir4=[ASC], dir5=[ASC], dir6=[ASC], dir7=[ASC], dir8=[ASC], dir9=[ASC], dir10=[ASC], dir11=[ASC], dir12=[ASC], dir13=[ASC], dir14=[ASC], fetch=[100:TINYINT])
-  ImpalaProjectRel(C_CUSTOMER_ID=[$4], C_SALUTATION=[$6], C_FIRST_NAME=[$7], C_LAST_NAME=[$8], CA_STREET_NUMBER=[$10], CA_STREET_NAME=[$11], CA_STREET_TYPE=[$12], CA_SUITE_NUMBER=[$13], CA_CITY=[$14], CA_COUNTY=[$15], CA_STATE=[$16], CA_ZIP=[$17], CA_COUNTRY=[$18], CA_GMT_OFFSET=[$19], CA_LOCATION_TYPE=[$20], CTR_TOTAL_RETURN=[$2])
-    ImpalaJoinRel(condition=[AND(=($1, $21), >($2, *($22, 1.2:DECIMAL(2, 1))))], joinType=[inner])
-      ImpalaJoinRel(condition=[=($0, $3)], joinType=[inner])
-        ImpalaFilterRel(condition=[IS NOT NULL($2)])
-          ImpalaAggRel(group=[{0, 1}], CTR_TOTAL_RETURN=[SUM($2)])
-            ImpalaProjectRel(CTR_CUSTOMER_SK=[$0], CTR_STATE=[$6], cr_return_amt_inc_tax=[$2])
-              ImpalaJoinRel(condition=[=($1, $5)], joinType=[inner])
-                ImpalaJoinRel(condition=[=($3, $4)], joinType=[inner])
-                  ImpalaFilterRel(condition=[AND(IS NOT NULL($3), IS NOT NULL($1), IS NOT NULL($0))])
-                    ImpalaProjectRel(cr_returning_customer_sk=[$6], cr_returning_addr_sk=[$9], cr_return_amt_inc_tax=[$19], cr_returned_date_sk=[$26])
-                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, catalog_returns]])
-                  ImpalaProjectRel(d_date_sk=[$0])
-                    ImpalaFilterRel(condition=[AND(=($1, 2001), IS NOT NULL($0))])
-                      ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
-                        ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
+  ImpalaProjectRel(C_CUSTOMER_ID=[$2], C_SALUTATION=[$3], C_FIRST_NAME=[$4], C_LAST_NAME=[$5], CA_STREET_NUMBER=[$6], CA_STREET_NAME=[$7], CA_STREET_TYPE=[$8], CA_SUITE_NUMBER=[$9], CA_CITY=[$10], CA_COUNTY=[$11], CA_STATE=[$12], CA_ZIP=[$13], CA_COUNTRY=[$14], CA_GMT_OFFSET=[$15], CA_LOCATION_TYPE=[$16], CTR_TOTAL_RETURN=[$1])
+    ImpalaJoinRel(condition=[AND(=($0, $17), >($1, $18))], joinType=[inner])
+      ImpalaProjectRel(CTR_STATE=[$1], CTR_TOTAL_RETURN=[$2], c_customer_id=[$4], c_salutation=[$5], c_first_name=[$6], c_last_name=[$7], ca_street_number=[$8], ca_street_name=[$9], ca_street_type=[$10], ca_suite_number=[$11], ca_city=[$12], ca_county=[$13], ca_state=[$14], ca_zip=[$15], ca_country=[$16], ca_gmt_offset=[$17], ca_location_type=[$18])
+        ImpalaJoinRel(condition=[=($0, $3)], joinType=[inner])
+          ImpalaFilterRel(condition=[IS NOT NULL($2)])
+            ImpalaAggRel(group=[{0, 4}], CTR_TOTAL_RETURN=[SUM($2)])
+              ImpalaJoinRel(condition=[=($1, $3)], joinType=[inner])
+                ImpalaProjectRel(cr_returning_customer_sk=[$0], cr_returning_addr_sk=[$1], cr_return_amt_inc_tax=[$2])
+                  ImpalaJoinRel(condition=[=($3, $4)], joinType=[inner])
+                    ImpalaFilterRel(condition=[AND(IS NOT NULL($3), IS NOT NULL($1), IS NOT NULL($0))])
+                      ImpalaProjectRel(cr_returning_customer_sk=[$6], cr_returning_addr_sk=[$9], cr_return_amt_inc_tax=[$19], cr_returned_date_sk=[$26])
+                        ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, catalog_returns]])
+                    ImpalaProjectRel(d_date_sk=[$0])
+                      ImpalaFilterRel(condition=[AND(=($1, 2001), IS NOT NULL($0))])
+                        ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
+                          ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
                 ImpalaFilterRel(condition=[AND(IS NOT NULL($1), IS NOT NULL($0))])
                   ImpalaProjectRel(ca_address_sk=[$0], ca_state=[$8])
                     ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, customer_address]])
-        ImpalaJoinRel(condition=[=($6, $2)], joinType=[inner])
-          ImpalaFilterRel(condition=[AND(IS NOT NULL($2), IS NOT NULL($0))])
-            ImpalaProjectRel(c_customer_sk=[$0], c_customer_id=[$1], c_current_addr_sk=[$4], c_salutation=[$7], c_first_name=[$8], c_last_name=[$9])
-              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, customer]])
-          ImpalaFilterRel(condition=[AND(=($7, _UTF-8'NC'), IS NOT NULL($0))])
-            ImpalaProjectRel(ca_address_sk=[$0], ca_street_number=[$2], ca_street_name=[$3], ca_street_type=[$4], ca_suite_number=[$5], ca_city=[$6], ca_county=[$7], ca_state=[$8], ca_zip=[$9], ca_country=[$10], ca_gmt_offset=[$11], ca_location_type=[$12])
-              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, customer_address]])
-      ImpalaAggRel(group=[{0}], agg#0=[AVG($1)])
-        ImpalaProjectRel(CTR_STATE=[$1], CTR_TOTAL_RETURN=[$2])
-          ImpalaAggRel(group=[{0, 1}], CTR_TOTAL_RETURN=[SUM($2)])
-            ImpalaProjectRel(CTR_CUSTOMER_SK=[$0], CTR_STATE=[$6], cr_return_amt_inc_tax=[$2])
-              ImpalaJoinRel(condition=[=($1, $5)], joinType=[inner])
-                ImpalaJoinRel(condition=[=($3, $4)], joinType=[inner])
-                  ImpalaFilterRel(condition=[AND(IS NOT NULL($3), IS NOT NULL($1))])
-                    ImpalaProjectRel(cr_returning_customer_sk=[$6], cr_returning_addr_sk=[$9], cr_return_amt_inc_tax=[$19], cr_returned_date_sk=[$26])
-                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, catalog_returns]])
-                  ImpalaProjectRel(d_date_sk=[$0])
-                    ImpalaFilterRel(condition=[AND(=($1, 2001), IS NOT NULL($0))])
-                      ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
-                        ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
+          ImpalaProjectRel(c_customer_sk=[$0], c_customer_id=[$1], c_salutation=[$3], c_first_name=[$4], c_last_name=[$5], ca_street_number=[$7], ca_street_name=[$8], ca_street_type=[$9], ca_suite_number=[$10], ca_city=[$11], ca_county=[$12], ca_state=[$13], ca_zip=[$14], ca_country=[$15], ca_gmt_offset=[$16], ca_location_type=[$17])
+            ImpalaJoinRel(condition=[=($6, $2)], joinType=[inner])
+              ImpalaFilterRel(condition=[AND(IS NOT NULL($2), IS NOT NULL($0))])
+                ImpalaProjectRel(c_customer_sk=[$0], c_customer_id=[$1], c_current_addr_sk=[$4], c_salutation=[$7], c_first_name=[$8], c_last_name=[$9])
+                  ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, customer]])
+              ImpalaFilterRel(condition=[AND(=($7, _UTF-8'NC'), IS NOT NULL($0))])
+                ImpalaProjectRel(ca_address_sk=[$0], ca_street_number=[$2], ca_street_name=[$3], ca_street_type=[$4], ca_suite_number=[$5], ca_city=[$6], ca_county=[$7], ca_state=[$8], ca_zip=[$9], ca_country=[$10], ca_gmt_offset=[$11], ca_location_type=[$12])
+                  ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, customer_address]])
+      ImpalaProjectRel(ca_state=[$0], EXPR$0=[*($1, 1.2:DECIMAL(2, 1))])
+        ImpalaFilterRel(condition=[IS NOT NULL(*($1, 1.2:DECIMAL(2, 1)))])
+          ImpalaAggRel(group=[{1}], agg#0=[AVG($2)])
+            ImpalaAggRel(group=[{0, 4}], CTR_TOTAL_RETURN=[SUM($2)])
+              ImpalaJoinRel(condition=[=($1, $3)], joinType=[inner])
+                ImpalaProjectRel(cr_returning_customer_sk=[$0], cr_returning_addr_sk=[$1], cr_return_amt_inc_tax=[$2])
+                  ImpalaJoinRel(condition=[=($3, $4)], joinType=[inner])
+                    ImpalaFilterRel(condition=[AND(IS NOT NULL($3), IS NOT NULL($1))])
+                      ImpalaProjectRel(cr_returning_customer_sk=[$6], cr_returning_addr_sk=[$9], cr_return_amt_inc_tax=[$19], cr_returned_date_sk=[$26])
+                        ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, catalog_returns]])
+                    ImpalaProjectRel(d_date_sk=[$0])
+                      ImpalaFilterRel(condition=[AND(=($1, 2001), IS NOT NULL($0))])
+                        ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
+                          ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
                 ImpalaFilterRel(condition=[AND(IS NOT NULL($1), IS NOT NULL($0))])
                   ImpalaProjectRel(ca_address_sk=[$0], ca_state=[$8])
                     ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, customer_address]])
@@ -334,11 +341,11 @@ PLAN-ROOT SINK
 |
 F07:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.catalog_returns.cr_returning_customer_sk)] hosts=10 instances=10 (adjusted from 120)
 Per-Instance Resources: mem-estimate=11.88MB mem-reservation=0B thread-reservation=1
-max-parallelism=10 segment-costs=[96805012, 803] cpu-comparison-result=180 [max(10 (self) vs 180 (sum children))]
+max-parallelism=10 segment-costs=[11589232, 803] cpu-comparison-result=180 [max(10 (self) vs 180 (sum children))]
 18:TOP-N [LIMIT=100]
 |  order by: c_customer_id ASC NULLS LAST, c_salutation ASC NULLS LAST, c_first_name ASC NULLS LAST, c_last_name ASC NULLS LAST, ca_street_number ASC NULLS LAST, ca_street_name ASC NULLS LAST, ca_street_type ASC NULLS LAST, ca_suite_number ASC NULLS LAST, ca_city ASC NULLS LAST, ca_county ASC NULLS LAST, ca_zip ASC NULLS LAST, ca_country ASC NULLS LAST, ca_gmt_offset ASC NULLS LAST, ca_location_type ASC NULLS LAST, sum(tpcds_partitioned_parquet_snap.catalog_returns.cr_return_amt_inc_tax) ASC NULLS LAST
 |  mem-estimate=28.79KB mem-reservation=0B thread-reservation=0
-|  tuple-ids=20 row-size=295B cardinality=100 cost=91716708
+|  tuple-ids=20 row-size=295B cardinality=100 cost=7668639
 |  in pipelines: 18(GETNEXT), 23(OPEN)
 |
 17:HASH JOIN [INNER JOIN, BROADCAST]
@@ -347,31 +354,32 @@ max-parallelism=10 segment-costs=[96805012, 803] cpu-comparison-result=180 [max(
 |  fk/pk conjuncts: none
 |  other join predicates: sum(tpcds_partitioned_parquet_snap.catalog_returns.cr_return_amt_inc_tax) > multiply(avg(sum(tpcds_partitioned_parquet_snap.catalog_returns_0.cr_return_amt_inc_tax)), CAST(1.2 AS DECIMAL(2,1)))
 |  mem-estimate=0B mem-reservation=0B spill-buffer=64.00KB thread-reservation=0
-|  tuple-ids=6,7,9,19 row-size=355B cardinality=7.14M cost=1330570
+|  tuple-ids=6,7,9,19 row-size=355B cardinality=700.47K cost=162859
 |  in pipelines: 23(GETNEXT), 33(OPEN)
 |
 |--F15:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.catalog_returns.cr_returning_customer_sk)] hosts=10 instances=10
-|  |  Per-Instance Resources: mem-estimate=2.96MB mem-reservation=2.94MB thread-reservation=1 runtime-filters-memory=1.00MB
-|  |  max-parallelism=10 segment-costs=[111] cpu-comparison-result=80 [max(10 (self) vs 80 (sum children))]
+|  |  Per-Instance Resources: mem-estimate=2.95MB mem-reservation=2.94MB thread-reservation=1 runtime-filters-memory=1.00MB
+|  |  max-parallelism=10 segment-costs=[5] cpu-comparison-result=80 [max(10 (self) vs 80 (sum children))]
 |  JOIN BUILD
 |  |  join-table-id=00 plan-id=01 cohort-id=01
 |  |  build expressions: tpcds_partitioned_parquet_snap.customer_address_1.ca_state
 |  |  runtime filters: RF000[bloom] <- tpcds_partitioned_parquet_snap.customer_address_1.ca_state, RF001[min_max] <- tpcds_partitioned_parquet_snap.customer_address_1.ca_state
-|  |  mem-estimate=1.94MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0 cost=51
+|  |  mem-estimate=1.94MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0 cost=5
 |  |
 |  34:EXCHANGE [BROADCAST]
-|  |  mem-estimate=18.43KB mem-reservation=0B thread-reservation=0
-|  |  tuple-ids=19 row-size=30B cardinality=51 cost=60
+|  |  mem-estimate=16.00KB mem-reservation=0B thread-reservation=0
+|  |  tuple-ids=19 row-size=30B cardinality=5 cost=0
 |  |  in pipelines: 33(GETNEXT)
 |  |
 |  F13:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.customer_address_1.ca_state)] hosts=10 instances=10 (adjusted from 120)
 |  Per-Instance Resources: mem-estimate=11.68MB mem-reservation=1.94MB thread-reservation=1
-|  max-parallelism=10 segment-costs=[3447, 5] cpu-comparison-result=80 [max(10 (self) vs 80 (sum children))]
+|  max-parallelism=10 segment-costs=[3447, 0] cpu-comparison-result=80 [max(10 (self) vs 80 (sum children))]
 |  33:AGGREGATE [FINALIZE]
 |  |  output: avg:merge(sum(tpcds_partitioned_parquet_snap.catalog_returns_0.cr_return_amt_inc_tax))
 |  |  group by: tpcds_partitioned_parquet_snap.customer_address_1.ca_state
+|  |  having: multiply(avg(sum(tpcds_partitioned_parquet_snap.catalog_returns_0.cr_return_amt_inc_tax)), CAST(1.2 AS DECIMAL(2,1))) IS NOT NULL
 |  |  mem-estimate=10.00MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0
-|  |  tuple-ids=19 row-size=30B cardinality=51 cost=1923
+|  |  tuple-ids=19 row-size=30B cardinality=5 cost=1923
 |  |  in pipelines: 33(GETNEXT), 31(OPEN)
 |  |
 |  32:EXCHANGE [HASH(tpcds_partitioned_parquet_snap.customer_address_1.ca_state)]
@@ -722,44 +730,47 @@ max-parallelism=30 segment-costs=[251123300]
 Max Per-Host Resource Reservation: Memory=1.13GB Threads=50
 Per-Host Resource Estimates: Memory=2.28GB
 ImpalaSortRel(sort0=[$0], sort1=[$1], sort2=[$2], sort3=[$3], sort4=[$4], sort5=[$5], sort6=[$6], sort7=[$7], sort8=[$8], sort9=[$9], sort10=[$11], sort11=[$12], sort12=[$13], sort13=[$14], sort14=[$15], dir0=[ASC], dir1=[ASC], dir2=[ASC], dir3=[ASC], dir4=[ASC], dir5=[ASC], dir6=[ASC], dir7=[ASC], dir8=[ASC], dir9=[ASC], dir10=[ASC], dir11=[ASC], dir12=[ASC], dir13=[ASC], dir14=[ASC], fetch=[100:TINYINT])
-  ImpalaProjectRel(C_CUSTOMER_ID=[$4], C_SALUTATION=[$6], C_FIRST_NAME=[$7], C_LAST_NAME=[$8], CA_STREET_NUMBER=[$10], CA_STREET_NAME=[$11], CA_STREET_TYPE=[$12], CA_SUITE_NUMBER=[$13], CA_CITY=[$14], CA_COUNTY=[$15], CA_STATE=[$16], CA_ZIP=[$17], CA_COUNTRY=[$18], CA_GMT_OFFSET=[$19], CA_LOCATION_TYPE=[$20], CTR_TOTAL_RETURN=[$2])
-    ImpalaJoinRel(condition=[AND(=($1, $21), >($2, *($22, 1.2:DECIMAL(2, 1))))], joinType=[inner])
-      ImpalaJoinRel(condition=[=($0, $3)], joinType=[inner])
-        ImpalaFilterRel(condition=[IS NOT NULL($2)])
-          ImpalaAggRel(group=[{0, 1}], CTR_TOTAL_RETURN=[SUM($2)])
-            ImpalaProjectRel(CTR_CUSTOMER_SK=[$0], CTR_STATE=[$6], cr_return_amt_inc_tax=[$2])
-              ImpalaJoinRel(condition=[=($1, $5)], joinType=[inner])
-                ImpalaJoinRel(condition=[=($3, $4)], joinType=[inner])
-                  ImpalaFilterRel(condition=[AND(IS NOT NULL($3), IS NOT NULL($1), IS NOT NULL($0))])
-                    ImpalaProjectRel(cr_returning_customer_sk=[$6], cr_returning_addr_sk=[$9], cr_return_amt_inc_tax=[$19], cr_returned_date_sk=[$26])
-                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, catalog_returns]])
-                  ImpalaProjectRel(d_date_sk=[$0])
-                    ImpalaFilterRel(condition=[AND(=($1, 2001), IS NOT NULL($0))])
-                      ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
-                        ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
+  ImpalaProjectRel(C_CUSTOMER_ID=[$2], C_SALUTATION=[$3], C_FIRST_NAME=[$4], C_LAST_NAME=[$5], CA_STREET_NUMBER=[$6], CA_STREET_NAME=[$7], CA_STREET_TYPE=[$8], CA_SUITE_NUMBER=[$9], CA_CITY=[$10], CA_COUNTY=[$11], CA_STATE=[$12], CA_ZIP=[$13], CA_COUNTRY=[$14], CA_GMT_OFFSET=[$15], CA_LOCATION_TYPE=[$16], CTR_TOTAL_RETURN=[$1])
+    ImpalaJoinRel(condition=[AND(=($0, $17), >($1, $18))], joinType=[inner])
+      ImpalaProjectRel(CTR_STATE=[$1], CTR_TOTAL_RETURN=[$2], c_customer_id=[$4], c_salutation=[$5], c_first_name=[$6], c_last_name=[$7], ca_street_number=[$8], ca_street_name=[$9], ca_street_type=[$10], ca_suite_number=[$11], ca_city=[$12], ca_county=[$13], ca_state=[$14], ca_zip=[$15], ca_country=[$16], ca_gmt_offset=[$17], ca_location_type=[$18])
+        ImpalaJoinRel(condition=[=($0, $3)], joinType=[inner])
+          ImpalaFilterRel(condition=[IS NOT NULL($2)])
+            ImpalaAggRel(group=[{0, 4}], CTR_TOTAL_RETURN=[SUM($2)])
+              ImpalaJoinRel(condition=[=($1, $3)], joinType=[inner])
+                ImpalaProjectRel(cr_returning_customer_sk=[$0], cr_returning_addr_sk=[$1], cr_return_amt_inc_tax=[$2])
+                  ImpalaJoinRel(condition=[=($3, $4)], joinType=[inner])
+                    ImpalaFilterRel(condition=[AND(IS NOT NULL($3), IS NOT NULL($1), IS NOT NULL($0))])
+                      ImpalaProjectRel(cr_returning_customer_sk=[$6], cr_returning_addr_sk=[$9], cr_return_amt_inc_tax=[$19], cr_returned_date_sk=[$26])
+                        ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, catalog_returns]])
+                    ImpalaProjectRel(d_date_sk=[$0])
+                      ImpalaFilterRel(condition=[AND(=($1, 2001), IS NOT NULL($0))])
+                        ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
+                          ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
                 ImpalaFilterRel(condition=[AND(IS NOT NULL($1), IS NOT NULL($0))])
                   ImpalaProjectRel(ca_address_sk=[$0], ca_state=[$8])
                     ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, customer_address]])
-        ImpalaJoinRel(condition=[=($6, $2)], joinType=[inner])
-          ImpalaFilterRel(condition=[AND(IS NOT NULL($2), IS NOT NULL($0))])
-            ImpalaProjectRel(c_customer_sk=[$0], c_customer_id=[$1], c_current_addr_sk=[$4], c_salutation=[$7], c_first_name=[$8], c_last_name=[$9])
-              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, customer]])
-          ImpalaFilterRel(condition=[AND(=($7, _UTF-8'NC'), IS NOT NULL($0))])
-            ImpalaProjectRel(ca_address_sk=[$0], ca_street_number=[$2], ca_street_name=[$3], ca_street_type=[$4], ca_suite_number=[$5], ca_city=[$6], ca_county=[$7], ca_state=[$8], ca_zip=[$9], ca_country=[$10], ca_gmt_offset=[$11], ca_location_type=[$12])
-              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, customer_address]])
-      ImpalaAggRel(group=[{0}], agg#0=[AVG($1)])
-        ImpalaProjectRel(CTR_STATE=[$1], CTR_TOTAL_RETURN=[$2])
-          ImpalaAggRel(group=[{0, 1}], CTR_TOTAL_RETURN=[SUM($2)])
-            ImpalaProjectRel(CTR_CUSTOMER_SK=[$0], CTR_STATE=[$6], cr_return_amt_inc_tax=[$2])
-              ImpalaJoinRel(condition=[=($1, $5)], joinType=[inner])
-                ImpalaJoinRel(condition=[=($3, $4)], joinType=[inner])
-                  ImpalaFilterRel(condition=[AND(IS NOT NULL($3), IS NOT NULL($1))])
-                    ImpalaProjectRel(cr_returning_customer_sk=[$6], cr_returning_addr_sk=[$9], cr_return_amt_inc_tax=[$19], cr_returned_date_sk=[$26])
-                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, catalog_returns]])
-                  ImpalaProjectRel(d_date_sk=[$0])
-                    ImpalaFilterRel(condition=[AND(=($1, 2001), IS NOT NULL($0))])
-                      ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
-                        ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
+          ImpalaProjectRel(c_customer_sk=[$0], c_customer_id=[$1], c_salutation=[$3], c_first_name=[$4], c_last_name=[$5], ca_street_number=[$7], ca_street_name=[$8], ca_street_type=[$9], ca_suite_number=[$10], ca_city=[$11], ca_county=[$12], ca_state=[$13], ca_zip=[$14], ca_country=[$15], ca_gmt_offset=[$16], ca_location_type=[$17])
+            ImpalaJoinRel(condition=[=($6, $2)], joinType=[inner])
+              ImpalaFilterRel(condition=[AND(IS NOT NULL($2), IS NOT NULL($0))])
+                ImpalaProjectRel(c_customer_sk=[$0], c_customer_id=[$1], c_current_addr_sk=[$4], c_salutation=[$7], c_first_name=[$8], c_last_name=[$9])
+                  ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, customer]])
+              ImpalaFilterRel(condition=[AND(=($7, _UTF-8'NC'), IS NOT NULL($0))])
+                ImpalaProjectRel(ca_address_sk=[$0], ca_street_number=[$2], ca_street_name=[$3], ca_street_type=[$4], ca_suite_number=[$5], ca_city=[$6], ca_county=[$7], ca_state=[$8], ca_zip=[$9], ca_country=[$10], ca_gmt_offset=[$11], ca_location_type=[$12])
+                  ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, customer_address]])
+      ImpalaProjectRel(ca_state=[$0], EXPR$0=[*($1, 1.2:DECIMAL(2, 1))])
+        ImpalaFilterRel(condition=[IS NOT NULL(*($1, 1.2:DECIMAL(2, 1)))])
+          ImpalaAggRel(group=[{1}], agg#0=[AVG($2)])
+            ImpalaAggRel(group=[{0, 4}], CTR_TOTAL_RETURN=[SUM($2)])
+              ImpalaJoinRel(condition=[=($1, $3)], joinType=[inner])
+                ImpalaProjectRel(cr_returning_customer_sk=[$0], cr_returning_addr_sk=[$1], cr_return_amt_inc_tax=[$2])
+                  ImpalaJoinRel(condition=[=($3, $4)], joinType=[inner])
+                    ImpalaFilterRel(condition=[AND(IS NOT NULL($3), IS NOT NULL($1))])
+                      ImpalaProjectRel(cr_returning_customer_sk=[$6], cr_returning_addr_sk=[$9], cr_return_amt_inc_tax=[$19], cr_returned_date_sk=[$26])
+                        ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, catalog_returns]])
+                    ImpalaProjectRel(d_date_sk=[$0])
+                      ImpalaFilterRel(condition=[AND(=($1, 2001), IS NOT NULL($0))])
+                        ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
+                          ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
                 ImpalaFilterRel(condition=[AND(IS NOT NULL($1), IS NOT NULL($0))])
                   ImpalaProjectRel(ca_address_sk=[$0], ca_state=[$8])
                     ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, customer_address]])
@@ -779,11 +790,11 @@ PLAN-ROOT SINK
 |
 F07:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.catalog_returns.cr_returning_customer_sk)] hosts=10 instances=10 (adjusted from 120)
 Per-Instance Resources: mem-estimate=11.88MB mem-reservation=0B thread-reservation=1
-max-parallelism=10 segment-costs=[96805012, 803] cpu-comparison-result=180 [max(10 (self) vs 180 (sum children))]
+max-parallelism=10 segment-costs=[11589232, 803] cpu-comparison-result=180 [max(10 (self) vs 180 (sum children))]
 18:TOP-N [LIMIT=100]
 |  order by: c_customer_id ASC NULLS LAST, c_salutation ASC NULLS LAST, c_first_name ASC NULLS LAST, c_last_name ASC NULLS LAST, ca_street_number ASC NULLS LAST, ca_street_name ASC NULLS LAST, ca_street_type ASC NULLS LAST, ca_suite_number ASC NULLS LAST, ca_city ASC NULLS LAST, ca_county ASC NULLS LAST, ca_zip ASC NULLS LAST, ca_country ASC NULLS LAST, ca_gmt_offset ASC NULLS LAST, ca_location_type ASC NULLS LAST, sum(tpcds_partitioned_parquet_snap.catalog_returns.cr_return_amt_inc_tax) ASC NULLS LAST
 |  mem-estimate=28.79KB mem-reservation=0B thread-reservation=0
-|  tuple-ids=20 row-size=295B cardinality=100 cost=91716708
+|  tuple-ids=20 row-size=295B cardinality=100 cost=7668639
 |  in pipelines: 18(GETNEXT), 23(OPEN)
 |
 17:HASH JOIN [INNER JOIN, BROADCAST]
@@ -792,31 +803,32 @@ max-parallelism=10 segment-costs=[96805012, 803] cpu-comparison-result=180 [max(
 |  fk/pk conjuncts: none
 |  other join predicates: sum(tpcds_partitioned_parquet_snap.catalog_returns.cr_return_amt_inc_tax) > multiply(avg(sum(tpcds_partitioned_parquet_snap.catalog_returns_0.cr_return_amt_inc_tax)), CAST(1.2 AS DECIMAL(2,1)))
 |  mem-estimate=0B mem-reservation=0B spill-buffer=64.00KB thread-reservation=0
-|  tuple-ids=6,7,9,19 row-size=355B cardinality=7.14M cost=1330570
+|  tuple-ids=6,7,9,19 row-size=355B cardinality=700.47K cost=162859
 |  in pipelines: 23(GETNEXT), 33(OPEN)
 |
 |--F15:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.catalog_returns.cr_returning_customer_sk)] hosts=10 instances=10
-|  |  Per-Instance Resources: mem-estimate=2.96MB mem-reservation=2.94MB thread-reservation=1 runtime-filters-memory=1.00MB
-|  |  max-parallelism=10 segment-costs=[111] cpu-comparison-result=80 [max(10 (self) vs 80 (sum children))]
+|  |  Per-Instance Resources: mem-estimate=2.95MB mem-reservation=2.94MB thread-reservation=1 runtime-filters-memory=1.00MB
+|  |  max-parallelism=10 segment-costs=[5] cpu-comparison-result=80 [max(10 (self) vs 80 (sum children))]
 |  JOIN BUILD
 |  |  join-table-id=00 plan-id=01 cohort-id=01
 |  |  build expressions: tpcds_partitioned_parquet_snap.customer_address_1.ca_state
 |  |  runtime filters: RF000[bloom] <- tpcds_partitioned_parquet_snap.customer_address_1.ca_state, RF001[min_max] <- tpcds_partitioned_parquet_snap.customer_address_1.ca_state
-|  |  mem-estimate=1.94MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0 cost=51
+|  |  mem-estimate=1.94MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0 cost=5
 |  |
 |  34:EXCHANGE [BROADCAST]
-|  |  mem-estimate=18.43KB mem-reservation=0B thread-reservation=0
-|  |  tuple-ids=19 row-size=30B cardinality=51 cost=60
+|  |  mem-estimate=16.00KB mem-reservation=0B thread-reservation=0
+|  |  tuple-ids=19 row-size=30B cardinality=5 cost=0
 |  |  in pipelines: 33(GETNEXT)
 |  |
 |  F13:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.customer_address_1.ca_state)] hosts=10 instances=10 (adjusted from 120)
 |  Per-Instance Resources: mem-estimate=11.68MB mem-reservation=1.94MB thread-reservation=1
-|  max-parallelism=10 segment-costs=[3447, 5] cpu-comparison-result=80 [max(10 (self) vs 80 (sum children))]
+|  max-parallelism=10 segment-costs=[3447, 0] cpu-comparison-result=80 [max(10 (self) vs 80 (sum children))]
 |  33:AGGREGATE [FINALIZE]
 |  |  output: avg:merge(sum(tpcds_partitioned_parquet_snap.catalog_returns_0.cr_return_amt_inc_tax))
 |  |  group by: tpcds_partitioned_parquet_snap.customer_address_1.ca_state
+|  |  having: multiply(avg(sum(tpcds_partitioned_parquet_snap.catalog_returns_0.cr_return_amt_inc_tax)), CAST(1.2 AS DECIMAL(2,1))) IS NOT NULL
 |  |  mem-estimate=10.00MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0
-|  |  tuple-ids=19 row-size=30B cardinality=51 cost=1923
+|  |  tuple-ids=19 row-size=30B cardinality=5 cost=1923
 |  |  in pipelines: 33(GETNEXT), 31(OPEN)
 |  |
 |  32:EXCHANGE [HASH(tpcds_partitioned_parquet_snap.customer_address_1.ca_state)]

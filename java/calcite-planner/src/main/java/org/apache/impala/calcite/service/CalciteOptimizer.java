@@ -58,6 +58,7 @@ import org.apache.impala.calcite.rel.node.ImpalaPlanRel;
 import org.apache.impala.calcite.rel.node.ImpalaSequence;
 import org.apache.impala.calcite.rules.CTERuleConfig;
 import org.apache.impala.calcite.rules.IcebergCountStarOptimizer;
+import org.apache.impala.calcite.rules.ImpalaAggregateJoinTransposeRule;
 import org.apache.impala.calcite.rules.ImpalaCoreRules;
 import org.apache.impala.calcite.rules.ImpalaFilterSimplifyRule;
 import org.apache.impala.calcite.rules.ImpalaProjectSimplifyRule;
@@ -251,8 +252,27 @@ public class CalciteOptimizer implements CompilerStep {
     return runProgram(plan, builder.build(), simplifier);
   }
 
+  private RelNode runAggJoinTransposeProgram(RelBuilder relBuilder, RexBuilder rexBuilder,
+      RelNode plan, ImpalaRexSimplify simplifier, boolean post) throws ImpalaException {
+    HepProgramBuilder aggBuilder = new HepProgramBuilder();
+    aggBuilder.addMatchOrder(HepMatchOrder.BOTTOM_UP);
+    aggBuilder.addRuleCollection(ImmutableList.of(
+        CoreRules.PROJECT_JOIN_TRANSPOSE,
+        CoreRules.AGGREGATE_PROJECT_MERGE,
+        CoreRules.PROJECT_MERGE));
+    aggBuilder.addRuleInstance(ImpalaAggregateJoinTransposeRule.INSTANCE);
+    aggBuilder.addRuleCollection(ImmutableList.of(
+        CoreRules.AGGREGATE_PROJECT_MERGE,
+        CoreRules.PROJECT_MERGE));
+    return runProgram(plan, aggBuilder.build(), simplifier);
+  }
+
   private RelNode runOptimizeNodesProgram(RelBuilder relBuilder, RexBuilder rexBuilder,
       RelNode plan, ImpalaRexSimplify simplifier, boolean post) throws ImpalaException {
+
+    if (post) {
+      plan = runAggJoinTransposeProgram(relBuilder, rexBuilder, plan, simplifier, true);
+    }
 
     RelFieldTrimmer trimmer =
         new RelFieldTrimmer(validator_, relBuilder);
@@ -381,16 +401,19 @@ public class CalciteOptimizer implements CompilerStep {
   private RelNode runNotNullDerivation(RelNode plan, ImpalaRexSimplify simplifier) {
     HepProgramBuilder builder = new HepProgramBuilder();
     builder.addRuleInstance(CoreRules.JOIN_DERIVE_IS_NOT_NULL_FILTER_RULE);
+    RelNode notNullDerivationPlan = runProgram(plan, builder.build(), simplifier);
 
+    LogUtil.logDebug(notNullDerivationPlan, "Optimized plan after is not null derivation.");
+
+    HepProgramBuilder builder2 = new HepProgramBuilder();
     List<RelOptRule> filterPushdownRules = new ArrayList<>();
     filterPushdownRules.add(ImpalaCoreRules.FILTER_PROJECT_TRANSPOSE);
     filterPushdownRules.add(ImpalaCoreRules.FILTER_SET_OP_TRANSPOSE);
     filterPushdownRules.add(ImpalaCoreRules.FILTER_AGGREGATE_TRANSPOSE);
     filterPushdownRules.add(ImpalaCoreRules.FILTER_INTO_JOIN);
     filterPushdownRules.add(ImpalaCoreRules.FILTER_MERGE);
-    builder.addRuleCollection(filterPushdownRules);
-    builder.addRuleInstance(new ImpalaFilterSimplifyRule(simplifier));
-    return runProgram(plan, builder.build(), simplifier);
+    builder2.addRuleCollection(filterPushdownRules);
+    return runProgram(notNullDerivationPlan, builder2.build(), simplifier);
   }
 
   /**

@@ -38,47 +38,51 @@ limit 100
 Max Per-Host Resource Reservation: Memory=80.88MB Threads=1
 Per-Host Resource Estimates: Memory=160MB
 ImpalaSortRel(sort0=[$0], dir0=[ASC], fetch=[100:TINYINT])
-  ImpalaProjectRel(RNK=[$7], BEST_PERFORMING=[$5], WORST_PERFORMING=[$1])
-    ImpalaJoinRel(condition=[=($7, $3)], joinType=[inner])
-      ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
-        ImpalaFilterRel(condition=[IS NOT NULL($0)])
-          ImpalaProjectRel(i_item_sk=[$0], i_product_name=[$21])
-            ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
-        ImpalaFilterRel(condition=[AND(<($1, 11), IS NOT NULL($0))])
-          ImpalaAnalyticRel(ITEM_SK=[$0], RNK=[RANK() OVER (ORDER BY $1 DESC)])
-            ImpalaJoinRel(condition=[>($1, *(0.9:DECIMAL(2, 1), $2))], joinType=[inner])
-              ImpalaAggRel(group=[{0}], RANK_COL=[AVG($1)])
-                ImpalaProjectRel(ITEM_SK=[$0], ss_net_profit=[$2])
-                  ImpalaFilterRel(condition=[=($1, 457)])
-                    ImpalaProjectRel(ss_item_sk=[$1], ss_store_sk=[$6], ss_net_profit=[$21])
-                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
-              ImpalaProjectRel(RANK_COL=[$1])
+  ImpalaProjectRel(RNK=[$3], BEST_PERFORMING=[$2], WORST_PERFORMING=[$0])
+    ImpalaJoinRel(condition=[=($3, $1)], joinType=[inner])
+      ImpalaProjectRel(i_product_name=[$1], RNK=[$3])
+        ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
+          ImpalaFilterRel(condition=[IS NOT NULL($0)])
+            ImpalaProjectRel(i_item_sk=[$0], i_product_name=[$21])
+              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
+          ImpalaFilterRel(condition=[AND(<($1, 11), IS NOT NULL($0))])
+            ImpalaAnalyticRel(ITEM_SK=[$0], RNK=[RANK() OVER (ORDER BY $1 DESC)])
+              ImpalaJoinRel(condition=[>($1, $2)], joinType=[inner])
                 ImpalaAggRel(group=[{0}], RANK_COL=[AVG($1)])
-                  ImpalaProjectRel(ss_store_sk=[$1], ss_net_profit=[$2])
-                    ImpalaFilterRel(condition=[AND(=($1, 457), IS NULL($0))])
-                      ImpalaProjectRel(ss_addr_sk=[$5], ss_store_sk=[$6], ss_net_profit=[$21])
+                  ImpalaProjectRel(ss_item_sk=[$0], ss_net_profit=[$2])
+                    ImpalaFilterRel(condition=[=($1, 457)])
+                      ImpalaProjectRel(ss_item_sk=[$1], ss_store_sk=[$6], ss_net_profit=[$21])
                         ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
-      ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
-        ImpalaFilterRel(condition=[IS NOT NULL($0)])
-          ImpalaProjectRel(i_item_sk=[$0], i_product_name=[$21])
-            ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
-        ImpalaFilterRel(condition=[AND(<($1, 11), IS NOT NULL($0))])
-          ImpalaAnalyticRel(ITEM_SK=[$0], RNK=[RANK() OVER (ORDER BY $1)])
-            ImpalaJoinRel(condition=[>($1, *(0.9:DECIMAL(2, 1), $2))], joinType=[inner])
-              ImpalaAggRel(group=[{0}], RANK_COL=[AVG($1)])
-                ImpalaProjectRel(ITEM_SK=[$0], ss_net_profit=[$2])
-                  ImpalaFilterRel(condition=[=($1, 457)])
-                    ImpalaProjectRel(ss_item_sk=[$1], ss_store_sk=[$6], ss_net_profit=[$21])
-                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
-              ImpalaProjectRel(RANK_COL=[$1])
+                ImpalaProjectRel(EXPR$0=[*(0.9:DECIMAL(2, 1), $1)])
+                  ImpalaFilterRel(condition=[IS NOT NULL(*(0.9:DECIMAL(2, 1), $1))])
+                    ImpalaAggRel(group=[{0}], RANK_COL=[AVG($1)])
+                      ImpalaProjectRel(ss_store_sk=[$1], ss_net_profit=[$2])
+                        ImpalaFilterRel(condition=[AND(=($1, 457), IS NULL($0))])
+                          ImpalaProjectRel(ss_addr_sk=[$5], ss_store_sk=[$6], ss_net_profit=[$21])
+                            ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
+      ImpalaProjectRel(i_product_name=[$1], RNK=[$3])
+        ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
+          ImpalaFilterRel(condition=[IS NOT NULL($0)])
+            ImpalaProjectRel(i_item_sk=[$0], i_product_name=[$21])
+              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
+          ImpalaFilterRel(condition=[AND(<($1, 11), IS NOT NULL($0))])
+            ImpalaAnalyticRel(ITEM_SK=[$0], RNK=[RANK() OVER (ORDER BY $1)])
+              ImpalaJoinRel(condition=[>($1, $2)], joinType=[inner])
                 ImpalaAggRel(group=[{0}], RANK_COL=[AVG($1)])
-                  ImpalaProjectRel(ss_store_sk=[$1], ss_net_profit=[$2])
-                    ImpalaFilterRel(condition=[AND(=($1, 457), IS NULL($0))])
-                      ImpalaProjectRel(ss_addr_sk=[$5], ss_store_sk=[$6], ss_net_profit=[$21])
+                  ImpalaProjectRel(ss_item_sk=[$0], ss_net_profit=[$2])
+                    ImpalaFilterRel(condition=[=($1, 457)])
+                      ImpalaProjectRel(ss_item_sk=[$1], ss_store_sk=[$6], ss_net_profit=[$21])
                         ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
+                ImpalaProjectRel(EXPR$0=[*(0.9:DECIMAL(2, 1), $1)])
+                  ImpalaFilterRel(condition=[IS NOT NULL(*(0.9:DECIMAL(2, 1), $1))])
+                    ImpalaAggRel(group=[{0}], RANK_COL=[AVG($1)])
+                      ImpalaProjectRel(ss_store_sk=[$1], ss_net_profit=[$2])
+                        ImpalaFilterRel(condition=[AND(=($1, 457), IS NULL($0))])
+                          ImpalaProjectRel(ss_addr_sk=[$5], ss_store_sk=[$6], ss_net_profit=[$21])
+                            ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
 F00:PLAN FRAGMENT [UNPARTITIONED] hosts=1 instances=1
 |  Per-Instance Resources: mem-estimate=160.00MB mem-reservation=80.88MB thread-reservation=1 runtime-filters-memory=2.00MB
-|  max-parallelism=1 segment-costs=[1740398017, 1979329186, 3822129, 1740398017, 1979329186, 3822129, 298691, 3]
+|  max-parallelism=1 segment-costs=[1740398017, 1979330886, 7398213, 1740398017, 1979330886, 7398213, 298691, 3]
 PLAN-ROOT SINK
 |  output exprs: rank(), i_product_name, i_product_name
 |  mem-estimate=4.00MB mem-reservation=4.00MB spill-buffer=2.00MB thread-reservation=0 cost=3
@@ -128,15 +132,16 @@ PLAN-ROOT SINK
 |  |  |
 |  |  15:NESTED LOOP JOIN [INNER JOIN]
 |  |  |  predicates: avg(tpcds_partitioned_parquet_snap.store_sales_1.ss_net_profit) > multiply(CAST(0.9 AS DECIMAL(2,1)), avg(tpcds_partitioned_parquet_snap.store_sales_2.ss_net_profit))
-|  |  |  mem-estimate=12B mem-reservation=0B thread-reservation=0
-|  |  |  tuple-ids=21,25 row-size=24B cardinality=360.18K cost=73800
+|  |  |  mem-estimate=780B mem-reservation=0B thread-reservation=0
+|  |  |  tuple-ids=21,25 row-size=24B cardinality=360.18K cost=3649884
 |  |  |  in pipelines: 12(GETNEXT), 14(OPEN)
 |  |  |
 |  |  |--14:AGGREGATE [FINALIZE]
 |  |  |  |  output: avg(tpcds_partitioned_parquet_snap.store_sales_2.ss_net_profit)
 |  |  |  |  group by: tpcds_partitioned_parquet_snap.store_sales_2.ss_store_sk
+|  |  |  |  having: multiply(CAST(0.9 AS DECIMAL(2,1)), avg(tpcds_partitioned_parquet_snap.store_sales_2.ss_net_profit)) IS NOT NULL
 |  |  |  |  mem-estimate=10.00MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0
-|  |  |  |  tuple-ids=25 row-size=12B cardinality=1 cost=784027
+|  |  |  |  tuple-ids=25 row-size=12B cardinality=65 cost=785727
 |  |  |  |  in pipelines: 14(GETNEXT), 13(OPEN)
 |  |  |  |
 |  |  |  13:SCAN HDFS [tpcds_partitioned_parquet_snap.store_sales]
@@ -219,15 +224,16 @@ PLAN-ROOT SINK
 |  |
 |  05:NESTED LOOP JOIN [INNER JOIN]
 |  |  predicates: avg(tpcds_partitioned_parquet_snap.store_sales.ss_net_profit) > multiply(CAST(0.9 AS DECIMAL(2,1)), avg(tpcds_partitioned_parquet_snap.store_sales_0.ss_net_profit))
-|  |  mem-estimate=12B mem-reservation=0B thread-reservation=0
-|  |  tuple-ids=5,9 row-size=24B cardinality=360.18K cost=73800
+|  |  mem-estimate=780B mem-reservation=0B thread-reservation=0
+|  |  tuple-ids=5,9 row-size=24B cardinality=360.18K cost=3649884
 |  |  in pipelines: 02(GETNEXT), 04(OPEN)
 |  |
 |  |--04:AGGREGATE [FINALIZE]
 |  |  |  output: avg(tpcds_partitioned_parquet_snap.store_sales_0.ss_net_profit)
 |  |  |  group by: tpcds_partitioned_parquet_snap.store_sales_0.ss_store_sk
+|  |  |  having: multiply(CAST(0.9 AS DECIMAL(2,1)), avg(tpcds_partitioned_parquet_snap.store_sales_0.ss_net_profit)) IS NOT NULL
 |  |  |  mem-estimate=10.00MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0
-|  |  |  tuple-ids=9 row-size=12B cardinality=1 cost=784027
+|  |  |  tuple-ids=9 row-size=12B cardinality=65 cost=785727
 |  |  |  in pipelines: 04(GETNEXT), 03(OPEN)
 |  |  |
 |  |  03:SCAN HDFS [tpcds_partitioned_parquet_snap.store_sales]
@@ -281,44 +287,48 @@ PLAN-ROOT SINK
 Max Per-Host Resource Reservation: Memory=534.56MB Threads=63
 Per-Host Resource Estimates: Memory=1.37GB
 ImpalaSortRel(sort0=[$0], dir0=[ASC], fetch=[100:TINYINT])
-  ImpalaProjectRel(RNK=[$7], BEST_PERFORMING=[$5], WORST_PERFORMING=[$1])
-    ImpalaJoinRel(condition=[=($7, $3)], joinType=[inner])
-      ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
-        ImpalaFilterRel(condition=[IS NOT NULL($0)])
-          ImpalaProjectRel(i_item_sk=[$0], i_product_name=[$21])
-            ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
-        ImpalaFilterRel(condition=[AND(<($1, 11), IS NOT NULL($0))])
-          ImpalaAnalyticRel(ITEM_SK=[$0], RNK=[RANK() OVER (ORDER BY $1 DESC)])
-            ImpalaJoinRel(condition=[>($1, *(0.9:DECIMAL(2, 1), $2))], joinType=[inner])
-              ImpalaAggRel(group=[{0}], RANK_COL=[AVG($1)])
-                ImpalaProjectRel(ITEM_SK=[$0], ss_net_profit=[$2])
-                  ImpalaFilterRel(condition=[=($1, 457)])
-                    ImpalaProjectRel(ss_item_sk=[$1], ss_store_sk=[$6], ss_net_profit=[$21])
-                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
-              ImpalaProjectRel(RANK_COL=[$1])
+  ImpalaProjectRel(RNK=[$3], BEST_PERFORMING=[$2], WORST_PERFORMING=[$0])
+    ImpalaJoinRel(condition=[=($3, $1)], joinType=[inner])
+      ImpalaProjectRel(i_product_name=[$1], RNK=[$3])
+        ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
+          ImpalaFilterRel(condition=[IS NOT NULL($0)])
+            ImpalaProjectRel(i_item_sk=[$0], i_product_name=[$21])
+              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
+          ImpalaFilterRel(condition=[AND(<($1, 11), IS NOT NULL($0))])
+            ImpalaAnalyticRel(ITEM_SK=[$0], RNK=[RANK() OVER (ORDER BY $1 DESC)])
+              ImpalaJoinRel(condition=[>($1, $2)], joinType=[inner])
                 ImpalaAggRel(group=[{0}], RANK_COL=[AVG($1)])
-                  ImpalaProjectRel(ss_store_sk=[$1], ss_net_profit=[$2])
-                    ImpalaFilterRel(condition=[AND(=($1, 457), IS NULL($0))])
-                      ImpalaProjectRel(ss_addr_sk=[$5], ss_store_sk=[$6], ss_net_profit=[$21])
+                  ImpalaProjectRel(ss_item_sk=[$0], ss_net_profit=[$2])
+                    ImpalaFilterRel(condition=[=($1, 457)])
+                      ImpalaProjectRel(ss_item_sk=[$1], ss_store_sk=[$6], ss_net_profit=[$21])
                         ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
-      ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
-        ImpalaFilterRel(condition=[IS NOT NULL($0)])
-          ImpalaProjectRel(i_item_sk=[$0], i_product_name=[$21])
-            ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
-        ImpalaFilterRel(condition=[AND(<($1, 11), IS NOT NULL($0))])
-          ImpalaAnalyticRel(ITEM_SK=[$0], RNK=[RANK() OVER (ORDER BY $1)])
-            ImpalaJoinRel(condition=[>($1, *(0.9:DECIMAL(2, 1), $2))], joinType=[inner])
-              ImpalaAggRel(group=[{0}], RANK_COL=[AVG($1)])
-                ImpalaProjectRel(ITEM_SK=[$0], ss_net_profit=[$2])
-                  ImpalaFilterRel(condition=[=($1, 457)])
-                    ImpalaProjectRel(ss_item_sk=[$1], ss_store_sk=[$6], ss_net_profit=[$21])
-                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
-              ImpalaProjectRel(RANK_COL=[$1])
+                ImpalaProjectRel(EXPR$0=[*(0.9:DECIMAL(2, 1), $1)])
+                  ImpalaFilterRel(condition=[IS NOT NULL(*(0.9:DECIMAL(2, 1), $1))])
+                    ImpalaAggRel(group=[{0}], RANK_COL=[AVG($1)])
+                      ImpalaProjectRel(ss_store_sk=[$1], ss_net_profit=[$2])
+                        ImpalaFilterRel(condition=[AND(=($1, 457), IS NULL($0))])
+                          ImpalaProjectRel(ss_addr_sk=[$5], ss_store_sk=[$6], ss_net_profit=[$21])
+                            ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
+      ImpalaProjectRel(i_product_name=[$1], RNK=[$3])
+        ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
+          ImpalaFilterRel(condition=[IS NOT NULL($0)])
+            ImpalaProjectRel(i_item_sk=[$0], i_product_name=[$21])
+              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
+          ImpalaFilterRel(condition=[AND(<($1, 11), IS NOT NULL($0))])
+            ImpalaAnalyticRel(ITEM_SK=[$0], RNK=[RANK() OVER (ORDER BY $1)])
+              ImpalaJoinRel(condition=[>($1, $2)], joinType=[inner])
                 ImpalaAggRel(group=[{0}], RANK_COL=[AVG($1)])
-                  ImpalaProjectRel(ss_store_sk=[$1], ss_net_profit=[$2])
-                    ImpalaFilterRel(condition=[AND(=($1, 457), IS NULL($0))])
-                      ImpalaProjectRel(ss_addr_sk=[$5], ss_store_sk=[$6], ss_net_profit=[$21])
+                  ImpalaProjectRel(ss_item_sk=[$0], ss_net_profit=[$2])
+                    ImpalaFilterRel(condition=[=($1, 457)])
+                      ImpalaProjectRel(ss_item_sk=[$1], ss_store_sk=[$6], ss_net_profit=[$21])
                         ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
+                ImpalaProjectRel(EXPR$0=[*(0.9:DECIMAL(2, 1), $1)])
+                  ImpalaFilterRel(condition=[IS NOT NULL(*(0.9:DECIMAL(2, 1), $1))])
+                    ImpalaAggRel(group=[{0}], RANK_COL=[AVG($1)])
+                      ImpalaProjectRel(ss_store_sk=[$1], ss_net_profit=[$2])
+                        ImpalaFilterRel(condition=[AND(=($1, 457), IS NULL($0))])
+                          ImpalaProjectRel(ss_addr_sk=[$5], ss_store_sk=[$6], ss_net_profit=[$21])
+                            ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
 F13:PLAN FRAGMENT [UNPARTITIONED] hosts=1 instances=1
 |  Per-Instance Resources: mem-estimate=4.02MB mem-reservation=4.00MB thread-reservation=1
 |  max-parallelism=1 segment-costs=[3] cpu-comparison-result=480 [max(1 (self) vs 480 (sum children))]
@@ -420,7 +430,7 @@ max-parallelism=4 segment-costs=[0, 2] cpu-comparison-result=480 [max(8 (self) v
 |  |  |
 |  |  F08:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.store_sales_1.ss_item_sk)] hosts=10 instances=10 (adjusted from 120)
 |  |  Per-Instance Resources: mem-estimate=21.88MB mem-reservation=1.94MB thread-reservation=1
-|  |  max-parallelism=10 segment-costs=[5965893, 3822129, 20] cpu-comparison-result=240 [max(10 (self) vs 240 (sum children))]
+|  |  max-parallelism=10 segment-costs=[5965893, 8545386, 20] cpu-comparison-result=240 [max(10 (self) vs 240 (sum children))]
 |  |  16:TOP-N
 |  |  |  order by: avg(tpcds_partitioned_parquet_snap.store_sales_1.ss_net_profit) ASC NULLS LAST
 |  |  |  limit with ties: 10
@@ -433,44 +443,45 @@ max-parallelism=4 segment-costs=[0, 2] cpu-comparison-result=480 [max(8 (self) v
 |  |  |  join table id: 02
 |  |  |  predicates: avg(tpcds_partitioned_parquet_snap.store_sales_1.ss_net_profit) > multiply(CAST(0.9 AS DECIMAL(2,1)), avg(tpcds_partitioned_parquet_snap.store_sales_2.ss_net_profit))
 |  |  |  mem-estimate=0B mem-reservation=0B thread-reservation=0
-|  |  |  tuple-ids=21,25 row-size=24B cardinality=360.18K cost=73800
+|  |  |  tuple-ids=21,25 row-size=24B cardinality=360.18K cost=4797057
 |  |  |  in pipelines: 31(GETNEXT), 33(OPEN)
 |  |  |
 |  |  |--F16:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.store_sales_1.ss_item_sk)] hosts=10 instances=10
-|  |  |  |  Per-Instance Resources: mem-estimate=16.01KB mem-reservation=0B thread-reservation=1
-|  |  |  |  max-parallelism=10 segment-costs=[0] cpu-comparison-result=120 [max(10 (self) vs 120 (sum children))]
+|  |  |  |  Per-Instance Resources: mem-estimate=16.76KB mem-reservation=0B thread-reservation=1
+|  |  |  |  max-parallelism=10 segment-costs=[80] cpu-comparison-result=120 [max(10 (self) vs 120 (sum children))]
 |  |  |  JOIN BUILD
 |  |  |  |  join-table-id=02 plan-id=03 cohort-id=03
-|  |  |  |  mem-estimate=12B mem-reservation=0B thread-reservation=0 cost=0
+|  |  |  |  mem-estimate=780B mem-reservation=0B thread-reservation=0 cost=0
 |  |  |  |
 |  |  |  34:EXCHANGE [BROADCAST]
 |  |  |  |  mem-estimate=16.00KB mem-reservation=0B thread-reservation=0
-|  |  |  |  tuple-ids=25 row-size=12B cardinality=1 cost=0
+|  |  |  |  tuple-ids=25 row-size=12B cardinality=65 cost=80
 |  |  |  |  in pipelines: 33(GETNEXT)
 |  |  |  |
 |  |  |  F10:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.store_sales_2.ss_store_sk)] hosts=10 instances=10 (adjusted from 120)
-|  |  |  Per-Instance Resources: mem-estimate=10.22MB mem-reservation=1.94MB thread-reservation=1
-|  |  |  max-parallelism=10 segment-costs=[56, 0] cpu-comparison-result=120 [max(10 (self) vs 120 (sum children))]
+|  |  |  Per-Instance Resources: mem-estimate=11.96MB mem-reservation=1.94MB thread-reservation=1
+|  |  |  max-parallelism=10 segment-costs=[37653, 3] cpu-comparison-result=120 [max(10 (self) vs 120 (sum children))]
 |  |  |  33:AGGREGATE [FINALIZE]
 |  |  |  |  output: avg:merge(tpcds_partitioned_parquet_snap.store_sales_2.ss_net_profit)
 |  |  |  |  group by: tpcds_partitioned_parquet_snap.store_sales_2.ss_store_sk
+|  |  |  |  having: multiply(CAST(0.9 AS DECIMAL(2,1)), avg(tpcds_partitioned_parquet_snap.store_sales_2.ss_net_profit)) IS NOT NULL
 |  |  |  |  mem-estimate=10.00MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0
-|  |  |  |  tuple-ids=25 row-size=12B cardinality=1 cost=37
+|  |  |  |  tuple-ids=25 row-size=12B cardinality=65 cost=24622
 |  |  |  |  in pipelines: 33(GETNEXT), 13(OPEN)
 |  |  |  |
 |  |  |  32:EXCHANGE [HASH(tpcds_partitioned_parquet_snap.store_sales_2.ss_store_sk)]
-|  |  |  |  mem-estimate=225.14KB mem-reservation=0B thread-reservation=0
-|  |  |  |  tuple-ids=24 row-size=12B cardinality=120 cost=19
+|  |  |  |  mem-estimate=1.96MB mem-reservation=0B thread-reservation=0
+|  |  |  |  tuple-ids=24 row-size=12B cardinality=78.36K cost=13031
 |  |  |  |  in pipelines: 13(GETNEXT)
 |  |  |  |
 |  |  |  F09:PLAN FRAGMENT [RANDOM] hosts=10 instances=120
 |  |  |  Per-Instance Resources: mem-estimate=26.62MB mem-reservation=10.00MB thread-reservation=1
-|  |  |  max-parallelism=200 segment-costs=[1979329496, 154]
+|  |  |  max-parallelism=200 segment-costs=[1979533484, 100927]
 |  |  |  14:AGGREGATE [STREAMING]
 |  |  |  |  output: avg(tpcds_partitioned_parquet_snap.store_sales_2.ss_net_profit)
 |  |  |  |  group by: tpcds_partitioned_parquet_snap.store_sales_2.ss_store_sk
 |  |  |  |  mem-estimate=10.00MB mem-reservation=2.00MB spill-buffer=64.00KB thread-reservation=0
-|  |  |  |  tuple-ids=24 row-size=12B cardinality=120 cost=784337
+|  |  |  |  tuple-ids=24 row-size=12B cardinality=78.36K cost=988325
 |  |  |  |  in pipelines: 13(GETNEXT)
 |  |  |  |
 |  |  |  13:SCAN HDFS [tpcds_partitioned_parquet_snap.store_sales, RANDOM]
@@ -598,7 +609,7 @@ max-parallelism=4 segment-costs=[241660]
 |  |
 |  F02:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.store_sales.ss_item_sk)] hosts=10 instances=10 (adjusted from 120)
 |  Per-Instance Resources: mem-estimate=21.88MB mem-reservation=1.94MB thread-reservation=1
-|  max-parallelism=10 segment-costs=[5965893, 3822129, 20] cpu-comparison-result=240 [max(10 (self) vs 240 (sum children))]
+|  max-parallelism=10 segment-costs=[5965893, 8545386, 20] cpu-comparison-result=240 [max(10 (self) vs 240 (sum children))]
 |  06:TOP-N
 |  |  order by: avg(tpcds_partitioned_parquet_snap.store_sales.ss_net_profit) DESC NULLS FIRST
 |  |  limit with ties: 10
@@ -611,44 +622,45 @@ max-parallelism=4 segment-costs=[241660]
 |  |  join table id: 04
 |  |  predicates: avg(tpcds_partitioned_parquet_snap.store_sales.ss_net_profit) > multiply(CAST(0.9 AS DECIMAL(2,1)), avg(tpcds_partitioned_parquet_snap.store_sales_0.ss_net_profit))
 |  |  mem-estimate=0B mem-reservation=0B thread-reservation=0
-|  |  tuple-ids=5,9 row-size=24B cardinality=360.18K cost=73800
+|  |  tuple-ids=5,9 row-size=24B cardinality=360.18K cost=4797057
 |  |  in pipelines: 23(GETNEXT), 25(OPEN)
 |  |
 |  |--F18:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.store_sales.ss_item_sk)] hosts=10 instances=10
-|  |  |  Per-Instance Resources: mem-estimate=16.01KB mem-reservation=0B thread-reservation=1
-|  |  |  max-parallelism=10 segment-costs=[0] cpu-comparison-result=120 [max(10 (self) vs 120 (sum children))]
+|  |  |  Per-Instance Resources: mem-estimate=16.76KB mem-reservation=0B thread-reservation=1
+|  |  |  max-parallelism=10 segment-costs=[80] cpu-comparison-result=120 [max(10 (self) vs 120 (sum children))]
 |  |  JOIN BUILD
 |  |  |  join-table-id=04 plan-id=05 cohort-id=04
-|  |  |  mem-estimate=12B mem-reservation=0B thread-reservation=0 cost=0
+|  |  |  mem-estimate=780B mem-reservation=0B thread-reservation=0 cost=0
 |  |  |
 |  |  26:EXCHANGE [BROADCAST]
 |  |  |  mem-estimate=16.00KB mem-reservation=0B thread-reservation=0
-|  |  |  tuple-ids=9 row-size=12B cardinality=1 cost=0
+|  |  |  tuple-ids=9 row-size=12B cardinality=65 cost=80
 |  |  |  in pipelines: 25(GETNEXT)
 |  |  |
 |  |  F04:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.store_sales_0.ss_store_sk)] hosts=10 instances=10 (adjusted from 120)
-|  |  Per-Instance Resources: mem-estimate=10.22MB mem-reservation=1.94MB thread-reservation=1
-|  |  max-parallelism=10 segment-costs=[56, 0] cpu-comparison-result=120 [max(10 (self) vs 120 (sum children))]
+|  |  Per-Instance Resources: mem-estimate=11.96MB mem-reservation=1.94MB thread-reservation=1
+|  |  max-parallelism=10 segment-costs=[37653, 3] cpu-comparison-result=120 [max(10 (self) vs 120 (sum children))]
 |  |  25:AGGREGATE [FINALIZE]
 |  |  |  output: avg:merge(tpcds_partitioned_parquet_snap.store_sales_0.ss_net_profit)
 |  |  |  group by: tpcds_partitioned_parquet_snap.store_sales_0.ss_store_sk
+|  |  |  having: multiply(CAST(0.9 AS DECIMAL(2,1)), avg(tpcds_partitioned_parquet_snap.store_sales_0.ss_net_profit)) IS NOT NULL
 |  |  |  mem-estimate=10.00MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0
-|  |  |  tuple-ids=9 row-size=12B cardinality=1 cost=37
+|  |  |  tuple-ids=9 row-size=12B cardinality=65 cost=24622
 |  |  |  in pipelines: 25(GETNEXT), 03(OPEN)
 |  |  |
 |  |  24:EXCHANGE [HASH(tpcds_partitioned_parquet_snap.store_sales_0.ss_store_sk)]
-|  |  |  mem-estimate=225.14KB mem-reservation=0B thread-reservation=0
-|  |  |  tuple-ids=8 row-size=12B cardinality=120 cost=19
+|  |  |  mem-estimate=1.96MB mem-reservation=0B thread-reservation=0
+|  |  |  tuple-ids=8 row-size=12B cardinality=78.36K cost=13031
 |  |  |  in pipelines: 03(GETNEXT)
 |  |  |
 |  |  F03:PLAN FRAGMENT [RANDOM] hosts=10 instances=120
 |  |  Per-Instance Resources: mem-estimate=26.62MB mem-reservation=10.00MB thread-reservation=1
-|  |  max-parallelism=200 segment-costs=[1979329496, 154]
+|  |  max-parallelism=200 segment-costs=[1979533484, 100927]
 |  |  04:AGGREGATE [STREAMING]
 |  |  |  output: avg(tpcds_partitioned_parquet_snap.store_sales_0.ss_net_profit)
 |  |  |  group by: tpcds_partitioned_parquet_snap.store_sales_0.ss_store_sk
 |  |  |  mem-estimate=10.00MB mem-reservation=2.00MB spill-buffer=64.00KB thread-reservation=0
-|  |  |  tuple-ids=8 row-size=12B cardinality=120 cost=784337
+|  |  |  tuple-ids=8 row-size=12B cardinality=78.36K cost=988325
 |  |  |  in pipelines: 03(GETNEXT)
 |  |  |
 |  |  03:SCAN HDFS [tpcds_partitioned_parquet_snap.store_sales, RANDOM]
@@ -717,44 +729,48 @@ max-parallelism=4 segment-costs=[241660]
 Max Per-Host Resource Reservation: Memory=534.56MB Threads=63
 Per-Host Resource Estimates: Memory=1.37GB
 ImpalaSortRel(sort0=[$0], dir0=[ASC], fetch=[100:TINYINT])
-  ImpalaProjectRel(RNK=[$7], BEST_PERFORMING=[$5], WORST_PERFORMING=[$1])
-    ImpalaJoinRel(condition=[=($7, $3)], joinType=[inner])
-      ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
-        ImpalaFilterRel(condition=[IS NOT NULL($0)])
-          ImpalaProjectRel(i_item_sk=[$0], i_product_name=[$21])
-            ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
-        ImpalaFilterRel(condition=[AND(<($1, 11), IS NOT NULL($0))])
-          ImpalaAnalyticRel(ITEM_SK=[$0], RNK=[RANK() OVER (ORDER BY $1 DESC)])
-            ImpalaJoinRel(condition=[>($1, *(0.9:DECIMAL(2, 1), $2))], joinType=[inner])
-              ImpalaAggRel(group=[{0}], RANK_COL=[AVG($1)])
-                ImpalaProjectRel(ITEM_SK=[$0], ss_net_profit=[$2])
-                  ImpalaFilterRel(condition=[=($1, 457)])
-                    ImpalaProjectRel(ss_item_sk=[$1], ss_store_sk=[$6], ss_net_profit=[$21])
-                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
-              ImpalaProjectRel(RANK_COL=[$1])
+  ImpalaProjectRel(RNK=[$3], BEST_PERFORMING=[$2], WORST_PERFORMING=[$0])
+    ImpalaJoinRel(condition=[=($3, $1)], joinType=[inner])
+      ImpalaProjectRel(i_product_name=[$1], RNK=[$3])
+        ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
+          ImpalaFilterRel(condition=[IS NOT NULL($0)])
+            ImpalaProjectRel(i_item_sk=[$0], i_product_name=[$21])
+              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
+          ImpalaFilterRel(condition=[AND(<($1, 11), IS NOT NULL($0))])
+            ImpalaAnalyticRel(ITEM_SK=[$0], RNK=[RANK() OVER (ORDER BY $1 DESC)])
+              ImpalaJoinRel(condition=[>($1, $2)], joinType=[inner])
                 ImpalaAggRel(group=[{0}], RANK_COL=[AVG($1)])
-                  ImpalaProjectRel(ss_store_sk=[$1], ss_net_profit=[$2])
-                    ImpalaFilterRel(condition=[AND(=($1, 457), IS NULL($0))])
-                      ImpalaProjectRel(ss_addr_sk=[$5], ss_store_sk=[$6], ss_net_profit=[$21])
+                  ImpalaProjectRel(ss_item_sk=[$0], ss_net_profit=[$2])
+                    ImpalaFilterRel(condition=[=($1, 457)])
+                      ImpalaProjectRel(ss_item_sk=[$1], ss_store_sk=[$6], ss_net_profit=[$21])
                         ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
-      ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
-        ImpalaFilterRel(condition=[IS NOT NULL($0)])
-          ImpalaProjectRel(i_item_sk=[$0], i_product_name=[$21])
-            ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
-        ImpalaFilterRel(condition=[AND(<($1, 11), IS NOT NULL($0))])
-          ImpalaAnalyticRel(ITEM_SK=[$0], RNK=[RANK() OVER (ORDER BY $1)])
-            ImpalaJoinRel(condition=[>($1, *(0.9:DECIMAL(2, 1), $2))], joinType=[inner])
-              ImpalaAggRel(group=[{0}], RANK_COL=[AVG($1)])
-                ImpalaProjectRel(ITEM_SK=[$0], ss_net_profit=[$2])
-                  ImpalaFilterRel(condition=[=($1, 457)])
-                    ImpalaProjectRel(ss_item_sk=[$1], ss_store_sk=[$6], ss_net_profit=[$21])
-                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
-              ImpalaProjectRel(RANK_COL=[$1])
+                ImpalaProjectRel(EXPR$0=[*(0.9:DECIMAL(2, 1), $1)])
+                  ImpalaFilterRel(condition=[IS NOT NULL(*(0.9:DECIMAL(2, 1), $1))])
+                    ImpalaAggRel(group=[{0}], RANK_COL=[AVG($1)])
+                      ImpalaProjectRel(ss_store_sk=[$1], ss_net_profit=[$2])
+                        ImpalaFilterRel(condition=[AND(=($1, 457), IS NULL($0))])
+                          ImpalaProjectRel(ss_addr_sk=[$5], ss_store_sk=[$6], ss_net_profit=[$21])
+                            ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
+      ImpalaProjectRel(i_product_name=[$1], RNK=[$3])
+        ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
+          ImpalaFilterRel(condition=[IS NOT NULL($0)])
+            ImpalaProjectRel(i_item_sk=[$0], i_product_name=[$21])
+              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
+          ImpalaFilterRel(condition=[AND(<($1, 11), IS NOT NULL($0))])
+            ImpalaAnalyticRel(ITEM_SK=[$0], RNK=[RANK() OVER (ORDER BY $1)])
+              ImpalaJoinRel(condition=[>($1, $2)], joinType=[inner])
                 ImpalaAggRel(group=[{0}], RANK_COL=[AVG($1)])
-                  ImpalaProjectRel(ss_store_sk=[$1], ss_net_profit=[$2])
-                    ImpalaFilterRel(condition=[AND(=($1, 457), IS NULL($0))])
-                      ImpalaProjectRel(ss_addr_sk=[$5], ss_store_sk=[$6], ss_net_profit=[$21])
+                  ImpalaProjectRel(ss_item_sk=[$0], ss_net_profit=[$2])
+                    ImpalaFilterRel(condition=[=($1, 457)])
+                      ImpalaProjectRel(ss_item_sk=[$1], ss_store_sk=[$6], ss_net_profit=[$21])
                         ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
+                ImpalaProjectRel(EXPR$0=[*(0.9:DECIMAL(2, 1), $1)])
+                  ImpalaFilterRel(condition=[IS NOT NULL(*(0.9:DECIMAL(2, 1), $1))])
+                    ImpalaAggRel(group=[{0}], RANK_COL=[AVG($1)])
+                      ImpalaProjectRel(ss_store_sk=[$1], ss_net_profit=[$2])
+                        ImpalaFilterRel(condition=[AND(=($1, 457), IS NULL($0))])
+                          ImpalaProjectRel(ss_addr_sk=[$5], ss_store_sk=[$6], ss_net_profit=[$21])
+                            ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
 F13:PLAN FRAGMENT [UNPARTITIONED] hosts=1 instances=1
 |  Per-Instance Resources: mem-estimate=4.02MB mem-reservation=4.00MB thread-reservation=1
 |  max-parallelism=1 segment-costs=[3] cpu-comparison-result=480 [max(1 (self) vs 480 (sum children))]
@@ -856,7 +872,7 @@ max-parallelism=4 segment-costs=[0, 2] cpu-comparison-result=480 [max(8 (self) v
 |  |  |
 |  |  F08:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.store_sales_1.ss_item_sk)] hosts=10 instances=10 (adjusted from 120)
 |  |  Per-Instance Resources: mem-estimate=21.88MB mem-reservation=1.94MB thread-reservation=1
-|  |  max-parallelism=10 segment-costs=[5965893, 3822129, 20] cpu-comparison-result=240 [max(10 (self) vs 240 (sum children))]
+|  |  max-parallelism=10 segment-costs=[5965893, 8545386, 20] cpu-comparison-result=240 [max(10 (self) vs 240 (sum children))]
 |  |  16:TOP-N
 |  |  |  order by: avg(tpcds_partitioned_parquet_snap.store_sales_1.ss_net_profit) ASC NULLS LAST
 |  |  |  limit with ties: 10
@@ -869,44 +885,45 @@ max-parallelism=4 segment-costs=[0, 2] cpu-comparison-result=480 [max(8 (self) v
 |  |  |  join table id: 02
 |  |  |  predicates: avg(tpcds_partitioned_parquet_snap.store_sales_1.ss_net_profit) > multiply(CAST(0.9 AS DECIMAL(2,1)), avg(tpcds_partitioned_parquet_snap.store_sales_2.ss_net_profit))
 |  |  |  mem-estimate=0B mem-reservation=0B thread-reservation=0
-|  |  |  tuple-ids=21,25 row-size=24B cardinality=360.18K cost=73800
+|  |  |  tuple-ids=21,25 row-size=24B cardinality=360.18K cost=4797057
 |  |  |  in pipelines: 31(GETNEXT), 33(OPEN)
 |  |  |
 |  |  |--F16:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.store_sales_1.ss_item_sk)] hosts=10 instances=10
-|  |  |  |  Per-Instance Resources: mem-estimate=16.01KB mem-reservation=0B thread-reservation=1
-|  |  |  |  max-parallelism=10 segment-costs=[0] cpu-comparison-result=120 [max(10 (self) vs 120 (sum children))]
+|  |  |  |  Per-Instance Resources: mem-estimate=16.76KB mem-reservation=0B thread-reservation=1
+|  |  |  |  max-parallelism=10 segment-costs=[80] cpu-comparison-result=120 [max(10 (self) vs 120 (sum children))]
 |  |  |  JOIN BUILD
 |  |  |  |  join-table-id=02 plan-id=03 cohort-id=03
-|  |  |  |  mem-estimate=12B mem-reservation=0B thread-reservation=0 cost=0
+|  |  |  |  mem-estimate=780B mem-reservation=0B thread-reservation=0 cost=0
 |  |  |  |
 |  |  |  34:EXCHANGE [BROADCAST]
 |  |  |  |  mem-estimate=16.00KB mem-reservation=0B thread-reservation=0
-|  |  |  |  tuple-ids=25 row-size=12B cardinality=1 cost=0
+|  |  |  |  tuple-ids=25 row-size=12B cardinality=65 cost=80
 |  |  |  |  in pipelines: 33(GETNEXT)
 |  |  |  |
 |  |  |  F10:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.store_sales_2.ss_store_sk)] hosts=10 instances=10 (adjusted from 120)
-|  |  |  Per-Instance Resources: mem-estimate=10.22MB mem-reservation=1.94MB thread-reservation=1
-|  |  |  max-parallelism=10 segment-costs=[56, 0] cpu-comparison-result=120 [max(10 (self) vs 120 (sum children))]
+|  |  |  Per-Instance Resources: mem-estimate=11.96MB mem-reservation=1.94MB thread-reservation=1
+|  |  |  max-parallelism=10 segment-costs=[37653, 3] cpu-comparison-result=120 [max(10 (self) vs 120 (sum children))]
 |  |  |  33:AGGREGATE [FINALIZE]
 |  |  |  |  output: avg:merge(tpcds_partitioned_parquet_snap.store_sales_2.ss_net_profit)
 |  |  |  |  group by: tpcds_partitioned_parquet_snap.store_sales_2.ss_store_sk
+|  |  |  |  having: multiply(CAST(0.9 AS DECIMAL(2,1)), avg(tpcds_partitioned_parquet_snap.store_sales_2.ss_net_profit)) IS NOT NULL
 |  |  |  |  mem-estimate=10.00MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0
-|  |  |  |  tuple-ids=25 row-size=12B cardinality=1 cost=37
+|  |  |  |  tuple-ids=25 row-size=12B cardinality=65 cost=24622
 |  |  |  |  in pipelines: 33(GETNEXT), 13(OPEN)
 |  |  |  |
 |  |  |  32:EXCHANGE [HASH(tpcds_partitioned_parquet_snap.store_sales_2.ss_store_sk)]
-|  |  |  |  mem-estimate=225.14KB mem-reservation=0B thread-reservation=0
-|  |  |  |  tuple-ids=24 row-size=12B cardinality=120 cost=19
+|  |  |  |  mem-estimate=1.96MB mem-reservation=0B thread-reservation=0
+|  |  |  |  tuple-ids=24 row-size=12B cardinality=78.36K cost=13031
 |  |  |  |  in pipelines: 13(GETNEXT)
 |  |  |  |
 |  |  |  F09:PLAN FRAGMENT [RANDOM] hosts=10 instances=120
 |  |  |  Per-Instance Resources: mem-estimate=26.62MB mem-reservation=10.00MB thread-reservation=1
-|  |  |  max-parallelism=200 segment-costs=[1979329496, 154]
+|  |  |  max-parallelism=200 segment-costs=[1979533484, 100927]
 |  |  |  14:AGGREGATE [STREAMING]
 |  |  |  |  output: avg(tpcds_partitioned_parquet_snap.store_sales_2.ss_net_profit)
 |  |  |  |  group by: tpcds_partitioned_parquet_snap.store_sales_2.ss_store_sk
 |  |  |  |  mem-estimate=10.00MB mem-reservation=2.00MB spill-buffer=64.00KB thread-reservation=0
-|  |  |  |  tuple-ids=24 row-size=12B cardinality=120 cost=784337
+|  |  |  |  tuple-ids=24 row-size=12B cardinality=78.36K cost=988325
 |  |  |  |  in pipelines: 13(GETNEXT)
 |  |  |  |
 |  |  |  13:SCAN HDFS [tpcds_partitioned_parquet_snap.store_sales, RANDOM]
@@ -1034,7 +1051,7 @@ max-parallelism=4 segment-costs=[241660]
 |  |
 |  F02:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.store_sales.ss_item_sk)] hosts=10 instances=10 (adjusted from 120)
 |  Per-Instance Resources: mem-estimate=21.88MB mem-reservation=1.94MB thread-reservation=1
-|  max-parallelism=10 segment-costs=[5965893, 3822129, 20] cpu-comparison-result=240 [max(10 (self) vs 240 (sum children))]
+|  max-parallelism=10 segment-costs=[5965893, 8545386, 20] cpu-comparison-result=240 [max(10 (self) vs 240 (sum children))]
 |  06:TOP-N
 |  |  order by: avg(tpcds_partitioned_parquet_snap.store_sales.ss_net_profit) DESC NULLS FIRST
 |  |  limit with ties: 10
@@ -1047,44 +1064,45 @@ max-parallelism=4 segment-costs=[241660]
 |  |  join table id: 04
 |  |  predicates: avg(tpcds_partitioned_parquet_snap.store_sales.ss_net_profit) > multiply(CAST(0.9 AS DECIMAL(2,1)), avg(tpcds_partitioned_parquet_snap.store_sales_0.ss_net_profit))
 |  |  mem-estimate=0B mem-reservation=0B thread-reservation=0
-|  |  tuple-ids=5,9 row-size=24B cardinality=360.18K cost=73800
+|  |  tuple-ids=5,9 row-size=24B cardinality=360.18K cost=4797057
 |  |  in pipelines: 23(GETNEXT), 25(OPEN)
 |  |
 |  |--F18:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.store_sales.ss_item_sk)] hosts=10 instances=10
-|  |  |  Per-Instance Resources: mem-estimate=16.01KB mem-reservation=0B thread-reservation=1
-|  |  |  max-parallelism=10 segment-costs=[0] cpu-comparison-result=120 [max(10 (self) vs 120 (sum children))]
+|  |  |  Per-Instance Resources: mem-estimate=16.76KB mem-reservation=0B thread-reservation=1
+|  |  |  max-parallelism=10 segment-costs=[80] cpu-comparison-result=120 [max(10 (self) vs 120 (sum children))]
 |  |  JOIN BUILD
 |  |  |  join-table-id=04 plan-id=05 cohort-id=04
-|  |  |  mem-estimate=12B mem-reservation=0B thread-reservation=0 cost=0
+|  |  |  mem-estimate=780B mem-reservation=0B thread-reservation=0 cost=0
 |  |  |
 |  |  26:EXCHANGE [BROADCAST]
 |  |  |  mem-estimate=16.00KB mem-reservation=0B thread-reservation=0
-|  |  |  tuple-ids=9 row-size=12B cardinality=1 cost=0
+|  |  |  tuple-ids=9 row-size=12B cardinality=65 cost=80
 |  |  |  in pipelines: 25(GETNEXT)
 |  |  |
 |  |  F04:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.store_sales_0.ss_store_sk)] hosts=10 instances=10 (adjusted from 120)
-|  |  Per-Instance Resources: mem-estimate=10.22MB mem-reservation=1.94MB thread-reservation=1
-|  |  max-parallelism=10 segment-costs=[56, 0] cpu-comparison-result=120 [max(10 (self) vs 120 (sum children))]
+|  |  Per-Instance Resources: mem-estimate=11.96MB mem-reservation=1.94MB thread-reservation=1
+|  |  max-parallelism=10 segment-costs=[37653, 3] cpu-comparison-result=120 [max(10 (self) vs 120 (sum children))]
 |  |  25:AGGREGATE [FINALIZE]
 |  |  |  output: avg:merge(tpcds_partitioned_parquet_snap.store_sales_0.ss_net_profit)
 |  |  |  group by: tpcds_partitioned_parquet_snap.store_sales_0.ss_store_sk
+|  |  |  having: multiply(CAST(0.9 AS DECIMAL(2,1)), avg(tpcds_partitioned_parquet_snap.store_sales_0.ss_net_profit)) IS NOT NULL
 |  |  |  mem-estimate=10.00MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0
-|  |  |  tuple-ids=9 row-size=12B cardinality=1 cost=37
+|  |  |  tuple-ids=9 row-size=12B cardinality=65 cost=24622
 |  |  |  in pipelines: 25(GETNEXT), 03(OPEN)
 |  |  |
 |  |  24:EXCHANGE [HASH(tpcds_partitioned_parquet_snap.store_sales_0.ss_store_sk)]
-|  |  |  mem-estimate=225.14KB mem-reservation=0B thread-reservation=0
-|  |  |  tuple-ids=8 row-size=12B cardinality=120 cost=19
+|  |  |  mem-estimate=1.96MB mem-reservation=0B thread-reservation=0
+|  |  |  tuple-ids=8 row-size=12B cardinality=78.36K cost=13031
 |  |  |  in pipelines: 03(GETNEXT)
 |  |  |
 |  |  F03:PLAN FRAGMENT [RANDOM] hosts=10 instances=120
 |  |  Per-Instance Resources: mem-estimate=26.62MB mem-reservation=10.00MB thread-reservation=1
-|  |  max-parallelism=200 segment-costs=[1979329496, 154]
+|  |  max-parallelism=200 segment-costs=[1979533484, 100927]
 |  |  04:AGGREGATE [STREAMING]
 |  |  |  output: avg(tpcds_partitioned_parquet_snap.store_sales_0.ss_net_profit)
 |  |  |  group by: tpcds_partitioned_parquet_snap.store_sales_0.ss_store_sk
 |  |  |  mem-estimate=10.00MB mem-reservation=2.00MB spill-buffer=64.00KB thread-reservation=0
-|  |  |  tuple-ids=8 row-size=12B cardinality=120 cost=784337
+|  |  |  tuple-ids=8 row-size=12B cardinality=78.36K cost=988325
 |  |  |  in pipelines: 03(GETNEXT)
 |  |  |
 |  |  03:SCAN HDFS [tpcds_partitioned_parquet_snap.store_sales, RANDOM]

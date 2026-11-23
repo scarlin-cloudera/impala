@@ -38,24 +38,29 @@ limit 100
 Max Per-Host Resource Reservation: Memory=13.81MB Threads=1
 Per-Host Resource Estimates: Memory=92MB
 ImpalaSortRel(sort0=[$0], sort1=[$1], sort2=[$2], dir0=[ASC], dir1=[ASC], dir2=[ASC], fetch=[100:TINYINT])
-  ImpalaAggRel(group=[{0, 1, 2}], 30 days=[SUM($3)], 31-60 days=[SUM($4)], 61-90 days=[SUM($5)], 91-120 days=[SUM($6)], >120 days=[SUM($7)])
-    ImpalaProjectRel(EXPR$0=[SUBSTR($8, 1:BIGINT, 20:BIGINT)], SM_TYPE=[$10], WEB_NAME=[$6], cast_$f3=[CAST(CASE(<=(-(CAST($0):BIGINT, CAST($4):BIGINT), 30), 1:TINYINT, 0:TINYINT)):BIGINT], cast_$f4=[CAST(CASE(SEARCH(-(CAST($0):BIGINT, CAST($4):BIGINT), Sarg[(30L:BIGINT..60L:BIGINT]]:BIGINT), 1:TINYINT, 0:TINYINT)):BIGINT], cast_$f5=[CAST(CASE(SEARCH(-(CAST($0):BIGINT, CAST($4):BIGINT), Sarg[(60L:BIGINT..90L:BIGINT]]:BIGINT), 1:TINYINT, 0:TINYINT)):BIGINT], cast_$f6=[CAST(CASE(SEARCH(-(CAST($0):BIGINT, CAST($4):BIGINT), Sarg[(90L:BIGINT..120L:BIGINT]]:BIGINT), 1:TINYINT, 0:TINYINT)):BIGINT], cast_$f7=[CAST(CASE(>(-(CAST($0):BIGINT, CAST($4):BIGINT), 120), 1:TINYINT, 0:TINYINT)):BIGINT])
-      ImpalaJoinRel(condition=[=($0, $11)], joinType=[inner])
-        ImpalaJoinRel(condition=[=($2, $9)], joinType=[inner])
-          ImpalaJoinRel(condition=[=($3, $7)], joinType=[inner])
-            ImpalaJoinRel(condition=[=($1, $5)], joinType=[inner])
-              ImpalaFilterRel(condition=[AND(IS NOT NULL($1), IS NOT NULL($3), IS NOT NULL($2), IS NOT NULL($0))])
-                ImpalaProjectRel(ws_ship_date_sk=[$1], ws_web_site_sk=[$12], ws_ship_mode_sk=[$13], ws_warehouse_sk=[$14], ws_sold_date_sk=[$33])
-                  ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, web_sales]])
-              ImpalaFilterRel(condition=[IS NOT NULL($0)])
-                ImpalaProjectRel(web_site_sk=[$0], web_name=[$4])
-                  ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, web_site]])
+  ImpalaProjectRel(EXPR$0=[$2], sm_type=[$1], web_name=[$0], 30 days=[$3], 31-60 days=[$4], 61-90 days=[$5], 91-120 days=[$6], >120 days=[$7])
+    ImpalaAggRel(group=[{1, 2, 3}], 30 days=[SUM($4)], 31-60 days=[SUM($5)], 61-90 days=[SUM($6)], 91-120 days=[SUM($7)], >120 days=[SUM($8)])
+      ImpalaJoinRel(condition=[=($0, $9)], joinType=[inner])
+        ImpalaProjectRel(ws_ship_date_sk=[$0], web_name=[$2], sm_type=[$10], EXPR$0=[$3], cast_$f3=[$4], cast_$f4=[$5], cast_$f5=[$6], cast_$f6=[$7], cast_$f7=[$8])
+          ImpalaJoinRel(condition=[=($1, $9)], joinType=[inner])
+            ImpalaProjectRel(ws_ship_date_sk=[$0], ws_ship_mode_sk=[$1], web_name=[$3], EXPR$0=[$10], cast_$f3=[$4], cast_$f4=[$5], cast_$f5=[$6], cast_$f6=[$7], cast_$f7=[$8])
+              ImpalaJoinRel(condition=[=($2, $9)], joinType=[inner])
+                ImpalaProjectRel(ws_ship_date_sk=[$0], ws_ship_mode_sk=[$2], ws_warehouse_sk=[$3], web_name=[$10], cast_$f3=[$4], cast_$f4=[$5], cast_$f5=[$6], cast_$f6=[$7], cast_$f7=[$8])
+                  ImpalaJoinRel(condition=[=($1, $9)], joinType=[inner])
+                    ImpalaProjectRel(ws_ship_date_sk=[$0], ws_web_site_sk=[$1], ws_ship_mode_sk=[$2], ws_warehouse_sk=[$3], cast_$f3=[CAST(CASE(<=(-(CAST($0):BIGINT, CAST($4):BIGINT), 30), 1:TINYINT, 0:TINYINT)):BIGINT], cast_$f4=[CAST(CASE(SEARCH(-(CAST($0):BIGINT, CAST($4):BIGINT), Sarg[(30L:BIGINT..60L:BIGINT]]:BIGINT), 1:TINYINT, 0:TINYINT)):BIGINT], cast_$f5=[CAST(CASE(SEARCH(-(CAST($0):BIGINT, CAST($4):BIGINT), Sarg[(60L:BIGINT..90L:BIGINT]]:BIGINT), 1:TINYINT, 0:TINYINT)):BIGINT], cast_$f6=[CAST(CASE(SEARCH(-(CAST($0):BIGINT, CAST($4):BIGINT), Sarg[(90L:BIGINT..120L:BIGINT]]:BIGINT), 1:TINYINT, 0:TINYINT)):BIGINT], cast_$f7=[CAST(CASE(>(-(CAST($0):BIGINT, CAST($4):BIGINT), 120), 1:TINYINT, 0:TINYINT)):BIGINT])
+                      ImpalaFilterRel(condition=[AND(IS NOT NULL($1), IS NOT NULL($3), IS NOT NULL($2), IS NOT NULL($0))])
+                        ImpalaProjectRel(ws_ship_date_sk=[$1], ws_web_site_sk=[$12], ws_ship_mode_sk=[$13], ws_warehouse_sk=[$14], ws_sold_date_sk=[$33])
+                          ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, web_sales]])
+                    ImpalaFilterRel(condition=[IS NOT NULL($0)])
+                      ImpalaProjectRel(web_site_sk=[$0], web_name=[$4])
+                        ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, web_site]])
+                ImpalaProjectRel(w_warehouse_sk=[$0], EXPR$0=[SUBSTR($1, 1:BIGINT, 20:BIGINT)])
+                  ImpalaFilterRel(condition=[IS NOT NULL($0)])
+                    ImpalaProjectRel(w_warehouse_sk=[$0], w_warehouse_name=[$2])
+                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, warehouse]])
             ImpalaFilterRel(condition=[IS NOT NULL($0)])
-              ImpalaProjectRel(w_warehouse_sk=[$0], w_warehouse_name=[$2])
-                ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, warehouse]])
-          ImpalaFilterRel(condition=[IS NOT NULL($0)])
-            ImpalaProjectRel(sm_ship_mode_sk=[$0], sm_type=[$2])
-              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, ship_mode]])
+              ImpalaProjectRel(sm_ship_mode_sk=[$0], sm_type=[$2])
+                ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, ship_mode]])
         ImpalaProjectRel(d_date_sk=[$0])
           ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1194..1205]]), IS NOT NULL($0))])
             ImpalaProjectRel(d_date_sk=[$0], d_month_seq=[$3])
@@ -75,7 +80,7 @@ PLAN-ROOT SINK
 |
 09:AGGREGATE [FINALIZE]
 |  output: sum(CAST(CASE WHEN subtract(CAST(tpcds_partitioned_parquet_snap.web_sales.ws_ship_date_sk AS BIGINT), CAST(tpcds_partitioned_parquet_snap.web_sales.ws_sold_date_sk AS BIGINT)) <= CAST(30 AS BIGINT) THEN CAST(1 AS TINYINT) ELSE CAST(0 AS TINYINT) END AS BIGINT)), sum(CAST(CASE WHEN subtract(CAST(tpcds_partitioned_parquet_snap.web_sales.ws_ship_date_sk AS BIGINT), CAST(tpcds_partitioned_parquet_snap.web_sales.ws_sold_date_sk AS BIGINT)) > CAST(30 AS BIGINT) AND subtract(CAST(tpcds_partitioned_parquet_snap.web_sales.ws_ship_date_sk AS BIGINT), CAST(tpcds_partitioned_parquet_snap.web_sales.ws_sold_date_sk AS BIGINT)) <= CAST(60 AS BIGINT) THEN CAST(1 AS TINYINT) ELSE CAST(0 AS TINYINT) END AS BIGINT)), sum(CAST(CASE WHEN subtract(CAST(tpcds_partitioned_parquet_snap.web_sales.ws_ship_date_sk AS BIGINT), CAST(tpcds_partitioned_parquet_snap.web_sales.ws_sold_date_sk AS BIGINT)) > CAST(60 AS BIGINT) AND subtract(CAST(tpcds_partitioned_parquet_snap.web_sales.ws_ship_date_sk AS BIGINT), CAST(tpcds_partitioned_parquet_snap.web_sales.ws_sold_date_sk AS BIGINT)) <= CAST(90 AS BIGINT) THEN CAST(1 AS TINYINT) ELSE CAST(0 AS TINYINT) END AS BIGINT)), sum(CAST(CASE WHEN subtract(CAST(tpcds_partitioned_parquet_snap.web_sales.ws_ship_date_sk AS BIGINT), CAST(tpcds_partitioned_parquet_snap.web_sales.ws_sold_date_sk AS BIGINT)) > CAST(90 AS BIGINT) AND subtract(CAST(tpcds_partitioned_parquet_snap.web_sales.ws_ship_date_sk AS BIGINT), CAST(tpcds_partitioned_parquet_snap.web_sales.ws_sold_date_sk AS BIGINT)) <= CAST(120 AS BIGINT) THEN CAST(1 AS TINYINT) ELSE CAST(0 AS TINYINT) END AS BIGINT)), sum(CAST(CASE WHEN subtract(CAST(tpcds_partitioned_parquet_snap.web_sales.ws_ship_date_sk AS BIGINT), CAST(tpcds_partitioned_parquet_snap.web_sales.ws_sold_date_sk AS BIGINT)) > CAST(120 AS BIGINT) THEN CAST(1 AS TINYINT) ELSE CAST(0 AS TINYINT) END AS BIGINT))
-|  group by: substr(tpcds_partitioned_parquet_snap.warehouse.w_warehouse_name, CAST(1 AS BIGINT), CAST(20 AS BIGINT)), tpcds_partitioned_parquet_snap.ship_mode.sm_type, tpcds_partitioned_parquet_snap.web_site.web_name
+|  group by: tpcds_partitioned_parquet_snap.web_site.web_name, tpcds_partitioned_parquet_snap.ship_mode.sm_type, substr(tpcds_partitioned_parquet_snap.warehouse.w_warehouse_name, CAST(1 AS BIGINT), CAST(20 AS BIGINT))
 |  mem-estimate=10.00MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0
 |  tuple-ids=10 row-size=90B cardinality=1.39K cost=3517649766
 |  in pipelines: 09(GETNEXT), 00(OPEN)
@@ -178,24 +183,29 @@ PLAN-ROOT SINK
 Max Per-Host Resource Reservation: Memory=132.98MB Threads=22
 Per-Host Resource Estimates: Memory=548MB
 ImpalaSortRel(sort0=[$0], sort1=[$1], sort2=[$2], dir0=[ASC], dir1=[ASC], dir2=[ASC], fetch=[100:TINYINT])
-  ImpalaAggRel(group=[{0, 1, 2}], 30 days=[SUM($3)], 31-60 days=[SUM($4)], 61-90 days=[SUM($5)], 91-120 days=[SUM($6)], >120 days=[SUM($7)])
-    ImpalaProjectRel(EXPR$0=[SUBSTR($8, 1:BIGINT, 20:BIGINT)], SM_TYPE=[$10], WEB_NAME=[$6], cast_$f3=[CAST(CASE(<=(-(CAST($0):BIGINT, CAST($4):BIGINT), 30), 1:TINYINT, 0:TINYINT)):BIGINT], cast_$f4=[CAST(CASE(SEARCH(-(CAST($0):BIGINT, CAST($4):BIGINT), Sarg[(30L:BIGINT..60L:BIGINT]]:BIGINT), 1:TINYINT, 0:TINYINT)):BIGINT], cast_$f5=[CAST(CASE(SEARCH(-(CAST($0):BIGINT, CAST($4):BIGINT), Sarg[(60L:BIGINT..90L:BIGINT]]:BIGINT), 1:TINYINT, 0:TINYINT)):BIGINT], cast_$f6=[CAST(CASE(SEARCH(-(CAST($0):BIGINT, CAST($4):BIGINT), Sarg[(90L:BIGINT..120L:BIGINT]]:BIGINT), 1:TINYINT, 0:TINYINT)):BIGINT], cast_$f7=[CAST(CASE(>(-(CAST($0):BIGINT, CAST($4):BIGINT), 120), 1:TINYINT, 0:TINYINT)):BIGINT])
-      ImpalaJoinRel(condition=[=($0, $11)], joinType=[inner])
-        ImpalaJoinRel(condition=[=($2, $9)], joinType=[inner])
-          ImpalaJoinRel(condition=[=($3, $7)], joinType=[inner])
-            ImpalaJoinRel(condition=[=($1, $5)], joinType=[inner])
-              ImpalaFilterRel(condition=[AND(IS NOT NULL($1), IS NOT NULL($3), IS NOT NULL($2), IS NOT NULL($0))])
-                ImpalaProjectRel(ws_ship_date_sk=[$1], ws_web_site_sk=[$12], ws_ship_mode_sk=[$13], ws_warehouse_sk=[$14], ws_sold_date_sk=[$33])
-                  ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, web_sales]])
-              ImpalaFilterRel(condition=[IS NOT NULL($0)])
-                ImpalaProjectRel(web_site_sk=[$0], web_name=[$4])
-                  ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, web_site]])
+  ImpalaProjectRel(EXPR$0=[$2], sm_type=[$1], web_name=[$0], 30 days=[$3], 31-60 days=[$4], 61-90 days=[$5], 91-120 days=[$6], >120 days=[$7])
+    ImpalaAggRel(group=[{1, 2, 3}], 30 days=[SUM($4)], 31-60 days=[SUM($5)], 61-90 days=[SUM($6)], 91-120 days=[SUM($7)], >120 days=[SUM($8)])
+      ImpalaJoinRel(condition=[=($0, $9)], joinType=[inner])
+        ImpalaProjectRel(ws_ship_date_sk=[$0], web_name=[$2], sm_type=[$10], EXPR$0=[$3], cast_$f3=[$4], cast_$f4=[$5], cast_$f5=[$6], cast_$f6=[$7], cast_$f7=[$8])
+          ImpalaJoinRel(condition=[=($1, $9)], joinType=[inner])
+            ImpalaProjectRel(ws_ship_date_sk=[$0], ws_ship_mode_sk=[$1], web_name=[$3], EXPR$0=[$10], cast_$f3=[$4], cast_$f4=[$5], cast_$f5=[$6], cast_$f6=[$7], cast_$f7=[$8])
+              ImpalaJoinRel(condition=[=($2, $9)], joinType=[inner])
+                ImpalaProjectRel(ws_ship_date_sk=[$0], ws_ship_mode_sk=[$2], ws_warehouse_sk=[$3], web_name=[$10], cast_$f3=[$4], cast_$f4=[$5], cast_$f5=[$6], cast_$f6=[$7], cast_$f7=[$8])
+                  ImpalaJoinRel(condition=[=($1, $9)], joinType=[inner])
+                    ImpalaProjectRel(ws_ship_date_sk=[$0], ws_web_site_sk=[$1], ws_ship_mode_sk=[$2], ws_warehouse_sk=[$3], cast_$f3=[CAST(CASE(<=(-(CAST($0):BIGINT, CAST($4):BIGINT), 30), 1:TINYINT, 0:TINYINT)):BIGINT], cast_$f4=[CAST(CASE(SEARCH(-(CAST($0):BIGINT, CAST($4):BIGINT), Sarg[(30L:BIGINT..60L:BIGINT]]:BIGINT), 1:TINYINT, 0:TINYINT)):BIGINT], cast_$f5=[CAST(CASE(SEARCH(-(CAST($0):BIGINT, CAST($4):BIGINT), Sarg[(60L:BIGINT..90L:BIGINT]]:BIGINT), 1:TINYINT, 0:TINYINT)):BIGINT], cast_$f6=[CAST(CASE(SEARCH(-(CAST($0):BIGINT, CAST($4):BIGINT), Sarg[(90L:BIGINT..120L:BIGINT]]:BIGINT), 1:TINYINT, 0:TINYINT)):BIGINT], cast_$f7=[CAST(CASE(>(-(CAST($0):BIGINT, CAST($4):BIGINT), 120), 1:TINYINT, 0:TINYINT)):BIGINT])
+                      ImpalaFilterRel(condition=[AND(IS NOT NULL($1), IS NOT NULL($3), IS NOT NULL($2), IS NOT NULL($0))])
+                        ImpalaProjectRel(ws_ship_date_sk=[$1], ws_web_site_sk=[$12], ws_ship_mode_sk=[$13], ws_warehouse_sk=[$14], ws_sold_date_sk=[$33])
+                          ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, web_sales]])
+                    ImpalaFilterRel(condition=[IS NOT NULL($0)])
+                      ImpalaProjectRel(web_site_sk=[$0], web_name=[$4])
+                        ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, web_site]])
+                ImpalaProjectRel(w_warehouse_sk=[$0], EXPR$0=[SUBSTR($1, 1:BIGINT, 20:BIGINT)])
+                  ImpalaFilterRel(condition=[IS NOT NULL($0)])
+                    ImpalaProjectRel(w_warehouse_sk=[$0], w_warehouse_name=[$2])
+                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, warehouse]])
             ImpalaFilterRel(condition=[IS NOT NULL($0)])
-              ImpalaProjectRel(w_warehouse_sk=[$0], w_warehouse_name=[$2])
-                ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, warehouse]])
-          ImpalaFilterRel(condition=[IS NOT NULL($0)])
-            ImpalaProjectRel(sm_ship_mode_sk=[$0], sm_type=[$2])
-              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, ship_mode]])
+              ImpalaProjectRel(sm_ship_mode_sk=[$0], sm_type=[$2])
+                ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, ship_mode]])
         ImpalaProjectRel(d_date_sk=[$0])
           ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1194..1205]]), IS NOT NULL($0))])
             ImpalaProjectRel(d_date_sk=[$0], d_month_seq=[$3])
@@ -214,7 +224,7 @@ PLAN-ROOT SINK
 |  tuple-ids=11 row-size=90B cardinality=100 cost=43
 |  in pipelines: 10(GETNEXT)
 |
-F05:PLAN FRAGMENT [HASH(substr(tpcds_partitioned_parquet_snap.warehouse.w_warehouse_name, 1, 20),tpcds_partitioned_parquet_snap.ship_mode.sm_type,tpcds_partitioned_parquet_snap.web_site.web_name)] hosts=10 instances=10 (adjusted from 120)
+F05:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.web_site.web_name,tpcds_partitioned_parquet_snap.ship_mode.sm_type,substr(tpcds_partitioned_parquet_snap.warehouse.w_warehouse_name, 1, 20))] hosts=10 instances=10 (adjusted from 120)
 Per-Instance Resources: mem-estimate=22.39MB mem-reservation=1.94MB thread-reservation=1
 max-parallelism=10 segment-costs=[368409, 8155, 266] cpu-comparison-result=120 [max(10 (self) vs 120 (sum children))]
 10:TOP-N [LIMIT=100]
@@ -225,12 +235,12 @@ max-parallelism=10 segment-costs=[368409, 8155, 266] cpu-comparison-result=120 [
 |
 16:AGGREGATE [FINALIZE]
 |  output: sum:merge(CASE WHEN subtract(tpcds_partitioned_parquet_snap.web_sales.ws_ship_date_sk, tpcds_partitioned_parquet_snap.web_sales.ws_sold_date_sk) <= 30 THEN 1 ELSE 0 END), sum:merge(CASE WHEN subtract(tpcds_partitioned_parquet_snap.web_sales.ws_ship_date_sk, tpcds_partitioned_parquet_snap.web_sales.ws_sold_date_sk) > 30 AND subtract(tpcds_partitioned_parquet_snap.web_sales.ws_ship_date_sk, tpcds_partitioned_parquet_snap.web_sales.ws_sold_date_sk) <= 60 THEN 1 ELSE 0 END), sum:merge(CASE WHEN subtract(tpcds_partitioned_parquet_snap.web_sales.ws_ship_date_sk, tpcds_partitioned_parquet_snap.web_sales.ws_sold_date_sk) > 60 AND subtract(tpcds_partitioned_parquet_snap.web_sales.ws_ship_date_sk, tpcds_partitioned_parquet_snap.web_sales.ws_sold_date_sk) <= 90 THEN 1 ELSE 0 END), sum:merge(CASE WHEN subtract(tpcds_partitioned_parquet_snap.web_sales.ws_ship_date_sk, tpcds_partitioned_parquet_snap.web_sales.ws_sold_date_sk) > 90 AND subtract(tpcds_partitioned_parquet_snap.web_sales.ws_ship_date_sk, tpcds_partitioned_parquet_snap.web_sales.ws_sold_date_sk) <= 120 THEN 1 ELSE 0 END), sum:merge(CASE WHEN subtract(tpcds_partitioned_parquet_snap.web_sales.ws_ship_date_sk, tpcds_partitioned_parquet_snap.web_sales.ws_sold_date_sk) > 120 THEN 1 ELSE 0 END)
-|  group by: substr(tpcds_partitioned_parquet_snap.warehouse.w_warehouse_name, 1, 20), tpcds_partitioned_parquet_snap.ship_mode.sm_type, tpcds_partitioned_parquet_snap.web_site.web_name
+|  group by: tpcds_partitioned_parquet_snap.web_site.web_name, tpcds_partitioned_parquet_snap.ship_mode.sm_type, substr(tpcds_partitioned_parquet_snap.warehouse.w_warehouse_name, 1, 20)
 |  mem-estimate=10.00MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0
 |  tuple-ids=10 row-size=90B cardinality=1.39K cost=281386
 |  in pipelines: 16(GETNEXT), 00(OPEN)
 |
-15:EXCHANGE [HASH(substr(tpcds_partitioned_parquet_snap.warehouse.w_warehouse_name, 1, 20),tpcds_partitioned_parquet_snap.ship_mode.sm_type,tpcds_partitioned_parquet_snap.web_site.web_name)]
+15:EXCHANGE [HASH(tpcds_partitioned_parquet_snap.web_site.web_name,tpcds_partitioned_parquet_snap.ship_mode.sm_type,substr(tpcds_partitioned_parquet_snap.warehouse.w_warehouse_name, 1, 20))]
 |  mem-estimate=12.39MB mem-reservation=0B thread-reservation=0
 |  tuple-ids=10 row-size=90B cardinality=166.32K cost=87023
 |  in pipelines: 00(GETNEXT)
@@ -241,7 +251,7 @@ Per-Instance Resources: mem-estimate=29.66MB mem-reservation=2.12MB thread-reser
 max-parallelism=820 segment-costs=[8106819977, 1045327] cpu-comparison-result=120 [max(120 (self) vs 44 (sum children))]
 09:AGGREGATE [STREAMING]
 |  output: sum(CAST(CASE WHEN subtract(CAST(tpcds_partitioned_parquet_snap.web_sales.ws_ship_date_sk AS BIGINT), CAST(tpcds_partitioned_parquet_snap.web_sales.ws_sold_date_sk AS BIGINT)) <= CAST(30 AS BIGINT) THEN CAST(1 AS TINYINT) ELSE CAST(0 AS TINYINT) END AS BIGINT)), sum(CAST(CASE WHEN subtract(CAST(tpcds_partitioned_parquet_snap.web_sales.ws_ship_date_sk AS BIGINT), CAST(tpcds_partitioned_parquet_snap.web_sales.ws_sold_date_sk AS BIGINT)) > CAST(30 AS BIGINT) AND subtract(CAST(tpcds_partitioned_parquet_snap.web_sales.ws_ship_date_sk AS BIGINT), CAST(tpcds_partitioned_parquet_snap.web_sales.ws_sold_date_sk AS BIGINT)) <= CAST(60 AS BIGINT) THEN CAST(1 AS TINYINT) ELSE CAST(0 AS TINYINT) END AS BIGINT)), sum(CAST(CASE WHEN subtract(CAST(tpcds_partitioned_parquet_snap.web_sales.ws_ship_date_sk AS BIGINT), CAST(tpcds_partitioned_parquet_snap.web_sales.ws_sold_date_sk AS BIGINT)) > CAST(60 AS BIGINT) AND subtract(CAST(tpcds_partitioned_parquet_snap.web_sales.ws_ship_date_sk AS BIGINT), CAST(tpcds_partitioned_parquet_snap.web_sales.ws_sold_date_sk AS BIGINT)) <= CAST(90 AS BIGINT) THEN CAST(1 AS TINYINT) ELSE CAST(0 AS TINYINT) END AS BIGINT)), sum(CAST(CASE WHEN subtract(CAST(tpcds_partitioned_parquet_snap.web_sales.ws_ship_date_sk AS BIGINT), CAST(tpcds_partitioned_parquet_snap.web_sales.ws_sold_date_sk AS BIGINT)) > CAST(90 AS BIGINT) AND subtract(CAST(tpcds_partitioned_parquet_snap.web_sales.ws_ship_date_sk AS BIGINT), CAST(tpcds_partitioned_parquet_snap.web_sales.ws_sold_date_sk AS BIGINT)) <= CAST(120 AS BIGINT) THEN CAST(1 AS TINYINT) ELSE CAST(0 AS TINYINT) END AS BIGINT)), sum(CAST(CASE WHEN subtract(CAST(tpcds_partitioned_parquet_snap.web_sales.ws_ship_date_sk AS BIGINT), CAST(tpcds_partitioned_parquet_snap.web_sales.ws_sold_date_sk AS BIGINT)) > CAST(120 AS BIGINT) THEN CAST(1 AS TINYINT) ELSE CAST(0 AS TINYINT) END AS BIGINT))
-|  group by: substr(tpcds_partitioned_parquet_snap.warehouse.w_warehouse_name, CAST(1 AS BIGINT), CAST(20 AS BIGINT)), tpcds_partitioned_parquet_snap.ship_mode.sm_type, tpcds_partitioned_parquet_snap.web_site.web_name
+|  group by: tpcds_partitioned_parquet_snap.web_site.web_name, tpcds_partitioned_parquet_snap.ship_mode.sm_type, substr(tpcds_partitioned_parquet_snap.warehouse.w_warehouse_name, CAST(1 AS BIGINT), CAST(20 AS BIGINT))
 |  mem-estimate=10.00MB mem-reservation=2.00MB spill-buffer=64.00KB thread-reservation=0
 |  tuple-ids=10 row-size=90B cardinality=166.32K cost=3518396670
 |  in pipelines: 00(GETNEXT)
@@ -412,24 +422,29 @@ max-parallelism=820 segment-costs=[8106819977, 1045327] cpu-comparison-result=12
 Max Per-Host Resource Reservation: Memory=132.98MB Threads=22
 Per-Host Resource Estimates: Memory=548MB
 ImpalaSortRel(sort0=[$0], sort1=[$1], sort2=[$2], dir0=[ASC], dir1=[ASC], dir2=[ASC], fetch=[100:TINYINT])
-  ImpalaAggRel(group=[{0, 1, 2}], 30 days=[SUM($3)], 31-60 days=[SUM($4)], 61-90 days=[SUM($5)], 91-120 days=[SUM($6)], >120 days=[SUM($7)])
-    ImpalaProjectRel(EXPR$0=[SUBSTR($8, 1:BIGINT, 20:BIGINT)], SM_TYPE=[$10], WEB_NAME=[$6], cast_$f3=[CAST(CASE(<=(-(CAST($0):BIGINT, CAST($4):BIGINT), 30), 1:TINYINT, 0:TINYINT)):BIGINT], cast_$f4=[CAST(CASE(SEARCH(-(CAST($0):BIGINT, CAST($4):BIGINT), Sarg[(30L:BIGINT..60L:BIGINT]]:BIGINT), 1:TINYINT, 0:TINYINT)):BIGINT], cast_$f5=[CAST(CASE(SEARCH(-(CAST($0):BIGINT, CAST($4):BIGINT), Sarg[(60L:BIGINT..90L:BIGINT]]:BIGINT), 1:TINYINT, 0:TINYINT)):BIGINT], cast_$f6=[CAST(CASE(SEARCH(-(CAST($0):BIGINT, CAST($4):BIGINT), Sarg[(90L:BIGINT..120L:BIGINT]]:BIGINT), 1:TINYINT, 0:TINYINT)):BIGINT], cast_$f7=[CAST(CASE(>(-(CAST($0):BIGINT, CAST($4):BIGINT), 120), 1:TINYINT, 0:TINYINT)):BIGINT])
-      ImpalaJoinRel(condition=[=($0, $11)], joinType=[inner])
-        ImpalaJoinRel(condition=[=($2, $9)], joinType=[inner])
-          ImpalaJoinRel(condition=[=($3, $7)], joinType=[inner])
-            ImpalaJoinRel(condition=[=($1, $5)], joinType=[inner])
-              ImpalaFilterRel(condition=[AND(IS NOT NULL($1), IS NOT NULL($3), IS NOT NULL($2), IS NOT NULL($0))])
-                ImpalaProjectRel(ws_ship_date_sk=[$1], ws_web_site_sk=[$12], ws_ship_mode_sk=[$13], ws_warehouse_sk=[$14], ws_sold_date_sk=[$33])
-                  ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, web_sales]])
-              ImpalaFilterRel(condition=[IS NOT NULL($0)])
-                ImpalaProjectRel(web_site_sk=[$0], web_name=[$4])
-                  ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, web_site]])
+  ImpalaProjectRel(EXPR$0=[$2], sm_type=[$1], web_name=[$0], 30 days=[$3], 31-60 days=[$4], 61-90 days=[$5], 91-120 days=[$6], >120 days=[$7])
+    ImpalaAggRel(group=[{1, 2, 3}], 30 days=[SUM($4)], 31-60 days=[SUM($5)], 61-90 days=[SUM($6)], 91-120 days=[SUM($7)], >120 days=[SUM($8)])
+      ImpalaJoinRel(condition=[=($0, $9)], joinType=[inner])
+        ImpalaProjectRel(ws_ship_date_sk=[$0], web_name=[$2], sm_type=[$10], EXPR$0=[$3], cast_$f3=[$4], cast_$f4=[$5], cast_$f5=[$6], cast_$f6=[$7], cast_$f7=[$8])
+          ImpalaJoinRel(condition=[=($1, $9)], joinType=[inner])
+            ImpalaProjectRel(ws_ship_date_sk=[$0], ws_ship_mode_sk=[$1], web_name=[$3], EXPR$0=[$10], cast_$f3=[$4], cast_$f4=[$5], cast_$f5=[$6], cast_$f6=[$7], cast_$f7=[$8])
+              ImpalaJoinRel(condition=[=($2, $9)], joinType=[inner])
+                ImpalaProjectRel(ws_ship_date_sk=[$0], ws_ship_mode_sk=[$2], ws_warehouse_sk=[$3], web_name=[$10], cast_$f3=[$4], cast_$f4=[$5], cast_$f5=[$6], cast_$f6=[$7], cast_$f7=[$8])
+                  ImpalaJoinRel(condition=[=($1, $9)], joinType=[inner])
+                    ImpalaProjectRel(ws_ship_date_sk=[$0], ws_web_site_sk=[$1], ws_ship_mode_sk=[$2], ws_warehouse_sk=[$3], cast_$f3=[CAST(CASE(<=(-(CAST($0):BIGINT, CAST($4):BIGINT), 30), 1:TINYINT, 0:TINYINT)):BIGINT], cast_$f4=[CAST(CASE(SEARCH(-(CAST($0):BIGINT, CAST($4):BIGINT), Sarg[(30L:BIGINT..60L:BIGINT]]:BIGINT), 1:TINYINT, 0:TINYINT)):BIGINT], cast_$f5=[CAST(CASE(SEARCH(-(CAST($0):BIGINT, CAST($4):BIGINT), Sarg[(60L:BIGINT..90L:BIGINT]]:BIGINT), 1:TINYINT, 0:TINYINT)):BIGINT], cast_$f6=[CAST(CASE(SEARCH(-(CAST($0):BIGINT, CAST($4):BIGINT), Sarg[(90L:BIGINT..120L:BIGINT]]:BIGINT), 1:TINYINT, 0:TINYINT)):BIGINT], cast_$f7=[CAST(CASE(>(-(CAST($0):BIGINT, CAST($4):BIGINT), 120), 1:TINYINT, 0:TINYINT)):BIGINT])
+                      ImpalaFilterRel(condition=[AND(IS NOT NULL($1), IS NOT NULL($3), IS NOT NULL($2), IS NOT NULL($0))])
+                        ImpalaProjectRel(ws_ship_date_sk=[$1], ws_web_site_sk=[$12], ws_ship_mode_sk=[$13], ws_warehouse_sk=[$14], ws_sold_date_sk=[$33])
+                          ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, web_sales]])
+                    ImpalaFilterRel(condition=[IS NOT NULL($0)])
+                      ImpalaProjectRel(web_site_sk=[$0], web_name=[$4])
+                        ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, web_site]])
+                ImpalaProjectRel(w_warehouse_sk=[$0], EXPR$0=[SUBSTR($1, 1:BIGINT, 20:BIGINT)])
+                  ImpalaFilterRel(condition=[IS NOT NULL($0)])
+                    ImpalaProjectRel(w_warehouse_sk=[$0], w_warehouse_name=[$2])
+                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, warehouse]])
             ImpalaFilterRel(condition=[IS NOT NULL($0)])
-              ImpalaProjectRel(w_warehouse_sk=[$0], w_warehouse_name=[$2])
-                ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, warehouse]])
-          ImpalaFilterRel(condition=[IS NOT NULL($0)])
-            ImpalaProjectRel(sm_ship_mode_sk=[$0], sm_type=[$2])
-              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, ship_mode]])
+              ImpalaProjectRel(sm_ship_mode_sk=[$0], sm_type=[$2])
+                ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, ship_mode]])
         ImpalaProjectRel(d_date_sk=[$0])
           ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1194..1205]]), IS NOT NULL($0))])
             ImpalaProjectRel(d_date_sk=[$0], d_month_seq=[$3])
@@ -448,7 +463,7 @@ PLAN-ROOT SINK
 |  tuple-ids=11 row-size=90B cardinality=100 cost=43
 |  in pipelines: 10(GETNEXT)
 |
-F05:PLAN FRAGMENT [HASH(substr(tpcds_partitioned_parquet_snap.warehouse.w_warehouse_name, 1, 20),tpcds_partitioned_parquet_snap.ship_mode.sm_type,tpcds_partitioned_parquet_snap.web_site.web_name)] hosts=10 instances=10 (adjusted from 120)
+F05:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.web_site.web_name,tpcds_partitioned_parquet_snap.ship_mode.sm_type,substr(tpcds_partitioned_parquet_snap.warehouse.w_warehouse_name, 1, 20))] hosts=10 instances=10 (adjusted from 120)
 Per-Instance Resources: mem-estimate=22.39MB mem-reservation=1.94MB thread-reservation=1
 max-parallelism=10 segment-costs=[368409, 8155, 266] cpu-comparison-result=120 [max(10 (self) vs 120 (sum children))]
 10:TOP-N [LIMIT=100]
@@ -459,12 +474,12 @@ max-parallelism=10 segment-costs=[368409, 8155, 266] cpu-comparison-result=120 [
 |
 16:AGGREGATE [FINALIZE]
 |  output: sum:merge(CASE WHEN subtract(tpcds_partitioned_parquet_snap.web_sales.ws_ship_date_sk, tpcds_partitioned_parquet_snap.web_sales.ws_sold_date_sk) <= 30 THEN 1 ELSE 0 END), sum:merge(CASE WHEN subtract(tpcds_partitioned_parquet_snap.web_sales.ws_ship_date_sk, tpcds_partitioned_parquet_snap.web_sales.ws_sold_date_sk) > 30 AND subtract(tpcds_partitioned_parquet_snap.web_sales.ws_ship_date_sk, tpcds_partitioned_parquet_snap.web_sales.ws_sold_date_sk) <= 60 THEN 1 ELSE 0 END), sum:merge(CASE WHEN subtract(tpcds_partitioned_parquet_snap.web_sales.ws_ship_date_sk, tpcds_partitioned_parquet_snap.web_sales.ws_sold_date_sk) > 60 AND subtract(tpcds_partitioned_parquet_snap.web_sales.ws_ship_date_sk, tpcds_partitioned_parquet_snap.web_sales.ws_sold_date_sk) <= 90 THEN 1 ELSE 0 END), sum:merge(CASE WHEN subtract(tpcds_partitioned_parquet_snap.web_sales.ws_ship_date_sk, tpcds_partitioned_parquet_snap.web_sales.ws_sold_date_sk) > 90 AND subtract(tpcds_partitioned_parquet_snap.web_sales.ws_ship_date_sk, tpcds_partitioned_parquet_snap.web_sales.ws_sold_date_sk) <= 120 THEN 1 ELSE 0 END), sum:merge(CASE WHEN subtract(tpcds_partitioned_parquet_snap.web_sales.ws_ship_date_sk, tpcds_partitioned_parquet_snap.web_sales.ws_sold_date_sk) > 120 THEN 1 ELSE 0 END)
-|  group by: substr(tpcds_partitioned_parquet_snap.warehouse.w_warehouse_name, 1, 20), tpcds_partitioned_parquet_snap.ship_mode.sm_type, tpcds_partitioned_parquet_snap.web_site.web_name
+|  group by: tpcds_partitioned_parquet_snap.web_site.web_name, tpcds_partitioned_parquet_snap.ship_mode.sm_type, substr(tpcds_partitioned_parquet_snap.warehouse.w_warehouse_name, 1, 20)
 |  mem-estimate=10.00MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0
 |  tuple-ids=10 row-size=90B cardinality=1.39K cost=281386
 |  in pipelines: 16(GETNEXT), 00(OPEN)
 |
-15:EXCHANGE [HASH(substr(tpcds_partitioned_parquet_snap.warehouse.w_warehouse_name, 1, 20),tpcds_partitioned_parquet_snap.ship_mode.sm_type,tpcds_partitioned_parquet_snap.web_site.web_name)]
+15:EXCHANGE [HASH(tpcds_partitioned_parquet_snap.web_site.web_name,tpcds_partitioned_parquet_snap.ship_mode.sm_type,substr(tpcds_partitioned_parquet_snap.warehouse.w_warehouse_name, 1, 20))]
 |  mem-estimate=12.39MB mem-reservation=0B thread-reservation=0
 |  tuple-ids=10 row-size=90B cardinality=166.32K cost=87023
 |  in pipelines: 00(GETNEXT)
@@ -475,7 +490,7 @@ Per-Instance Resources: mem-estimate=29.66MB mem-reservation=2.12MB thread-reser
 max-parallelism=820 segment-costs=[8106819977, 1045327] cpu-comparison-result=120 [max(120 (self) vs 44 (sum children))]
 09:AGGREGATE [STREAMING]
 |  output: sum(CAST(CASE WHEN subtract(CAST(tpcds_partitioned_parquet_snap.web_sales.ws_ship_date_sk AS BIGINT), CAST(tpcds_partitioned_parquet_snap.web_sales.ws_sold_date_sk AS BIGINT)) <= CAST(30 AS BIGINT) THEN CAST(1 AS TINYINT) ELSE CAST(0 AS TINYINT) END AS BIGINT)), sum(CAST(CASE WHEN subtract(CAST(tpcds_partitioned_parquet_snap.web_sales.ws_ship_date_sk AS BIGINT), CAST(tpcds_partitioned_parquet_snap.web_sales.ws_sold_date_sk AS BIGINT)) > CAST(30 AS BIGINT) AND subtract(CAST(tpcds_partitioned_parquet_snap.web_sales.ws_ship_date_sk AS BIGINT), CAST(tpcds_partitioned_parquet_snap.web_sales.ws_sold_date_sk AS BIGINT)) <= CAST(60 AS BIGINT) THEN CAST(1 AS TINYINT) ELSE CAST(0 AS TINYINT) END AS BIGINT)), sum(CAST(CASE WHEN subtract(CAST(tpcds_partitioned_parquet_snap.web_sales.ws_ship_date_sk AS BIGINT), CAST(tpcds_partitioned_parquet_snap.web_sales.ws_sold_date_sk AS BIGINT)) > CAST(60 AS BIGINT) AND subtract(CAST(tpcds_partitioned_parquet_snap.web_sales.ws_ship_date_sk AS BIGINT), CAST(tpcds_partitioned_parquet_snap.web_sales.ws_sold_date_sk AS BIGINT)) <= CAST(90 AS BIGINT) THEN CAST(1 AS TINYINT) ELSE CAST(0 AS TINYINT) END AS BIGINT)), sum(CAST(CASE WHEN subtract(CAST(tpcds_partitioned_parquet_snap.web_sales.ws_ship_date_sk AS BIGINT), CAST(tpcds_partitioned_parquet_snap.web_sales.ws_sold_date_sk AS BIGINT)) > CAST(90 AS BIGINT) AND subtract(CAST(tpcds_partitioned_parquet_snap.web_sales.ws_ship_date_sk AS BIGINT), CAST(tpcds_partitioned_parquet_snap.web_sales.ws_sold_date_sk AS BIGINT)) <= CAST(120 AS BIGINT) THEN CAST(1 AS TINYINT) ELSE CAST(0 AS TINYINT) END AS BIGINT)), sum(CAST(CASE WHEN subtract(CAST(tpcds_partitioned_parquet_snap.web_sales.ws_ship_date_sk AS BIGINT), CAST(tpcds_partitioned_parquet_snap.web_sales.ws_sold_date_sk AS BIGINT)) > CAST(120 AS BIGINT) THEN CAST(1 AS TINYINT) ELSE CAST(0 AS TINYINT) END AS BIGINT))
-|  group by: substr(tpcds_partitioned_parquet_snap.warehouse.w_warehouse_name, CAST(1 AS BIGINT), CAST(20 AS BIGINT)), tpcds_partitioned_parquet_snap.ship_mode.sm_type, tpcds_partitioned_parquet_snap.web_site.web_name
+|  group by: tpcds_partitioned_parquet_snap.web_site.web_name, tpcds_partitioned_parquet_snap.ship_mode.sm_type, substr(tpcds_partitioned_parquet_snap.warehouse.w_warehouse_name, CAST(1 AS BIGINT), CAST(20 AS BIGINT))
 |  mem-estimate=10.00MB mem-reservation=2.00MB spill-buffer=64.00KB thread-reservation=0
 |  tuple-ids=10 row-size=90B cardinality=166.32K cost=3518396670
 |  in pipelines: 00(GETNEXT)

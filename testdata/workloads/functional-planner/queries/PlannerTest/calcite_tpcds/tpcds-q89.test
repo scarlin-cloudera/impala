@@ -34,28 +34,29 @@ ImpalaProjectRel(I_CATEGORY=[$0], I_CLASS=[$1], I_BRAND=[$2], S_STORE_NAME=[$3],
   ImpalaSortRel(sort0=[$8], sort1=[$3], dir0=[ASC], dir1=[ASC], fetch=[100:TINYINT])
     ImpalaProjectRel(I_CATEGORY=[$0], I_CLASS=[$1], I_BRAND=[$2], S_STORE_NAME=[$3], S_COMPANY_NAME=[$4], D_MOY=[$5], SUM_SALES=[$6], AVG_MONTHLY_SALES=[$7], EXPR$8=[-($6, $7)])
       ImpalaFilterRel(condition=[>(CASE(<>($7, 0.000000), /(ABS(-($6, $7)), $7), null:DECIMAL(38, 6)), 0.1:DECIMAL(2, 1))])
-        ImpalaAnalyticRel(I_CATEGORY=[$0], I_CLASS=[$1], I_BRAND=[$2], S_STORE_NAME=[$3], S_COMPANY_NAME=[$4], D_MOY=[$5], SUM_SALES=[$6], AVG_MONTHLY_SALES=[AVG(CAST($6):DECIMAL(38, 6)) OVER (PARTITION BY $0, $2, $3, $4)])
-          ImpalaAggRel(group=[{0, 1, 2, 3, 4, 5}], SUM_SALES=[SUM($6)])
-            ImpalaProjectRel(I_CATEGORY=[$7], I_CLASS=[$6], I_BRAND=[$5], S_STORE_NAME=[$11], S_COMPANY_NAME=[$12], D_MOY=[$9], ss_sales_price=[$2])
-              ImpalaJoinRel(condition=[=($1, $10)], joinType=[inner])
-                ImpalaJoinRel(condition=[=($3, $8)], joinType=[inner])
-                  ImpalaJoinRel(condition=[=($0, $4)], joinType=[inner])
-                    ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($3), IS NOT NULL($1))])
-                      ImpalaProjectRel(ss_item_sk=[$1], ss_store_sk=[$6], ss_sales_price=[$12], ss_sold_date_sk=[$22])
-                        ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
-                    ImpalaFilterRel(condition=[AND(SEARCH($3, Sarg[_UTF-8'Books':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'Children':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'Home':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'Men':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'Music':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'Women':VARCHAR(2147483647) CHARACTER SET "UTF-8"]:VARCHAR(2147483647) CHARACTER SET "UTF-8"), OR(SEARCH($3, Sarg[_UTF-8'Home':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'Music':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'Women':VARCHAR(2147483647) CHARACTER SET "UTF-8"]:VARCHAR(2147483647) CHARACTER SET "UTF-8"), SEARCH($2, Sarg[_UTF-8'home repair':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'infants':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'sports-apparel':VARCHAR(2147483647) CHARACTER SET "UTF-8"]:VARCHAR(2147483647) CHARACTER SET "UTF-8")), OR(SEARCH($2, Sarg[_UTF-8'bedding':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'fragrances':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'pop':VARCHAR(2147483647) CHARACTER SET "UTF-8"]:VARCHAR(2147483647) CHARACTER SET "UTF-8"), SEARCH($3, Sarg[_UTF-8'Books':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'Children':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'Men':VARCHAR(2147483647) CHARACTER SET "UTF-8"]:VARCHAR(2147483647) CHARACTER SET "UTF-8")), SEARCH($2, Sarg[_UTF-8'bedding':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'fragrances':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'home repair':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'infants':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'pop':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'sports-apparel':VARCHAR(2147483647) CHARACTER SET "UTF-8"]:VARCHAR(2147483647) CHARACTER SET "UTF-8"), IS NOT NULL($0))])
-                      ImpalaProjectRel(i_item_sk=[$0], i_brand=[$8], i_class=[$10], i_category=[$12])
-                        ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
+        ImpalaAnalyticRel(I_CATEGORY=[$2], I_CLASS=[$1], I_BRAND=[$0], S_STORE_NAME=[$4], S_COMPANY_NAME=[$5], D_MOY=[$3], SUM_SALES=[$6], AVG_MONTHLY_SALES=[AVG(CAST($6):DECIMAL(38, 6)) OVER (PARTITION BY $2, $0, $4, $5)])
+          ImpalaAggRel(group=[{2, 3, 4, 5, 7, 8}], SUM_SALES=[SUM($1)])
+            ImpalaJoinRel(condition=[=($0, $6)], joinType=[inner])
+              ImpalaProjectRel(ss_store_sk=[$0], ss_sales_price=[$1], i_brand=[$3], i_class=[$4], i_category=[$5], d_moy=[$7])
+                ImpalaJoinRel(condition=[=($2, $6)], joinType=[inner])
+                  ImpalaProjectRel(ss_store_sk=[$1], ss_sales_price=[$2], ss_sold_date_sk=[$3], i_brand=[$5], i_class=[$6], i_category=[$7])
+                    ImpalaJoinRel(condition=[=($0, $4)], joinType=[inner])
+                      ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($3), IS NOT NULL($1))])
+                        ImpalaProjectRel(ss_item_sk=[$1], ss_store_sk=[$6], ss_sales_price=[$12], ss_sold_date_sk=[$22])
+                          ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
+                      ImpalaFilterRel(condition=[AND(SEARCH($3, Sarg[_UTF-8'Books':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'Children':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'Home':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'Men':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'Music':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'Women':VARCHAR(2147483647) CHARACTER SET "UTF-8"]:VARCHAR(2147483647) CHARACTER SET "UTF-8"), OR(SEARCH($3, Sarg[_UTF-8'Home':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'Music':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'Women':VARCHAR(2147483647) CHARACTER SET "UTF-8"]:VARCHAR(2147483647) CHARACTER SET "UTF-8"), SEARCH($2, Sarg[_UTF-8'home repair':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'infants':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'sports-apparel':VARCHAR(2147483647) CHARACTER SET "UTF-8"]:VARCHAR(2147483647) CHARACTER SET "UTF-8")), OR(SEARCH($2, Sarg[_UTF-8'bedding':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'fragrances':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'pop':VARCHAR(2147483647) CHARACTER SET "UTF-8"]:VARCHAR(2147483647) CHARACTER SET "UTF-8"), SEARCH($3, Sarg[_UTF-8'Books':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'Children':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'Men':VARCHAR(2147483647) CHARACTER SET "UTF-8"]:VARCHAR(2147483647) CHARACTER SET "UTF-8")), SEARCH($2, Sarg[_UTF-8'bedding':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'fragrances':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'home repair':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'infants':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'pop':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'sports-apparel':VARCHAR(2147483647) CHARACTER SET "UTF-8"]:VARCHAR(2147483647) CHARACTER SET "UTF-8"), IS NOT NULL($0))])
+                        ImpalaProjectRel(i_item_sk=[$0], i_brand=[$8], i_class=[$10], i_category=[$12])
+                          ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
                   ImpalaProjectRel(d_date_sk=[$0], d_moy=[$2])
                     ImpalaFilterRel(condition=[AND(=($1, 2001), IS NOT NULL($0))])
                       ImpalaProjectRel(d_date_sk=[$0], d_year=[$6], d_moy=[$8])
                         ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
-                ImpalaFilterRel(condition=[IS NOT NULL($0)])
-                  ImpalaProjectRel(s_store_sk=[$0], s_store_name=[$5], s_company_name=[$17])
-                    ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store]])
+              ImpalaFilterRel(condition=[IS NOT NULL($0)])
+                ImpalaProjectRel(s_store_sk=[$0], s_store_name=[$5], s_company_name=[$17])
+                  ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store]])
 F00:PLAN FRAGMENT [UNPARTITIONED] hosts=1 instances=1
 |  Per-Instance Resources: mem-estimate=978.81MB mem-reservation=53.00MB thread-reservation=1 runtime-filters-memory=3.00MB
-|  max-parallelism=1 segment-costs=[611164544, 16900305, 9031203, 800]
+|  max-parallelism=1 segment-costs=[611164544, 16900306, 9031203, 800]
 PLAN-ROOT SINK
 |  output exprs: tpcds_partitioned_parquet_snap.item.i_category, tpcds_partitioned_parquet_snap.item.i_class, tpcds_partitioned_parquet_snap.item.i_brand, tpcds_partitioned_parquet_snap.store.s_store_name, tpcds_partitioned_parquet_snap.store.s_company_name, tpcds_partitioned_parquet_snap.date_dim.d_moy, sum(tpcds_partitioned_parquet_snap.store_sales.ss_sales_price), avg(sum(tpcds_partitioned_parquet_snap.store_sales.ss_sales_price))
 |  mem-estimate=4.00MB mem-reservation=4.00MB spill-buffer=2.00MB thread-reservation=0 cost=800
@@ -83,12 +84,12 @@ PLAN-ROOT SINK
 08:SORT
 |  order by: tpcds_partitioned_parquet_snap.item.i_category ASC NULLS LAST, tpcds_partitioned_parquet_snap.item.i_brand ASC NULLS LAST, tpcds_partitioned_parquet_snap.store.s_store_name ASC NULLS LAST, tpcds_partitioned_parquet_snap.store.s_company_name ASC NULLS LAST
 |  mem-estimate=343.87MB mem-reservation=12.00MB spill-buffer=2.00MB thread-reservation=0
-|  tuple-ids=13 row-size=121B cardinality=2.99M cost=16900305
+|  tuple-ids=13 row-size=121B cardinality=2.99M cost=16900306
 |  in pipelines: 08(GETNEXT), 07(OPEN)
 |
 07:AGGREGATE [FINALIZE]
 |  output: sum(tpcds_partitioned_parquet_snap.store_sales.ss_sales_price)
-|  group by: tpcds_partitioned_parquet_snap.item.i_category, tpcds_partitioned_parquet_snap.item.i_class, tpcds_partitioned_parquet_snap.item.i_brand, tpcds_partitioned_parquet_snap.store.s_store_name, tpcds_partitioned_parquet_snap.store.s_company_name, tpcds_partitioned_parquet_snap.date_dim.d_moy
+|  group by: tpcds_partitioned_parquet_snap.item.i_brand, tpcds_partitioned_parquet_snap.item.i_class, tpcds_partitioned_parquet_snap.item.i_category, tpcds_partitioned_parquet_snap.date_dim.d_moy, tpcds_partitioned_parquet_snap.store.s_store_name, tpcds_partitioned_parquet_snap.store.s_company_name
 |  mem-estimate=627.93MB mem-reservation=34.00MB spill-buffer=2.00MB thread-reservation=0
 |  tuple-ids=8 row-size=121B cardinality=2.99M cost=59327956
 |  in pipelines: 07(GETNEXT), 00(OPEN)
@@ -176,25 +177,26 @@ ImpalaProjectRel(I_CATEGORY=[$0], I_CLASS=[$1], I_BRAND=[$2], S_STORE_NAME=[$3],
   ImpalaSortRel(sort0=[$8], sort1=[$3], dir0=[ASC], dir1=[ASC], fetch=[100:TINYINT])
     ImpalaProjectRel(I_CATEGORY=[$0], I_CLASS=[$1], I_BRAND=[$2], S_STORE_NAME=[$3], S_COMPANY_NAME=[$4], D_MOY=[$5], SUM_SALES=[$6], AVG_MONTHLY_SALES=[$7], EXPR$8=[-($6, $7)])
       ImpalaFilterRel(condition=[>(CASE(<>($7, 0.000000), /(ABS(-($6, $7)), $7), null:DECIMAL(38, 6)), 0.1:DECIMAL(2, 1))])
-        ImpalaAnalyticRel(I_CATEGORY=[$0], I_CLASS=[$1], I_BRAND=[$2], S_STORE_NAME=[$3], S_COMPANY_NAME=[$4], D_MOY=[$5], SUM_SALES=[$6], AVG_MONTHLY_SALES=[AVG(CAST($6):DECIMAL(38, 6)) OVER (PARTITION BY $0, $2, $3, $4)])
-          ImpalaAggRel(group=[{0, 1, 2, 3, 4, 5}], SUM_SALES=[SUM($6)])
-            ImpalaProjectRel(I_CATEGORY=[$7], I_CLASS=[$6], I_BRAND=[$5], S_STORE_NAME=[$11], S_COMPANY_NAME=[$12], D_MOY=[$9], ss_sales_price=[$2])
-              ImpalaJoinRel(condition=[=($1, $10)], joinType=[inner])
-                ImpalaJoinRel(condition=[=($3, $8)], joinType=[inner])
-                  ImpalaJoinRel(condition=[=($0, $4)], joinType=[inner])
-                    ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($3), IS NOT NULL($1))])
-                      ImpalaProjectRel(ss_item_sk=[$1], ss_store_sk=[$6], ss_sales_price=[$12], ss_sold_date_sk=[$22])
-                        ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
-                    ImpalaFilterRel(condition=[AND(SEARCH($3, Sarg[_UTF-8'Books':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'Children':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'Home':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'Men':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'Music':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'Women':VARCHAR(2147483647) CHARACTER SET "UTF-8"]:VARCHAR(2147483647) CHARACTER SET "UTF-8"), OR(SEARCH($3, Sarg[_UTF-8'Home':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'Music':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'Women':VARCHAR(2147483647) CHARACTER SET "UTF-8"]:VARCHAR(2147483647) CHARACTER SET "UTF-8"), SEARCH($2, Sarg[_UTF-8'home repair':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'infants':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'sports-apparel':VARCHAR(2147483647) CHARACTER SET "UTF-8"]:VARCHAR(2147483647) CHARACTER SET "UTF-8")), OR(SEARCH($2, Sarg[_UTF-8'bedding':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'fragrances':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'pop':VARCHAR(2147483647) CHARACTER SET "UTF-8"]:VARCHAR(2147483647) CHARACTER SET "UTF-8"), SEARCH($3, Sarg[_UTF-8'Books':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'Children':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'Men':VARCHAR(2147483647) CHARACTER SET "UTF-8"]:VARCHAR(2147483647) CHARACTER SET "UTF-8")), SEARCH($2, Sarg[_UTF-8'bedding':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'fragrances':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'home repair':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'infants':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'pop':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'sports-apparel':VARCHAR(2147483647) CHARACTER SET "UTF-8"]:VARCHAR(2147483647) CHARACTER SET "UTF-8"), IS NOT NULL($0))])
-                      ImpalaProjectRel(i_item_sk=[$0], i_brand=[$8], i_class=[$10], i_category=[$12])
-                        ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
+        ImpalaAnalyticRel(I_CATEGORY=[$2], I_CLASS=[$1], I_BRAND=[$0], S_STORE_NAME=[$4], S_COMPANY_NAME=[$5], D_MOY=[$3], SUM_SALES=[$6], AVG_MONTHLY_SALES=[AVG(CAST($6):DECIMAL(38, 6)) OVER (PARTITION BY $2, $0, $4, $5)])
+          ImpalaAggRel(group=[{2, 3, 4, 5, 7, 8}], SUM_SALES=[SUM($1)])
+            ImpalaJoinRel(condition=[=($0, $6)], joinType=[inner])
+              ImpalaProjectRel(ss_store_sk=[$0], ss_sales_price=[$1], i_brand=[$3], i_class=[$4], i_category=[$5], d_moy=[$7])
+                ImpalaJoinRel(condition=[=($2, $6)], joinType=[inner])
+                  ImpalaProjectRel(ss_store_sk=[$1], ss_sales_price=[$2], ss_sold_date_sk=[$3], i_brand=[$5], i_class=[$6], i_category=[$7])
+                    ImpalaJoinRel(condition=[=($0, $4)], joinType=[inner])
+                      ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($3), IS NOT NULL($1))])
+                        ImpalaProjectRel(ss_item_sk=[$1], ss_store_sk=[$6], ss_sales_price=[$12], ss_sold_date_sk=[$22])
+                          ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
+                      ImpalaFilterRel(condition=[AND(SEARCH($3, Sarg[_UTF-8'Books':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'Children':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'Home':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'Men':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'Music':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'Women':VARCHAR(2147483647) CHARACTER SET "UTF-8"]:VARCHAR(2147483647) CHARACTER SET "UTF-8"), OR(SEARCH($3, Sarg[_UTF-8'Home':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'Music':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'Women':VARCHAR(2147483647) CHARACTER SET "UTF-8"]:VARCHAR(2147483647) CHARACTER SET "UTF-8"), SEARCH($2, Sarg[_UTF-8'home repair':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'infants':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'sports-apparel':VARCHAR(2147483647) CHARACTER SET "UTF-8"]:VARCHAR(2147483647) CHARACTER SET "UTF-8")), OR(SEARCH($2, Sarg[_UTF-8'bedding':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'fragrances':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'pop':VARCHAR(2147483647) CHARACTER SET "UTF-8"]:VARCHAR(2147483647) CHARACTER SET "UTF-8"), SEARCH($3, Sarg[_UTF-8'Books':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'Children':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'Men':VARCHAR(2147483647) CHARACTER SET "UTF-8"]:VARCHAR(2147483647) CHARACTER SET "UTF-8")), SEARCH($2, Sarg[_UTF-8'bedding':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'fragrances':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'home repair':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'infants':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'pop':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'sports-apparel':VARCHAR(2147483647) CHARACTER SET "UTF-8"]:VARCHAR(2147483647) CHARACTER SET "UTF-8"), IS NOT NULL($0))])
+                        ImpalaProjectRel(i_item_sk=[$0], i_brand=[$8], i_class=[$10], i_category=[$12])
+                          ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
                   ImpalaProjectRel(d_date_sk=[$0], d_moy=[$2])
                     ImpalaFilterRel(condition=[AND(=($1, 2001), IS NOT NULL($0))])
                       ImpalaProjectRel(d_date_sk=[$0], d_year=[$6], d_moy=[$8])
                         ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
-                ImpalaFilterRel(condition=[IS NOT NULL($0)])
-                  ImpalaProjectRel(s_store_sk=[$0], s_store_name=[$5], s_company_name=[$17])
-                    ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store]])
+              ImpalaFilterRel(condition=[IS NOT NULL($0)])
+                ImpalaProjectRel(s_store_sk=[$0], s_store_name=[$5], s_company_name=[$17])
+                  ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store]])
 F06:PLAN FRAGMENT [UNPARTITIONED] hosts=1 instances=1
 |  Per-Instance Resources: mem-estimate=4.14MB mem-reservation=4.00MB thread-reservation=1
 |  max-parallelism=1 segment-costs=[852] cpu-comparison-result=80 [max(1 (self) vs 80 (sum children))]
@@ -211,7 +213,7 @@ PLAN-ROOT SINK
 |
 F05:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.item.i_category,tpcds_partitioned_parquet_snap.item.i_brand,tpcds_partitioned_parquet_snap.store.s_store_name,tpcds_partitioned_parquet_snap.store.s_company_name)] hosts=10 instances=10 (adjusted from 120)
 Per-Instance Resources: mem-estimate=49.61MB mem-reservation=16.00MB thread-reservation=1
-max-parallelism=10 segment-costs=[18890602, 9031203, 389] cpu-comparison-result=80 [max(10 (self) vs 80 (sum children))]
+max-parallelism=10 segment-costs=[18890603, 9031203, 389] cpu-comparison-result=80 [max(10 (self) vs 80 (sum children))]
 11:TOP-N [LIMIT=100]
 |  order by: subtract(sum(tpcds_partitioned_parquet_snap.store_sales.ss_sales_price), avg(sum(tpcds_partitioned_parquet_snap.store_sales.ss_sales_price))) ASC NULLS LAST, tpcds_partitioned_parquet_snap.store.s_store_name ASC NULLS LAST
 |  mem-estimate=13.36KB mem-reservation=0B thread-reservation=0
@@ -235,7 +237,7 @@ max-parallelism=10 segment-costs=[18890602, 9031203, 389] cpu-comparison-result=
 08:SORT
 |  order by: tpcds_partitioned_parquet_snap.item.i_category ASC NULLS LAST, tpcds_partitioned_parquet_snap.item.i_brand ASC NULLS LAST, tpcds_partitioned_parquet_snap.store.s_store_name ASC NULLS LAST, tpcds_partitioned_parquet_snap.store.s_company_name ASC NULLS LAST
 |  mem-estimate=34.39MB mem-reservation=12.00MB spill-buffer=2.00MB thread-reservation=0
-|  tuple-ids=13 row-size=121B cardinality=2.99M cost=16900305
+|  tuple-ids=13 row-size=121B cardinality=2.99M cost=16900306
 |  in pipelines: 08(GETNEXT), 16(OPEN)
 |
 17:EXCHANGE [HASH(tpcds_partitioned_parquet_snap.item.i_category,tpcds_partitioned_parquet_snap.item.i_brand,tpcds_partitioned_parquet_snap.store.s_store_name,tpcds_partitioned_parquet_snap.store.s_company_name)]
@@ -243,28 +245,28 @@ max-parallelism=10 segment-costs=[18890602, 9031203, 389] cpu-comparison-result=
 |  tuple-ids=8 row-size=121B cardinality=2.99M cost=1990297
 |  in pipelines: 16(GETNEXT)
 |
-F04:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.item.i_category,tpcds_partitioned_parquet_snap.item.i_class,tpcds_partitioned_parquet_snap.item.i_brand,tpcds_partitioned_parquet_snap.store.s_store_name,tpcds_partitioned_parquet_snap.store.s_company_name,tpcds_partitioned_parquet_snap.date_dim.d_moy)] hosts=10 instances=10 (adjusted from 120)
+F04:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.item.i_brand,tpcds_partitioned_parquet_snap.item.i_class,tpcds_partitioned_parquet_snap.item.i_category,tpcds_partitioned_parquet_snap.date_dim.d_moy,tpcds_partitioned_parquet_snap.store.s_store_name,tpcds_partitioned_parquet_snap.store.s_company_name)] hosts=10 instances=10 (adjusted from 120)
 Per-Instance Resources: mem-estimate=422.89MB mem-reservation=34.00MB thread-reservation=1
-max-parallelism=10 segment-costs=[78486115, 24759038] cpu-comparison-result=80 [max(10 (self) vs 80 (sum children))]
+max-parallelism=10 segment-costs=[78486116, 24759039] cpu-comparison-result=80 [max(10 (self) vs 80 (sum children))]
 16:AGGREGATE [FINALIZE]
 |  output: sum:merge(tpcds_partitioned_parquet_snap.store_sales.ss_sales_price)
-|  group by: tpcds_partitioned_parquet_snap.item.i_category, tpcds_partitioned_parquet_snap.item.i_class, tpcds_partitioned_parquet_snap.item.i_brand, tpcds_partitioned_parquet_snap.store.s_store_name, tpcds_partitioned_parquet_snap.store.s_company_name, tpcds_partitioned_parquet_snap.date_dim.d_moy
+|  group by: tpcds_partitioned_parquet_snap.item.i_brand, tpcds_partitioned_parquet_snap.item.i_class, tpcds_partitioned_parquet_snap.item.i_category, tpcds_partitioned_parquet_snap.date_dim.d_moy, tpcds_partitioned_parquet_snap.store.s_store_name, tpcds_partitioned_parquet_snap.store.s_company_name
 |  mem-estimate=403.14MB mem-reservation=34.00MB spill-buffer=2.00MB thread-reservation=0
 |  tuple-ids=8 row-size=121B cardinality=2.99M cost=57261160
 |  in pipelines: 16(GETNEXT), 00(OPEN)
 |
-15:EXCHANGE [HASH(tpcds_partitioned_parquet_snap.item.i_category,tpcds_partitioned_parquet_snap.item.i_class,tpcds_partitioned_parquet_snap.item.i_brand,tpcds_partitioned_parquet_snap.store.s_store_name,tpcds_partitioned_parquet_snap.store.s_company_name,tpcds_partitioned_parquet_snap.date_dim.d_moy)]
+15:EXCHANGE [HASH(tpcds_partitioned_parquet_snap.item.i_brand,tpcds_partitioned_parquet_snap.item.i_class,tpcds_partitioned_parquet_snap.item.i_category,tpcds_partitioned_parquet_snap.date_dim.d_moy,tpcds_partitioned_parquet_snap.store.s_store_name,tpcds_partitioned_parquet_snap.store.s_company_name)]
 |  mem-estimate=19.75MB mem-reservation=0B thread-reservation=0
-|  tuple-ids=8 row-size=121B cardinality=31.83M cost=21224955
+|  tuple-ids=8 row-size=121B cardinality=31.83M cost=21224956
 |  in pipelines: 00(GETNEXT)
 |
 F00:PLAN FRAGMENT [RANDOM] hosts=10 instances=80 (adjusted from 120)
 Per-Host Shared Resources: mem-estimate=3.00MB mem-reservation=3.00MB thread-reservation=0 runtime-filters-memory=3.00MB
 Per-Instance Resources: mem-estimate=60.46MB mem-reservation=34.50MB thread-reservation=1
-max-parallelism=80 segment-costs=[741554214, 264035694] cpu-comparison-result=80 [max(80 (self) vs 36 (sum children))]
+max-parallelism=80 segment-costs=[741554214, 264035709] cpu-comparison-result=80 [max(80 (self) vs 36 (sum children))]
 07:AGGREGATE [STREAMING]
 |  output: sum(tpcds_partitioned_parquet_snap.store_sales.ss_sales_price)
-|  group by: tpcds_partitioned_parquet_snap.item.i_category, tpcds_partitioned_parquet_snap.item.i_class, tpcds_partitioned_parquet_snap.item.i_brand, tpcds_partitioned_parquet_snap.store.s_store_name, tpcds_partitioned_parquet_snap.store.s_company_name, tpcds_partitioned_parquet_snap.date_dim.d_moy
+|  group by: tpcds_partitioned_parquet_snap.item.i_brand, tpcds_partitioned_parquet_snap.item.i_class, tpcds_partitioned_parquet_snap.item.i_category, tpcds_partitioned_parquet_snap.date_dim.d_moy, tpcds_partitioned_parquet_snap.store.s_store_name, tpcds_partitioned_parquet_snap.store.s_company_name
 |  mem-estimate=39.58MB mem-reservation=34.00MB spill-buffer=2.00MB thread-reservation=0
 |  tuple-ids=8 row-size=121B cardinality=31.83M cost=189969928
 |  in pipelines: 00(GETNEXT)
@@ -403,25 +405,26 @@ ImpalaProjectRel(I_CATEGORY=[$0], I_CLASS=[$1], I_BRAND=[$2], S_STORE_NAME=[$3],
   ImpalaSortRel(sort0=[$8], sort1=[$3], dir0=[ASC], dir1=[ASC], fetch=[100:TINYINT])
     ImpalaProjectRel(I_CATEGORY=[$0], I_CLASS=[$1], I_BRAND=[$2], S_STORE_NAME=[$3], S_COMPANY_NAME=[$4], D_MOY=[$5], SUM_SALES=[$6], AVG_MONTHLY_SALES=[$7], EXPR$8=[-($6, $7)])
       ImpalaFilterRel(condition=[>(CASE(<>($7, 0.000000), /(ABS(-($6, $7)), $7), null:DECIMAL(38, 6)), 0.1:DECIMAL(2, 1))])
-        ImpalaAnalyticRel(I_CATEGORY=[$0], I_CLASS=[$1], I_BRAND=[$2], S_STORE_NAME=[$3], S_COMPANY_NAME=[$4], D_MOY=[$5], SUM_SALES=[$6], AVG_MONTHLY_SALES=[AVG(CAST($6):DECIMAL(38, 6)) OVER (PARTITION BY $0, $2, $3, $4)])
-          ImpalaAggRel(group=[{0, 1, 2, 3, 4, 5}], SUM_SALES=[SUM($6)])
-            ImpalaProjectRel(I_CATEGORY=[$7], I_CLASS=[$6], I_BRAND=[$5], S_STORE_NAME=[$11], S_COMPANY_NAME=[$12], D_MOY=[$9], ss_sales_price=[$2])
-              ImpalaJoinRel(condition=[=($1, $10)], joinType=[inner])
-                ImpalaJoinRel(condition=[=($3, $8)], joinType=[inner])
-                  ImpalaJoinRel(condition=[=($0, $4)], joinType=[inner])
-                    ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($3), IS NOT NULL($1))])
-                      ImpalaProjectRel(ss_item_sk=[$1], ss_store_sk=[$6], ss_sales_price=[$12], ss_sold_date_sk=[$22])
-                        ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
-                    ImpalaFilterRel(condition=[AND(SEARCH($3, Sarg[_UTF-8'Books':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'Children':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'Home':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'Men':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'Music':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'Women':VARCHAR(2147483647) CHARACTER SET "UTF-8"]:VARCHAR(2147483647) CHARACTER SET "UTF-8"), OR(SEARCH($3, Sarg[_UTF-8'Home':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'Music':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'Women':VARCHAR(2147483647) CHARACTER SET "UTF-8"]:VARCHAR(2147483647) CHARACTER SET "UTF-8"), SEARCH($2, Sarg[_UTF-8'home repair':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'infants':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'sports-apparel':VARCHAR(2147483647) CHARACTER SET "UTF-8"]:VARCHAR(2147483647) CHARACTER SET "UTF-8")), OR(SEARCH($2, Sarg[_UTF-8'bedding':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'fragrances':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'pop':VARCHAR(2147483647) CHARACTER SET "UTF-8"]:VARCHAR(2147483647) CHARACTER SET "UTF-8"), SEARCH($3, Sarg[_UTF-8'Books':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'Children':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'Men':VARCHAR(2147483647) CHARACTER SET "UTF-8"]:VARCHAR(2147483647) CHARACTER SET "UTF-8")), SEARCH($2, Sarg[_UTF-8'bedding':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'fragrances':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'home repair':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'infants':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'pop':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'sports-apparel':VARCHAR(2147483647) CHARACTER SET "UTF-8"]:VARCHAR(2147483647) CHARACTER SET "UTF-8"), IS NOT NULL($0))])
-                      ImpalaProjectRel(i_item_sk=[$0], i_brand=[$8], i_class=[$10], i_category=[$12])
-                        ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
+        ImpalaAnalyticRel(I_CATEGORY=[$2], I_CLASS=[$1], I_BRAND=[$0], S_STORE_NAME=[$4], S_COMPANY_NAME=[$5], D_MOY=[$3], SUM_SALES=[$6], AVG_MONTHLY_SALES=[AVG(CAST($6):DECIMAL(38, 6)) OVER (PARTITION BY $2, $0, $4, $5)])
+          ImpalaAggRel(group=[{2, 3, 4, 5, 7, 8}], SUM_SALES=[SUM($1)])
+            ImpalaJoinRel(condition=[=($0, $6)], joinType=[inner])
+              ImpalaProjectRel(ss_store_sk=[$0], ss_sales_price=[$1], i_brand=[$3], i_class=[$4], i_category=[$5], d_moy=[$7])
+                ImpalaJoinRel(condition=[=($2, $6)], joinType=[inner])
+                  ImpalaProjectRel(ss_store_sk=[$1], ss_sales_price=[$2], ss_sold_date_sk=[$3], i_brand=[$5], i_class=[$6], i_category=[$7])
+                    ImpalaJoinRel(condition=[=($0, $4)], joinType=[inner])
+                      ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($3), IS NOT NULL($1))])
+                        ImpalaProjectRel(ss_item_sk=[$1], ss_store_sk=[$6], ss_sales_price=[$12], ss_sold_date_sk=[$22])
+                          ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
+                      ImpalaFilterRel(condition=[AND(SEARCH($3, Sarg[_UTF-8'Books':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'Children':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'Home':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'Men':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'Music':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'Women':VARCHAR(2147483647) CHARACTER SET "UTF-8"]:VARCHAR(2147483647) CHARACTER SET "UTF-8"), OR(SEARCH($3, Sarg[_UTF-8'Home':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'Music':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'Women':VARCHAR(2147483647) CHARACTER SET "UTF-8"]:VARCHAR(2147483647) CHARACTER SET "UTF-8"), SEARCH($2, Sarg[_UTF-8'home repair':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'infants':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'sports-apparel':VARCHAR(2147483647) CHARACTER SET "UTF-8"]:VARCHAR(2147483647) CHARACTER SET "UTF-8")), OR(SEARCH($2, Sarg[_UTF-8'bedding':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'fragrances':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'pop':VARCHAR(2147483647) CHARACTER SET "UTF-8"]:VARCHAR(2147483647) CHARACTER SET "UTF-8"), SEARCH($3, Sarg[_UTF-8'Books':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'Children':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'Men':VARCHAR(2147483647) CHARACTER SET "UTF-8"]:VARCHAR(2147483647) CHARACTER SET "UTF-8")), SEARCH($2, Sarg[_UTF-8'bedding':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'fragrances':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'home repair':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'infants':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'pop':VARCHAR(2147483647) CHARACTER SET "UTF-8", _UTF-8'sports-apparel':VARCHAR(2147483647) CHARACTER SET "UTF-8"]:VARCHAR(2147483647) CHARACTER SET "UTF-8"), IS NOT NULL($0))])
+                        ImpalaProjectRel(i_item_sk=[$0], i_brand=[$8], i_class=[$10], i_category=[$12])
+                          ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
                   ImpalaProjectRel(d_date_sk=[$0], d_moy=[$2])
                     ImpalaFilterRel(condition=[AND(=($1, 2001), IS NOT NULL($0))])
                       ImpalaProjectRel(d_date_sk=[$0], d_year=[$6], d_moy=[$8])
                         ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
-                ImpalaFilterRel(condition=[IS NOT NULL($0)])
-                  ImpalaProjectRel(s_store_sk=[$0], s_store_name=[$5], s_company_name=[$17])
-                    ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store]])
+              ImpalaFilterRel(condition=[IS NOT NULL($0)])
+                ImpalaProjectRel(s_store_sk=[$0], s_store_name=[$5], s_company_name=[$17])
+                  ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store]])
 F06:PLAN FRAGMENT [UNPARTITIONED] hosts=1 instances=1
 |  Per-Instance Resources: mem-estimate=4.14MB mem-reservation=4.00MB thread-reservation=1
 |  max-parallelism=1 segment-costs=[852] cpu-comparison-result=80 [max(1 (self) vs 80 (sum children))]
@@ -438,7 +441,7 @@ PLAN-ROOT SINK
 |
 F05:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.item.i_category,tpcds_partitioned_parquet_snap.item.i_brand,tpcds_partitioned_parquet_snap.store.s_store_name,tpcds_partitioned_parquet_snap.store.s_company_name)] hosts=10 instances=10 (adjusted from 120)
 Per-Instance Resources: mem-estimate=49.61MB mem-reservation=16.00MB thread-reservation=1
-max-parallelism=10 segment-costs=[18890602, 9031203, 389] cpu-comparison-result=80 [max(10 (self) vs 80 (sum children))]
+max-parallelism=10 segment-costs=[18890603, 9031203, 389] cpu-comparison-result=80 [max(10 (self) vs 80 (sum children))]
 11:TOP-N [LIMIT=100]
 |  order by: subtract(sum(tpcds_partitioned_parquet_snap.store_sales.ss_sales_price), avg(sum(tpcds_partitioned_parquet_snap.store_sales.ss_sales_price))) ASC NULLS LAST, tpcds_partitioned_parquet_snap.store.s_store_name ASC NULLS LAST
 |  mem-estimate=13.36KB mem-reservation=0B thread-reservation=0
@@ -462,7 +465,7 @@ max-parallelism=10 segment-costs=[18890602, 9031203, 389] cpu-comparison-result=
 08:SORT
 |  order by: tpcds_partitioned_parquet_snap.item.i_category ASC NULLS LAST, tpcds_partitioned_parquet_snap.item.i_brand ASC NULLS LAST, tpcds_partitioned_parquet_snap.store.s_store_name ASC NULLS LAST, tpcds_partitioned_parquet_snap.store.s_company_name ASC NULLS LAST
 |  mem-estimate=34.39MB mem-reservation=12.00MB spill-buffer=2.00MB thread-reservation=0
-|  tuple-ids=13 row-size=121B cardinality=2.99M cost=16900305
+|  tuple-ids=13 row-size=121B cardinality=2.99M cost=16900306
 |  in pipelines: 08(GETNEXT), 16(OPEN)
 |
 17:EXCHANGE [HASH(tpcds_partitioned_parquet_snap.item.i_category,tpcds_partitioned_parquet_snap.item.i_brand,tpcds_partitioned_parquet_snap.store.s_store_name,tpcds_partitioned_parquet_snap.store.s_company_name)]
@@ -470,28 +473,28 @@ max-parallelism=10 segment-costs=[18890602, 9031203, 389] cpu-comparison-result=
 |  tuple-ids=8 row-size=121B cardinality=2.99M cost=1990297
 |  in pipelines: 16(GETNEXT)
 |
-F04:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.item.i_category,tpcds_partitioned_parquet_snap.item.i_class,tpcds_partitioned_parquet_snap.item.i_brand,tpcds_partitioned_parquet_snap.store.s_store_name,tpcds_partitioned_parquet_snap.store.s_company_name,tpcds_partitioned_parquet_snap.date_dim.d_moy)] hosts=10 instances=10 (adjusted from 120)
+F04:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.item.i_brand,tpcds_partitioned_parquet_snap.item.i_class,tpcds_partitioned_parquet_snap.item.i_category,tpcds_partitioned_parquet_snap.date_dim.d_moy,tpcds_partitioned_parquet_snap.store.s_store_name,tpcds_partitioned_parquet_snap.store.s_company_name)] hosts=10 instances=10 (adjusted from 120)
 Per-Instance Resources: mem-estimate=422.89MB mem-reservation=34.00MB thread-reservation=1
-max-parallelism=10 segment-costs=[78486115, 24759038] cpu-comparison-result=80 [max(10 (self) vs 80 (sum children))]
+max-parallelism=10 segment-costs=[78486116, 24759039] cpu-comparison-result=80 [max(10 (self) vs 80 (sum children))]
 16:AGGREGATE [FINALIZE]
 |  output: sum:merge(tpcds_partitioned_parquet_snap.store_sales.ss_sales_price)
-|  group by: tpcds_partitioned_parquet_snap.item.i_category, tpcds_partitioned_parquet_snap.item.i_class, tpcds_partitioned_parquet_snap.item.i_brand, tpcds_partitioned_parquet_snap.store.s_store_name, tpcds_partitioned_parquet_snap.store.s_company_name, tpcds_partitioned_parquet_snap.date_dim.d_moy
+|  group by: tpcds_partitioned_parquet_snap.item.i_brand, tpcds_partitioned_parquet_snap.item.i_class, tpcds_partitioned_parquet_snap.item.i_category, tpcds_partitioned_parquet_snap.date_dim.d_moy, tpcds_partitioned_parquet_snap.store.s_store_name, tpcds_partitioned_parquet_snap.store.s_company_name
 |  mem-estimate=403.14MB mem-reservation=34.00MB spill-buffer=2.00MB thread-reservation=0
 |  tuple-ids=8 row-size=121B cardinality=2.99M cost=57261160
 |  in pipelines: 16(GETNEXT), 00(OPEN)
 |
-15:EXCHANGE [HASH(tpcds_partitioned_parquet_snap.item.i_category,tpcds_partitioned_parquet_snap.item.i_class,tpcds_partitioned_parquet_snap.item.i_brand,tpcds_partitioned_parquet_snap.store.s_store_name,tpcds_partitioned_parquet_snap.store.s_company_name,tpcds_partitioned_parquet_snap.date_dim.d_moy)]
+15:EXCHANGE [HASH(tpcds_partitioned_parquet_snap.item.i_brand,tpcds_partitioned_parquet_snap.item.i_class,tpcds_partitioned_parquet_snap.item.i_category,tpcds_partitioned_parquet_snap.date_dim.d_moy,tpcds_partitioned_parquet_snap.store.s_store_name,tpcds_partitioned_parquet_snap.store.s_company_name)]
 |  mem-estimate=19.75MB mem-reservation=0B thread-reservation=0
-|  tuple-ids=8 row-size=121B cardinality=31.83M cost=21224955
+|  tuple-ids=8 row-size=121B cardinality=31.83M cost=21224956
 |  in pipelines: 00(GETNEXT)
 |
 F00:PLAN FRAGMENT [RANDOM] hosts=10 instances=80 (adjusted from 120)
 Per-Host Shared Resources: mem-estimate=3.00MB mem-reservation=3.00MB thread-reservation=0 runtime-filters-memory=3.00MB
 Per-Instance Resources: mem-estimate=60.46MB mem-reservation=34.50MB thread-reservation=1
-max-parallelism=80 segment-costs=[741554214, 264035694] cpu-comparison-result=80 [max(80 (self) vs 36 (sum children))]
+max-parallelism=80 segment-costs=[741554214, 264035709] cpu-comparison-result=80 [max(80 (self) vs 36 (sum children))]
 07:AGGREGATE [STREAMING]
 |  output: sum(tpcds_partitioned_parquet_snap.store_sales.ss_sales_price)
-|  group by: tpcds_partitioned_parquet_snap.item.i_category, tpcds_partitioned_parquet_snap.item.i_class, tpcds_partitioned_parquet_snap.item.i_brand, tpcds_partitioned_parquet_snap.store.s_store_name, tpcds_partitioned_parquet_snap.store.s_company_name, tpcds_partitioned_parquet_snap.date_dim.d_moy
+|  group by: tpcds_partitioned_parquet_snap.item.i_brand, tpcds_partitioned_parquet_snap.item.i_class, tpcds_partitioned_parquet_snap.item.i_category, tpcds_partitioned_parquet_snap.date_dim.d_moy, tpcds_partitioned_parquet_snap.store.s_store_name, tpcds_partitioned_parquet_snap.store.s_company_name
 |  mem-estimate=39.58MB mem-reservation=34.00MB spill-buffer=2.00MB thread-reservation=0
 |  tuple-ids=8 row-size=121B cardinality=31.83M cost=189969928
 |  in pipelines: 00(GETNEXT)
