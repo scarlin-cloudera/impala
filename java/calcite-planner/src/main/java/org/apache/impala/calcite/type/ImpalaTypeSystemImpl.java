@@ -197,7 +197,7 @@ public class ImpalaTypeSystemImpl extends RelDataTypeSystemImpl {
         rdt = typeFactory.createSqlType(SqlTypeName.BIGINT);
         break;
     }
-    return typeFactory.createTypeWithNullability(rdt, true);
+    return typeFactory.createTypeWithNullability(rdt, false);
   }
 
   public static RelDataType deriveArithmeticType(RelDataTypeFactory typeFactory,
