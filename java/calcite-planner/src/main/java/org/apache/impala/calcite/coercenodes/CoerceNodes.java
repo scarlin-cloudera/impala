@@ -345,14 +345,17 @@ public class CoerceNodes{
   // General method helpers
   //////////////////////////////////////////////////////////
 
+  public static List<RexNode> processRexNodes(RelNode relNode, List<RelNode> inputs,
+      List<RexNode> rexNodes) {
+    return processRexNodes(relNode.getCluster().getRexBuilder(),
+        relNode.getCluster().getTypeFactory(), inputs, rexNodes);
+  }
   /**
    * processRexNodes is a shared method that coerces the list of RexNodes passed in.
    */
-  private static List<RexNode> processRexNodes(RelNode relNode, List<RelNode> inputs,
-      List<RexNode> rexNodes) {
-    RexBuilder rexBuilder = relNode.getCluster().getRexBuilder();
-    CoerceOperandShuttle shuttle = new CoerceOperandShuttle(
-        relNode.getCluster().getTypeFactory(), rexBuilder, inputs);
+  public static List<RexNode> processRexNodes(RexBuilder rexBuilder,
+      RelDataTypeFactory factory, List<RelNode> inputs, List<RexNode> rexNodes) {
+    CoerceOperandShuttle shuttle = new CoerceOperandShuttle(factory, rexBuilder, inputs);
     List<RexNode> changedRexNodes = new ArrayList<>();
     boolean rexNodeChanged = false;
     for (RexNode rexNode : rexNodes) {
