@@ -52,17 +52,17 @@ with ss as
 
 # end query 31 in stream 0 using template query31.tpl
 ---- PLAN
-Max Per-Host Resource Reservation: Memory=284.12MB Threads=1
-Per-Host Resource Estimates: Memory=5.03GB
+Max Per-Host Resource Reservation: Memory=299.12MB Threads=1
+Per-Host Resource Estimates: Memory=5.05GB
 ImpalaSortRel(sort0=[$0], dir0=[ASC])
   ImpalaProjectRel(CA_COUNTY=[$0], D_YEAR=[$1], WEB_Q1_Q2_INCREASE=[$6], STORE_Q1_Q2_INCREASE=[$7], WEB_Q2_Q3_INCREASE=[/($10, $3)], STORE_Q2_Q3_INCREASE=[$8])
-    ImpalaJoinRel(condition=[AND(=($2, $9), >(CASE($4, /($10, $3), null:DECIMAL(38, 6)), $5))], joinType=[inner])
+    ImpalaJoinRel(condition=[AND(=($2, $9), >(CASE($4, CAST(/($10, $3)):DECIMAL(38, 6), null:DECIMAL(38, 6)), $5))], joinType=[inner])
       ImpalaProjectRel(CA_COUNTY=[$0], D_YEAR=[$1], CA_COUNTY0=[$2], WEB_SALES0=[$10], EXPR$0=[$11], EXPR$1=[$4], WEB_Q1_Q2_INCREASE=[/($10, $3)], STORE_Q1_Q2_INCREASE=[$7], STORE_Q2_Q3_INCREASE=[$8])
-        ImpalaJoinRel(condition=[AND(=($2, $9), >(CASE($5, /($10, $3), null:DECIMAL(38, 6)), $6))], joinType=[inner])
-          ImpalaProjectRel(CA_COUNTY=[$0], D_YEAR=[$1], CA_COUNTY0=[$2], WEB_SALES=[$3], EXPR$1=[CASE($6, /($11, $5), null:DECIMAL(38, 6))], EXPR$110=[$7], EXPR$2=[$8], STORE_Q1_Q2_INCREASE=[$9], STORE_Q2_Q3_INCREASE=[/($11, $5)])
-            ImpalaJoinRel(condition=[AND(=($4, $10), IS NOT NULL(CASE($6, /($11, $5), null:DECIMAL(38, 6))))], joinType=[inner])
-              ImpalaProjectRel(CA_COUNTY=[$0], D_YEAR=[$1], CA_COUNTY0=[$3], WEB_SALES=[$4], CA_COUNTY1=[$7], STORE_SALES0=[$8], EXPR$0=[$9], EXPR$110=[$5], EXPR$2=[CASE($6, /($8, $2), null:DECIMAL(38, 6))], STORE_Q1_Q2_INCREASE=[/($8, $2)])
-                ImpalaJoinRel(condition=[AND(=($0, $7), IS NOT NULL(CASE($6, /($8, $2), null:DECIMAL(38, 6))))], joinType=[inner])
+        ImpalaJoinRel(condition=[AND(=($2, $9), >(CASE($5, CAST(/($10, $3)):DECIMAL(38, 6), null:DECIMAL(38, 6)), $6))], joinType=[inner])
+          ImpalaProjectRel(CA_COUNTY=[$0], D_YEAR=[$1], CA_COUNTY0=[$2], WEB_SALES=[$3], EXPR$1=[CASE($6, CAST(/($11, $5)):DECIMAL(38, 6), null:DECIMAL(38, 6))], EXPR$110=[$7], EXPR$2=[$8], STORE_Q1_Q2_INCREASE=[$9], STORE_Q2_Q3_INCREASE=[/($11, $5)])
+            ImpalaJoinRel(condition=[AND(=($4, $10), IS NOT NULL(CASE($6, CAST(/($11, $5)):DECIMAL(38, 6), null:DECIMAL(38, 6))))], joinType=[inner])
+              ImpalaProjectRel(CA_COUNTY=[$0], D_YEAR=[$1], CA_COUNTY0=[$3], WEB_SALES=[$4], CA_COUNTY1=[$7], STORE_SALES0=[$8], EXPR$0=[$9], EXPR$110=[$5], EXPR$2=[CASE($6, CAST(/($8, $2)):DECIMAL(38, 6), null:DECIMAL(38, 6))], STORE_Q1_Q2_INCREASE=[/($8, $2)])
+                ImpalaJoinRel(condition=[AND(=($0, $7), IS NOT NULL(CASE($6, CAST(/($8, $2)):DECIMAL(38, 6), null:DECIMAL(38, 6))))], joinType=[inner])
                   ImpalaProjectRel(CA_COUNTY=[$0], D_YEAR=[$1], STORE_SALES=[$2], CA_COUNTY0=[$4], WEB_SALES=[$5], EXPR$110=[$6], EXPR$1=[$3])
                     ImpalaJoinRel(condition=[=($0, $4)], joinType=[inner])
                       ImpalaProjectRel(CA_COUNTY=[$0], D_YEAR=[CAST(1998):INTEGER], STORE_SALES=[$1], EXPR$1=[>($1, 0.00)])
@@ -81,21 +81,20 @@ ImpalaSortRel(sort0=[$0], dir0=[ASC])
                               ImpalaProjectRel(ca_address_sk=[$0], ca_county=[$7])
                                 ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, customer_address]])
                       ImpalaProjectRel(ca_county=[$0], WEB_SALES=[$1], EXPR$110=[>($1, 0.00)])
-                        ImpalaFilterRel(condition=[IS NOT NULL($1)])
-                          ImpalaAggRel(group=[{3}], WEB_SALES=[SUM($1)])
-                            ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
-                              ImpalaProjectRel(ws_bill_addr_sk=[$0], ws_ext_sales_price=[$1])
-                                ImpalaJoinRel(condition=[=($2, $3)], joinType=[inner])
-                                  ImpalaFilterRel(condition=[AND(IS NOT NULL($2), IS NOT NULL($0))])
-                                    ImpalaProjectRel(ws_bill_addr_sk=[$6], ws_ext_sales_price=[$22], ws_sold_date_sk=[$33])
-                                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, web_sales]])
-                                  ImpalaProjectRel(d_date_sk=[$0])
-                                    ImpalaFilterRel(condition=[AND(=($2, 1), =($1, 1998), IS NOT NULL($0))])
-                                      ImpalaProjectRel(d_date_sk=[$0], d_year=[$6], d_qoy=[$10])
-                                        ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
-                              ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1))])
-                                ImpalaProjectRel(ca_address_sk=[$0], ca_county=[$7])
-                                  ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, customer_address]])
+                        ImpalaAggRel(group=[{3}], WEB_SALES=[SUM($1)])
+                          ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
+                            ImpalaProjectRel(ws_bill_addr_sk=[$0], ws_ext_sales_price=[$1])
+                              ImpalaJoinRel(condition=[=($2, $3)], joinType=[inner])
+                                ImpalaFilterRel(condition=[AND(IS NOT NULL($2), IS NOT NULL($0))])
+                                  ImpalaProjectRel(ws_bill_addr_sk=[$6], ws_ext_sales_price=[$22], ws_sold_date_sk=[$33])
+                                    ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, web_sales]])
+                                ImpalaProjectRel(d_date_sk=[$0])
+                                  ImpalaFilterRel(condition=[AND(=($2, 1), =($1, 1998), IS NOT NULL($0))])
+                                    ImpalaProjectRel(d_date_sk=[$0], d_year=[$6], d_qoy=[$10])
+                                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
+                            ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1))])
+                              ImpalaProjectRel(ca_address_sk=[$0], ca_county=[$7])
+                                ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, customer_address]])
                   ImpalaProjectRel(ca_county=[$0], STORE_SALES=[$1], EXPR$0=[>($1, 0.00)])
                     ImpalaAggRel(group=[{3}], STORE_SALES=[SUM($1)])
                       ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
@@ -126,47 +125,45 @@ ImpalaSortRel(sort0=[$0], dir0=[ASC])
                     ImpalaProjectRel(ca_address_sk=[$0], ca_county=[$7])
                       ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, customer_address]])
           ImpalaProjectRel(ca_county=[$0], WEB_SALES=[$1], EXPR$0=[>($1, 0.00)])
-            ImpalaFilterRel(condition=[IS NOT NULL($1)])
-              ImpalaAggRel(group=[{3}], WEB_SALES=[SUM($1)])
-                ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
-                  ImpalaProjectRel(ws_bill_addr_sk=[$0], ws_ext_sales_price=[$1])
-                    ImpalaJoinRel(condition=[=($2, $3)], joinType=[inner])
-                      ImpalaFilterRel(condition=[AND(IS NOT NULL($2), IS NOT NULL($0))])
-                        ImpalaProjectRel(ws_bill_addr_sk=[$6], ws_ext_sales_price=[$22], ws_sold_date_sk=[$33])
-                          ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, web_sales]])
-                      ImpalaProjectRel(d_date_sk=[$0])
-                        ImpalaFilterRel(condition=[AND(=($2, 2), =($1, 1998), IS NOT NULL($0))])
-                          ImpalaProjectRel(d_date_sk=[$0], d_year=[$6], d_qoy=[$10])
-                            ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
-                  ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1))])
-                    ImpalaProjectRel(ca_address_sk=[$0], ca_county=[$7])
-                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, customer_address]])
-      ImpalaFilterRel(condition=[IS NOT NULL($1)])
-        ImpalaAggRel(group=[{3}], WEB_SALES=[SUM($1)])
-          ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
-            ImpalaProjectRel(ws_bill_addr_sk=[$0], ws_ext_sales_price=[$1])
-              ImpalaJoinRel(condition=[=($2, $3)], joinType=[inner])
-                ImpalaFilterRel(condition=[AND(IS NOT NULL($2), IS NOT NULL($0))])
-                  ImpalaProjectRel(ws_bill_addr_sk=[$6], ws_ext_sales_price=[$22], ws_sold_date_sk=[$33])
-                    ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, web_sales]])
-                ImpalaProjectRel(d_date_sk=[$0])
-                  ImpalaFilterRel(condition=[AND(=($2, 3), =($1, 1998), IS NOT NULL($0))])
-                    ImpalaProjectRel(d_date_sk=[$0], d_year=[$6], d_qoy=[$10])
-                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
-            ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1))])
-              ImpalaProjectRel(ca_address_sk=[$0], ca_county=[$7])
-                ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, customer_address]])
+            ImpalaAggRel(group=[{3}], WEB_SALES=[SUM($1)])
+              ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
+                ImpalaProjectRel(ws_bill_addr_sk=[$0], ws_ext_sales_price=[$1])
+                  ImpalaJoinRel(condition=[=($2, $3)], joinType=[inner])
+                    ImpalaFilterRel(condition=[AND(IS NOT NULL($2), IS NOT NULL($0))])
+                      ImpalaProjectRel(ws_bill_addr_sk=[$6], ws_ext_sales_price=[$22], ws_sold_date_sk=[$33])
+                        ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, web_sales]])
+                    ImpalaProjectRel(d_date_sk=[$0])
+                      ImpalaFilterRel(condition=[AND(=($2, 2), =($1, 1998), IS NOT NULL($0))])
+                        ImpalaProjectRel(d_date_sk=[$0], d_year=[$6], d_qoy=[$10])
+                          ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
+                ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1))])
+                  ImpalaProjectRel(ca_address_sk=[$0], ca_county=[$7])
+                    ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, customer_address]])
+      ImpalaAggRel(group=[{3}], WEB_SALES=[SUM($1)])
+        ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
+          ImpalaProjectRel(ws_bill_addr_sk=[$0], ws_ext_sales_price=[$1])
+            ImpalaJoinRel(condition=[=($2, $3)], joinType=[inner])
+              ImpalaFilterRel(condition=[AND(IS NOT NULL($2), IS NOT NULL($0))])
+                ImpalaProjectRel(ws_bill_addr_sk=[$6], ws_ext_sales_price=[$22], ws_sold_date_sk=[$33])
+                  ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, web_sales]])
+              ImpalaProjectRel(d_date_sk=[$0])
+                ImpalaFilterRel(condition=[AND(=($2, 3), =($1, 1998), IS NOT NULL($0))])
+                  ImpalaProjectRel(d_date_sk=[$0], d_year=[$6], d_qoy=[$10])
+                    ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
+          ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1))])
+            ImpalaProjectRel(ca_address_sk=[$0], ca_county=[$7])
+              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, customer_address]])
 F00:PLAN FRAGMENT [UNPARTITIONED] hosts=1 instances=1
-|  Per-Instance Resources: mem-estimate=5.03GB mem-reservation=284.12MB thread-reservation=1 runtime-filters-memory=55.00MB
-|  max-parallelism=1 segment-costs=[1103218354, 314240040, 1103218354, 1103218354, 314240040, 314240040, 22804847, 9024660]
+|  Per-Instance Resources: mem-estimate=5.05GB mem-reservation=299.12MB thread-reservation=1 runtime-filters-memory=70.00MB
+|  max-parallelism=1 segment-costs=[1103218354, 314240040, 1103218354, 1103218354, 314240040, 314240040, 109568211, 90000000]
 PLAN-ROOT SINK
 |  output exprs: tpcds_partitioned_parquet_snap.customer_address.ca_county, CAST(1998 AS INT), divide(sum(tpcds_partitioned_parquet_snap.web_sales_0.ws_ext_sales_price), sum(tpcds_partitioned_parquet_snap.web_sales.ws_ext_sales_price)), divide(sum(tpcds_partitioned_parquet_snap.store_sales_0.ss_ext_sales_price), sum(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price)), divide(sum(tpcds_partitioned_parquet_snap.web_sales_1.ws_ext_sales_price), sum(tpcds_partitioned_parquet_snap.web_sales_0.ws_ext_sales_price)), divide(sum(tpcds_partitioned_parquet_snap.store_sales_1.ss_ext_sales_price), sum(tpcds_partitioned_parquet_snap.store_sales_0.ss_ext_sales_price))
-|  mem-estimate=100.00MB mem-reservation=4.00MB spill-buffer=2.00MB thread-reservation=0 cost=9024660
+|  mem-estimate=100.00MB mem-reservation=4.00MB spill-buffer=2.00MB thread-reservation=0 cost=90000000
 |
 41:SORT
 |  order by: tpcds_partitioned_parquet_snap.customer_address.ca_county ASC NULLS LAST
-|  mem-estimate=174.95MB mem-reservation=12.00MB spill-buffer=2.00MB thread-reservation=0
-|  tuple-ids=42 row-size=122B cardinality=1.50M cost=8592108
+|  mem-estimate=1.70GB mem-reservation=12.00MB spill-buffer=2.00MB thread-reservation=0
+|  tuple-ids=42 row-size=122B cardinality=15.00M cost=85686304
 |  in pipelines: 41(GETNEXT), 05(OPEN)
 |
 40:HASH JOIN [INNER JOIN]
@@ -175,15 +172,14 @@ PLAN-ROOT SINK
 |  other join predicates: CASE WHEN sum(tpcds_partitioned_parquet_snap.web_sales_0.ws_ext_sales_price) > CAST(0 AS DECIMAL(38,2)) THEN divide(sum(tpcds_partitioned_parquet_snap.web_sales_1.ws_ext_sales_price), sum(tpcds_partitioned_parquet_snap.web_sales_0.ws_ext_sales_price)) ELSE NULL END > CASE WHEN sum(tpcds_partitioned_parquet_snap.store_sales_0.ss_ext_sales_price) > CAST(0 AS DECIMAL(38,2)) THEN divide(sum(tpcds_partitioned_parquet_snap.store_sales_1.ss_ext_sales_price), sum(tpcds_partitioned_parquet_snap.store_sales_0.ss_ext_sales_price)) ELSE NULL END
 |  runtime filters: RF001[min_max] <- tpcds_partitioned_parquet_snap.customer_address_4.ca_county
 |  mem-estimate=1.94MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0
-|  tuple-ids=6,13,20,27,34,41 row-size=252B cardinality=1.50M cost=658531
+|  tuple-ids=6,13,20,27,34,41 row-size=252B cardinality=15.00M cost=6567325
 |  in pipelines: 05(GETNEXT), 39(OPEN)
 |
 |--39:AGGREGATE [FINALIZE]
 |  |  output: sum(tpcds_partitioned_parquet_snap.web_sales_1.ws_ext_sales_price)
 |  |  group by: tpcds_partitioned_parquet_snap.customer_address_4.ca_county
-|  |  having: sum(tpcds_partitioned_parquet_snap.web_sales_1.ws_ext_sales_price) IS NOT NULL
 |  |  mem-estimate=10.00MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0
-|  |  tuple-ids=41 row-size=42B cardinality=183 cost=60442597
+|  |  tuple-ids=41 row-size=42B cardinality=1.82K cost=60442597
 |  |  in pipelines: 39(GETNEXT), 34(OPEN)
 |  |
 |  38:HASH JOIN [INNER JOIN]
@@ -246,17 +242,16 @@ PLAN-ROOT SINK
 |  hash predicates: tpcds_partitioned_parquet_snap.customer_address_0.ca_county = tpcds_partitioned_parquet_snap.customer_address_3.ca_county
 |  fk/pk conjuncts: none
 |  other join predicates: CASE WHEN sum(tpcds_partitioned_parquet_snap.web_sales.ws_ext_sales_price) > CAST(0 AS DECIMAL(38,2)) THEN divide(sum(tpcds_partitioned_parquet_snap.web_sales_0.ws_ext_sales_price), sum(tpcds_partitioned_parquet_snap.web_sales.ws_ext_sales_price)) ELSE NULL END > CASE WHEN sum(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price) > CAST(0 AS DECIMAL(38,2)) THEN divide(sum(tpcds_partitioned_parquet_snap.store_sales_0.ss_ext_sales_price), sum(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price)) ELSE NULL END
-|  runtime filters: RF002[bloom] <- tpcds_partitioned_parquet_snap.customer_address_3.ca_county, RF003[min_max] <- tpcds_partitioned_parquet_snap.customer_address_3.ca_county
+|  runtime filters: RF003[min_max] <- tpcds_partitioned_parquet_snap.customer_address_3.ca_county
 |  mem-estimate=1.94MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0
-|  tuple-ids=6,13,20,27,34 row-size=210B cardinality=1.50M cost=4120227
+|  tuple-ids=6,13,20,27,34 row-size=210B cardinality=15.00M cost=6567325
 |  in pipelines: 05(GETNEXT), 32(OPEN)
 |
 |--32:AGGREGATE [FINALIZE]
 |  |  output: sum(tpcds_partitioned_parquet_snap.web_sales_0.ws_ext_sales_price)
 |  |  group by: tpcds_partitioned_parquet_snap.customer_address_3.ca_county
-|  |  having: sum(tpcds_partitioned_parquet_snap.web_sales_0.ws_ext_sales_price) IS NOT NULL
 |  |  mem-estimate=10.00MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0
-|  |  tuple-ids=34 row-size=42B cardinality=183 cost=60442597
+|  |  tuple-ids=34 row-size=42B cardinality=1.82K cost=60442597
 |  |  in pipelines: 32(GETNEXT), 27(OPEN)
 |  |
 |  31:HASH JOIN [INNER JOIN]
@@ -343,7 +338,7 @@ PLAN-ROOT SINK
 |  |--23:SCAN HDFS [tpcds_partitioned_parquet_snap.customer_address]
 |  |     HDFS partitions=1/1 files=1 size=307.36MB
 |  |     predicates: tpcds_partitioned_parquet_snap.customer_address_2.ca_county IS NOT NULL, tpcds_partitioned_parquet_snap.customer_address_2.ca_address_sk IS NOT NULL
-|  |     runtime filters: RF003[min_max] -> tpcds_partitioned_parquet_snap.customer_address_2.ca_county, RF001[min_max] -> tpcds_partitioned_parquet_snap.customer_address_2.ca_county, RF002[bloom] -> tpcds_partitioned_parquet_snap.customer_address_2.ca_county
+|  |     runtime filters: RF001[min_max] -> tpcds_partitioned_parquet_snap.customer_address_2.ca_county, RF003[min_max] -> tpcds_partitioned_parquet_snap.customer_address_2.ca_county
 |  |     stored statistics:
 |  |       table: rows=15.00M size=307.36MB
 |  |       columns: all
@@ -395,7 +390,7 @@ PLAN-ROOT SINK
 |  other join predicates: CASE WHEN sum(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price) > CAST(0 AS DECIMAL(38,2)) THEN divide(sum(tpcds_partitioned_parquet_snap.store_sales_0.ss_ext_sales_price), sum(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price)) ELSE NULL END IS NOT NULL
 |  runtime filters: RF007[min_max] <- tpcds_partitioned_parquet_snap.customer_address_1.ca_county
 |  mem-estimate=1.94MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0
-|  tuple-ids=6,13,20 row-size=126B cardinality=15.00M cost=2805489
+|  tuple-ids=6,13,20 row-size=126B cardinality=15.00M cost=3574130
 |  in pipelines: 05(GETNEXT), 18(OPEN)
 |
 |--18:AGGREGATE [FINALIZE]
@@ -416,7 +411,7 @@ PLAN-ROOT SINK
 |  |--16:SCAN HDFS [tpcds_partitioned_parquet_snap.customer_address]
 |  |     HDFS partitions=1/1 files=1 size=307.36MB
 |  |     predicates: tpcds_partitioned_parquet_snap.customer_address_1.ca_county IS NOT NULL, tpcds_partitioned_parquet_snap.customer_address_1.ca_address_sk IS NOT NULL
-|  |     runtime filters: RF003[min_max] -> tpcds_partitioned_parquet_snap.customer_address_1.ca_county, RF001[min_max] -> tpcds_partitioned_parquet_snap.customer_address_1.ca_county, RF005[min_max] -> tpcds_partitioned_parquet_snap.customer_address_1.ca_county, RF002[bloom] -> tpcds_partitioned_parquet_snap.customer_address_1.ca_county
+|  |     runtime filters: RF001[min_max] -> tpcds_partitioned_parquet_snap.customer_address_1.ca_county, RF003[min_max] -> tpcds_partitioned_parquet_snap.customer_address_1.ca_county, RF005[min_max] -> tpcds_partitioned_parquet_snap.customer_address_1.ca_county
 |  |     stored statistics:
 |  |       table: rows=15.00M size=307.36MB
 |  |       columns: all
@@ -467,21 +462,20 @@ PLAN-ROOT SINK
 |  fk/pk conjuncts: none
 |  runtime filters: RF009[min_max] <- tpcds_partitioned_parquet_snap.customer_address_0.ca_county
 |  mem-estimate=1.94MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0
-|  tuple-ids=6,13 row-size=84B cardinality=333.98K cost=61167
+|  tuple-ids=6,13 row-size=84B cardinality=3.33M cost=605802
 |  in pipelines: 05(GETNEXT), 11(OPEN)
 |
 |--11:AGGREGATE [FINALIZE]
 |  |  output: sum(tpcds_partitioned_parquet_snap.web_sales.ws_ext_sales_price)
 |  |  group by: tpcds_partitioned_parquet_snap.customer_address_0.ca_county
-|  |  having: sum(tpcds_partitioned_parquet_snap.web_sales.ws_ext_sales_price) IS NOT NULL
 |  |  mem-estimate=10.00MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0
-|  |  tuple-ids=13 row-size=42B cardinality=183 cost=60442597
+|  |  tuple-ids=13 row-size=42B cardinality=1.82K cost=60442597
 |  |  in pipelines: 11(GETNEXT), 06(OPEN)
 |  |
 |  10:HASH JOIN [INNER JOIN]
 |  |  hash predicates: tpcds_partitioned_parquet_snap.web_sales.ws_bill_addr_sk = tpcds_partitioned_parquet_snap.customer_address_0.ca_address_sk
 |  |  fk/pk conjuncts: tpcds_partitioned_parquet_snap.web_sales.ws_bill_addr_sk = tpcds_partitioned_parquet_snap.customer_address_0.ca_address_sk
-|  |  runtime filters: RF015[min_max] <- tpcds_partitioned_parquet_snap.customer_address_0.ca_address_sk
+|  |  runtime filters: RF014[bloom] <- tpcds_partitioned_parquet_snap.customer_address_0.ca_address_sk, RF015[min_max] <- tpcds_partitioned_parquet_snap.customer_address_0.ca_address_sk
 |  |  mem-estimate=799.76MB mem-reservation=34.00MB spill-buffer=2.00MB thread-reservation=0
 |  |  tuple-ids=7,9,11 row-size=54B cardinality=206.63M cost=108458881
 |  |  in pipelines: 06(GETNEXT), 09(OPEN)
@@ -489,7 +483,7 @@ PLAN-ROOT SINK
 |  |--09:SCAN HDFS [tpcds_partitioned_parquet_snap.customer_address]
 |  |     HDFS partitions=1/1 files=1 size=307.36MB
 |  |     predicates: tpcds_partitioned_parquet_snap.customer_address_0.ca_county IS NOT NULL, tpcds_partitioned_parquet_snap.customer_address_0.ca_address_sk IS NOT NULL
-|  |     runtime filters: RF003[min_max] -> tpcds_partitioned_parquet_snap.customer_address_0.ca_county, RF001[min_max] -> tpcds_partitioned_parquet_snap.customer_address_0.ca_county, RF005[min_max] -> tpcds_partitioned_parquet_snap.customer_address_0.ca_county, RF007[min_max] -> tpcds_partitioned_parquet_snap.customer_address_0.ca_county, RF002[bloom] -> tpcds_partitioned_parquet_snap.customer_address_0.ca_county
+|  |     runtime filters: RF001[min_max] -> tpcds_partitioned_parquet_snap.customer_address_0.ca_county, RF003[min_max] -> tpcds_partitioned_parquet_snap.customer_address_0.ca_county, RF005[min_max] -> tpcds_partitioned_parquet_snap.customer_address_0.ca_county, RF007[min_max] -> tpcds_partitioned_parquet_snap.customer_address_0.ca_county
 |  |     stored statistics:
 |  |       table: rows=15.00M size=307.36MB
 |  |       columns: all
@@ -524,7 +518,7 @@ PLAN-ROOT SINK
 |     partition predicates: tpcds_partitioned_parquet_snap.web_sales.ws_sold_date_sk IS NOT NULL
 |     HDFS partitions=1823/1824 files=1823 size=145.67GB
 |     predicates: tpcds_partitioned_parquet_snap.web_sales.ws_bill_addr_sk IS NOT NULL
-|     runtime filters: RF015[min_max] -> tpcds_partitioned_parquet_snap.web_sales.ws_bill_addr_sk, RF016[bloom] -> tpcds_partitioned_parquet_snap.web_sales.ws_sold_date_sk
+|     runtime filters: RF015[min_max] -> tpcds_partitioned_parquet_snap.web_sales.ws_bill_addr_sk, RF016[bloom] -> tpcds_partitioned_parquet_snap.web_sales.ws_sold_date_sk, RF014[bloom] -> tpcds_partitioned_parquet_snap.web_sales.ws_bill_addr_sk
 |     stored statistics:
 |       table: rows=2.16G size=145.75GB
 |       partitions: 1823/1823 rows=2.16G
@@ -553,7 +547,7 @@ PLAN-ROOT SINK
 |--03:SCAN HDFS [tpcds_partitioned_parquet_snap.customer_address]
 |     HDFS partitions=1/1 files=1 size=307.36MB
 |     predicates: tpcds_partitioned_parquet_snap.customer_address.ca_county IS NOT NULL, tpcds_partitioned_parquet_snap.customer_address.ca_address_sk IS NOT NULL
-|     runtime filters: RF003[min_max] -> tpcds_partitioned_parquet_snap.customer_address.ca_county, RF001[min_max] -> tpcds_partitioned_parquet_snap.customer_address.ca_county, RF005[min_max] -> tpcds_partitioned_parquet_snap.customer_address.ca_county, RF007[min_max] -> tpcds_partitioned_parquet_snap.customer_address.ca_county, RF009[min_max] -> tpcds_partitioned_parquet_snap.customer_address.ca_county, RF002[bloom] -> tpcds_partitioned_parquet_snap.customer_address.ca_county
+|     runtime filters: RF001[min_max] -> tpcds_partitioned_parquet_snap.customer_address.ca_county, RF003[min_max] -> tpcds_partitioned_parquet_snap.customer_address.ca_county, RF005[min_max] -> tpcds_partitioned_parquet_snap.customer_address.ca_county, RF007[min_max] -> tpcds_partitioned_parquet_snap.customer_address.ca_county, RF009[min_max] -> tpcds_partitioned_parquet_snap.customer_address.ca_county
 |     stored statistics:
 |       table: rows=15.00M size=307.36MB
 |       columns: all
@@ -599,17 +593,17 @@ PLAN-ROOT SINK
    tuple-ids=0 row-size=12B cardinality=803.40M(filtered from 7.88G) cost=169007870
    in pipelines: 00(GETNEXT)
 ---- DISTRIBUTEDPLAN
-Max Per-Host Resource Reservation: Memory=1.75GB Threads=103
-Per-Host Resource Estimates: Memory=4.96GB
+Max Per-Host Resource Reservation: Memory=1.84GB Threads=109
+Per-Host Resource Estimates: Memory=5.48GB
 ImpalaSortRel(sort0=[$0], dir0=[ASC])
   ImpalaProjectRel(CA_COUNTY=[$0], D_YEAR=[$1], WEB_Q1_Q2_INCREASE=[$6], STORE_Q1_Q2_INCREASE=[$7], WEB_Q2_Q3_INCREASE=[/($10, $3)], STORE_Q2_Q3_INCREASE=[$8])
-    ImpalaJoinRel(condition=[AND(=($2, $9), >(CASE($4, /($10, $3), null:DECIMAL(38, 6)), $5))], joinType=[inner])
+    ImpalaJoinRel(condition=[AND(=($2, $9), >(CASE($4, CAST(/($10, $3)):DECIMAL(38, 6), null:DECIMAL(38, 6)), $5))], joinType=[inner])
       ImpalaProjectRel(CA_COUNTY=[$0], D_YEAR=[$1], CA_COUNTY0=[$2], WEB_SALES0=[$10], EXPR$0=[$11], EXPR$1=[$4], WEB_Q1_Q2_INCREASE=[/($10, $3)], STORE_Q1_Q2_INCREASE=[$7], STORE_Q2_Q3_INCREASE=[$8])
-        ImpalaJoinRel(condition=[AND(=($2, $9), >(CASE($5, /($10, $3), null:DECIMAL(38, 6)), $6))], joinType=[inner])
-          ImpalaProjectRel(CA_COUNTY=[$0], D_YEAR=[$1], CA_COUNTY0=[$2], WEB_SALES=[$3], EXPR$1=[CASE($6, /($11, $5), null:DECIMAL(38, 6))], EXPR$110=[$7], EXPR$2=[$8], STORE_Q1_Q2_INCREASE=[$9], STORE_Q2_Q3_INCREASE=[/($11, $5)])
-            ImpalaJoinRel(condition=[AND(=($4, $10), IS NOT NULL(CASE($6, /($11, $5), null:DECIMAL(38, 6))))], joinType=[inner])
-              ImpalaProjectRel(CA_COUNTY=[$0], D_YEAR=[$1], CA_COUNTY0=[$3], WEB_SALES=[$4], CA_COUNTY1=[$7], STORE_SALES0=[$8], EXPR$0=[$9], EXPR$110=[$5], EXPR$2=[CASE($6, /($8, $2), null:DECIMAL(38, 6))], STORE_Q1_Q2_INCREASE=[/($8, $2)])
-                ImpalaJoinRel(condition=[AND(=($0, $7), IS NOT NULL(CASE($6, /($8, $2), null:DECIMAL(38, 6))))], joinType=[inner])
+        ImpalaJoinRel(condition=[AND(=($2, $9), >(CASE($5, CAST(/($10, $3)):DECIMAL(38, 6), null:DECIMAL(38, 6)), $6))], joinType=[inner])
+          ImpalaProjectRel(CA_COUNTY=[$0], D_YEAR=[$1], CA_COUNTY0=[$2], WEB_SALES=[$3], EXPR$1=[CASE($6, CAST(/($11, $5)):DECIMAL(38, 6), null:DECIMAL(38, 6))], EXPR$110=[$7], EXPR$2=[$8], STORE_Q1_Q2_INCREASE=[$9], STORE_Q2_Q3_INCREASE=[/($11, $5)])
+            ImpalaJoinRel(condition=[AND(=($4, $10), IS NOT NULL(CASE($6, CAST(/($11, $5)):DECIMAL(38, 6), null:DECIMAL(38, 6))))], joinType=[inner])
+              ImpalaProjectRel(CA_COUNTY=[$0], D_YEAR=[$1], CA_COUNTY0=[$3], WEB_SALES=[$4], CA_COUNTY1=[$7], STORE_SALES0=[$8], EXPR$0=[$9], EXPR$110=[$5], EXPR$2=[CASE($6, CAST(/($8, $2)):DECIMAL(38, 6), null:DECIMAL(38, 6))], STORE_Q1_Q2_INCREASE=[/($8, $2)])
+                ImpalaJoinRel(condition=[AND(=($0, $7), IS NOT NULL(CASE($6, CAST(/($8, $2)):DECIMAL(38, 6), null:DECIMAL(38, 6))))], joinType=[inner])
                   ImpalaProjectRel(CA_COUNTY=[$0], D_YEAR=[$1], STORE_SALES=[$2], CA_COUNTY0=[$4], WEB_SALES=[$5], EXPR$110=[$6], EXPR$1=[$3])
                     ImpalaJoinRel(condition=[=($0, $4)], joinType=[inner])
                       ImpalaProjectRel(CA_COUNTY=[$0], D_YEAR=[CAST(1998):INTEGER], STORE_SALES=[$1], EXPR$1=[>($1, 0.00)])
@@ -628,21 +622,20 @@ ImpalaSortRel(sort0=[$0], dir0=[ASC])
                               ImpalaProjectRel(ca_address_sk=[$0], ca_county=[$7])
                                 ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, customer_address]])
                       ImpalaProjectRel(ca_county=[$0], WEB_SALES=[$1], EXPR$110=[>($1, 0.00)])
-                        ImpalaFilterRel(condition=[IS NOT NULL($1)])
-                          ImpalaAggRel(group=[{3}], WEB_SALES=[SUM($1)])
-                            ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
-                              ImpalaProjectRel(ws_bill_addr_sk=[$0], ws_ext_sales_price=[$1])
-                                ImpalaJoinRel(condition=[=($2, $3)], joinType=[inner])
-                                  ImpalaFilterRel(condition=[AND(IS NOT NULL($2), IS NOT NULL($0))])
-                                    ImpalaProjectRel(ws_bill_addr_sk=[$6], ws_ext_sales_price=[$22], ws_sold_date_sk=[$33])
-                                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, web_sales]])
-                                  ImpalaProjectRel(d_date_sk=[$0])
-                                    ImpalaFilterRel(condition=[AND(=($2, 1), =($1, 1998), IS NOT NULL($0))])
-                                      ImpalaProjectRel(d_date_sk=[$0], d_year=[$6], d_qoy=[$10])
-                                        ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
-                              ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1))])
-                                ImpalaProjectRel(ca_address_sk=[$0], ca_county=[$7])
-                                  ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, customer_address]])
+                        ImpalaAggRel(group=[{3}], WEB_SALES=[SUM($1)])
+                          ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
+                            ImpalaProjectRel(ws_bill_addr_sk=[$0], ws_ext_sales_price=[$1])
+                              ImpalaJoinRel(condition=[=($2, $3)], joinType=[inner])
+                                ImpalaFilterRel(condition=[AND(IS NOT NULL($2), IS NOT NULL($0))])
+                                  ImpalaProjectRel(ws_bill_addr_sk=[$6], ws_ext_sales_price=[$22], ws_sold_date_sk=[$33])
+                                    ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, web_sales]])
+                                ImpalaProjectRel(d_date_sk=[$0])
+                                  ImpalaFilterRel(condition=[AND(=($2, 1), =($1, 1998), IS NOT NULL($0))])
+                                    ImpalaProjectRel(d_date_sk=[$0], d_year=[$6], d_qoy=[$10])
+                                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
+                            ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1))])
+                              ImpalaProjectRel(ca_address_sk=[$0], ca_county=[$7])
+                                ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, customer_address]])
                   ImpalaProjectRel(ca_county=[$0], STORE_SALES=[$1], EXPR$0=[>($1, 0.00)])
                     ImpalaAggRel(group=[{3}], STORE_SALES=[SUM($1)])
                       ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
@@ -673,56 +666,54 @@ ImpalaSortRel(sort0=[$0], dir0=[ASC])
                     ImpalaProjectRel(ca_address_sk=[$0], ca_county=[$7])
                       ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, customer_address]])
           ImpalaProjectRel(ca_county=[$0], WEB_SALES=[$1], EXPR$0=[>($1, 0.00)])
-            ImpalaFilterRel(condition=[IS NOT NULL($1)])
-              ImpalaAggRel(group=[{3}], WEB_SALES=[SUM($1)])
-                ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
-                  ImpalaProjectRel(ws_bill_addr_sk=[$0], ws_ext_sales_price=[$1])
-                    ImpalaJoinRel(condition=[=($2, $3)], joinType=[inner])
-                      ImpalaFilterRel(condition=[AND(IS NOT NULL($2), IS NOT NULL($0))])
-                        ImpalaProjectRel(ws_bill_addr_sk=[$6], ws_ext_sales_price=[$22], ws_sold_date_sk=[$33])
-                          ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, web_sales]])
-                      ImpalaProjectRel(d_date_sk=[$0])
-                        ImpalaFilterRel(condition=[AND(=($2, 2), =($1, 1998), IS NOT NULL($0))])
-                          ImpalaProjectRel(d_date_sk=[$0], d_year=[$6], d_qoy=[$10])
-                            ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
-                  ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1))])
-                    ImpalaProjectRel(ca_address_sk=[$0], ca_county=[$7])
-                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, customer_address]])
-      ImpalaFilterRel(condition=[IS NOT NULL($1)])
-        ImpalaAggRel(group=[{3}], WEB_SALES=[SUM($1)])
-          ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
-            ImpalaProjectRel(ws_bill_addr_sk=[$0], ws_ext_sales_price=[$1])
-              ImpalaJoinRel(condition=[=($2, $3)], joinType=[inner])
-                ImpalaFilterRel(condition=[AND(IS NOT NULL($2), IS NOT NULL($0))])
-                  ImpalaProjectRel(ws_bill_addr_sk=[$6], ws_ext_sales_price=[$22], ws_sold_date_sk=[$33])
-                    ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, web_sales]])
-                ImpalaProjectRel(d_date_sk=[$0])
-                  ImpalaFilterRel(condition=[AND(=($2, 3), =($1, 1998), IS NOT NULL($0))])
-                    ImpalaProjectRel(d_date_sk=[$0], d_year=[$6], d_qoy=[$10])
-                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
-            ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1))])
-              ImpalaProjectRel(ca_address_sk=[$0], ca_county=[$7])
-                ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, customer_address]])
+            ImpalaAggRel(group=[{3}], WEB_SALES=[SUM($1)])
+              ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
+                ImpalaProjectRel(ws_bill_addr_sk=[$0], ws_ext_sales_price=[$1])
+                  ImpalaJoinRel(condition=[=($2, $3)], joinType=[inner])
+                    ImpalaFilterRel(condition=[AND(IS NOT NULL($2), IS NOT NULL($0))])
+                      ImpalaProjectRel(ws_bill_addr_sk=[$6], ws_ext_sales_price=[$22], ws_sold_date_sk=[$33])
+                        ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, web_sales]])
+                    ImpalaProjectRel(d_date_sk=[$0])
+                      ImpalaFilterRel(condition=[AND(=($2, 2), =($1, 1998), IS NOT NULL($0))])
+                        ImpalaProjectRel(d_date_sk=[$0], d_year=[$6], d_qoy=[$10])
+                          ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
+                ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1))])
+                  ImpalaProjectRel(ca_address_sk=[$0], ca_county=[$7])
+                    ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, customer_address]])
+      ImpalaAggRel(group=[{3}], WEB_SALES=[SUM($1)])
+        ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
+          ImpalaProjectRel(ws_bill_addr_sk=[$0], ws_ext_sales_price=[$1])
+            ImpalaJoinRel(condition=[=($2, $3)], joinType=[inner])
+              ImpalaFilterRel(condition=[AND(IS NOT NULL($2), IS NOT NULL($0))])
+                ImpalaProjectRel(ws_bill_addr_sk=[$6], ws_ext_sales_price=[$22], ws_sold_date_sk=[$33])
+                  ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, web_sales]])
+              ImpalaProjectRel(d_date_sk=[$0])
+                ImpalaFilterRel(condition=[AND(=($2, 3), =($1, 1998), IS NOT NULL($0))])
+                  ImpalaProjectRel(d_date_sk=[$0], d_year=[$6], d_qoy=[$10])
+                    ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
+          ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1))])
+            ImpalaProjectRel(ca_address_sk=[$0], ca_county=[$7])
+              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, customer_address]])
 F27:PLAN FRAGMENT [UNPARTITIONED] hosts=1 instances=1
-|  Per-Instance Resources: mem-estimate=118.72MB mem-reservation=4.00MB thread-reservation=1
-|  max-parallelism=1 segment-costs=[9771936] cpu-comparison-result=660 [max(1 (self) vs 660 (sum children))]
+|  Per-Instance Resources: mem-estimate=276.93MB mem-reservation=4.00MB thread-reservation=1
+|  max-parallelism=1 segment-costs=[97452341] cpu-comparison-result=660 [max(1 (self) vs 660 (sum children))]
 PLAN-ROOT SINK
 |  output exprs: tpcds_partitioned_parquet_snap.customer_address.ca_county, CAST(1998 AS INT), divide(sum(tpcds_partitioned_parquet_snap.web_sales_0.ws_ext_sales_price), sum(tpcds_partitioned_parquet_snap.web_sales.ws_ext_sales_price)), divide(sum(tpcds_partitioned_parquet_snap.store_sales_0.ss_ext_sales_price), sum(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price)), divide(sum(tpcds_partitioned_parquet_snap.web_sales_1.ws_ext_sales_price), sum(tpcds_partitioned_parquet_snap.web_sales_0.ws_ext_sales_price)), divide(sum(tpcds_partitioned_parquet_snap.store_sales_1.ss_ext_sales_price), sum(tpcds_partitioned_parquet_snap.store_sales_0.ss_ext_sales_price))
-|  mem-estimate=100.00MB mem-reservation=4.00MB spill-buffer=2.00MB thread-reservation=0 cost=9024660
+|  mem-estimate=100.00MB mem-reservation=4.00MB spill-buffer=2.00MB thread-reservation=0 cost=90000000
 |
 69:MERGING-EXCHANGE [UNPARTITIONED]
 |  order by: tpcds_partitioned_parquet_snap.customer_address.ca_county ASC NULLS LAST
-|  mem-estimate=18.72MB mem-reservation=0B thread-reservation=0
-|  tuple-ids=42 row-size=122B cardinality=1.50M cost=747276
+|  mem-estimate=176.93MB mem-reservation=0B thread-reservation=0
+|  tuple-ids=42 row-size=122B cardinality=15.00M cost=7452341
 |  in pipelines: 41(GETNEXT)
 |
-F03:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.customer_address.ca_county)] hosts=10 instances=10 (adjusted from 120)
-Per-Instance Resources: mem-estimate=27.49MB mem-reservation=13.94MB thread-reservation=1
-max-parallelism=10 segment-costs=[135417, 22800648, 5278957] cpu-comparison-result=660 [max(10 (self) vs 660 (sum children))]
+F03:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.customer_address.ca_county)] hosts=10 instances=20 (adjusted from 120)
+Per-Instance Resources: mem-estimate=97.23MB mem-reservation=13.94MB thread-reservation=1
+max-parallelism=20 segment-costs=[135417, 109559086, 52645325] cpu-comparison-result=660 [max(20 (self) vs 660 (sum children))]
 41:SORT
 |  order by: tpcds_partitioned_parquet_snap.customer_address.ca_county ASC NULLS LAST
-|  mem-estimate=17.49MB mem-reservation=12.00MB spill-buffer=2.00MB thread-reservation=0
-|  tuple-ids=42 row-size=122B cardinality=1.50M cost=8592108
+|  mem-estimate=87.23MB mem-reservation=12.00MB spill-buffer=2.00MB thread-reservation=0
+|  tuple-ids=42 row-size=122B cardinality=15.00M cost=85686304
 |  in pipelines: 41(GETNEXT), 45(OPEN)
 |
 40:HASH JOIN [INNER JOIN, PARTITIONED]
@@ -731,24 +722,23 @@ max-parallelism=10 segment-costs=[135417, 22800648, 5278957] cpu-comparison-resu
 |  fk/pk conjuncts: none
 |  other join predicates: CASE WHEN sum(tpcds_partitioned_parquet_snap.web_sales_0.ws_ext_sales_price) > CAST(0 AS DECIMAL(38,2)) THEN divide(sum(tpcds_partitioned_parquet_snap.web_sales_1.ws_ext_sales_price), sum(tpcds_partitioned_parquet_snap.web_sales_0.ws_ext_sales_price)) ELSE NULL END > CASE WHEN sum(tpcds_partitioned_parquet_snap.store_sales_0.ss_ext_sales_price) > CAST(0 AS DECIMAL(38,2)) THEN divide(sum(tpcds_partitioned_parquet_snap.store_sales_1.ss_ext_sales_price), sum(tpcds_partitioned_parquet_snap.store_sales_0.ss_ext_sales_price)) ELSE NULL END
 |  mem-estimate=0B mem-reservation=0B spill-buffer=64.00KB thread-reservation=0
-|  tuple-ids=6,13,20,27,34,41 row-size=252B cardinality=1.50M cost=658348
+|  tuple-ids=6,13,20,27,34,41 row-size=252B cardinality=15.00M cost=6565500
 |  in pipelines: 45(GETNEXT), 68(OPEN)
 |
-|--F28:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.customer_address.ca_county)] hosts=10 instances=10 (adjusted from 120)
+|--F28:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.customer_address.ca_county)] hosts=10 instances=20 (adjusted from 120)
 |  |  Per-Instance Resources: mem-estimate=12.22MB mem-reservation=3.88MB thread-reservation=1
-|  |  max-parallelism=10 segment-costs=[135417, 183] cpu-comparison-result=110 [max(10 (self) vs 110 (sum children))]
+|  |  max-parallelism=20 segment-costs=[135417, 1825] cpu-comparison-result=110 [max(20 (self) vs 110 (sum children))]
 |  JOIN BUILD
 |  |  join-table-id=00 plan-id=01 cohort-id=01
 |  |  build expressions: tpcds_partitioned_parquet_snap.customer_address_4.ca_county
 |  |  runtime filters: RF001[min_max] <- tpcds_partitioned_parquet_snap.customer_address_4.ca_county
-|  |  mem-estimate=1.94MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0 cost=183
+|  |  mem-estimate=1.94MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0 cost=1825
 |  |
 |  68:AGGREGATE [FINALIZE]
 |  |  output: sum:merge(tpcds_partitioned_parquet_snap.web_sales_1.ws_ext_sales_price)
 |  |  group by: tpcds_partitioned_parquet_snap.customer_address_4.ca_county
-|  |  having: sum(tpcds_partitioned_parquet_snap.web_sales_1.ws_ext_sales_price) IS NOT NULL
 |  |  mem-estimate=10.00MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0
-|  |  tuple-ids=41 row-size=42B cardinality=183 cost=68815
+|  |  tuple-ids=41 row-size=42B cardinality=1.82K cost=68815
 |  |  in pipelines: 68(GETNEXT), 34(OPEN)
 |  |
 |  67:EXCHANGE [HASH(tpcds_partitioned_parquet_snap.customer_address_4.ca_county)]
@@ -757,7 +747,7 @@ max-parallelism=10 segment-costs=[135417, 22800648, 5278957] cpu-comparison-resu
 |  |  in pipelines: 34(GETNEXT)
 |  |
 |  F25:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.web_sales_1.ws_bill_addr_sk)] hosts=10 instances=30 (adjusted from 120)
-|  Per-Instance Resources: mem-estimate=24.30MB mem-reservation=2.00MB thread-reservation=1
+|  Per-Instance Resources: mem-estimate=26.09MB mem-reservation=2.00MB thread-reservation=1
 |  max-parallelism=30 segment-costs=[211780968, 704635] cpu-comparison-result=110 [max(110 (self) vs 51 (sum children))]
 |  39:AGGREGATE [STREAMING]
 |  |  output: sum(tpcds_partitioned_parquet_snap.web_sales_1.ws_ext_sales_price)
@@ -871,24 +861,23 @@ max-parallelism=10 segment-costs=[135417, 22800648, 5278957] cpu-comparison-resu
 |  fk/pk conjuncts: none
 |  other join predicates: CASE WHEN sum(tpcds_partitioned_parquet_snap.web_sales.ws_ext_sales_price) > CAST(0 AS DECIMAL(38,2)) THEN divide(sum(tpcds_partitioned_parquet_snap.web_sales_0.ws_ext_sales_price), sum(tpcds_partitioned_parquet_snap.web_sales.ws_ext_sales_price)) ELSE NULL END > CASE WHEN sum(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price) > CAST(0 AS DECIMAL(38,2)) THEN divide(sum(tpcds_partitioned_parquet_snap.store_sales_0.ss_ext_sales_price), sum(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price)) ELSE NULL END
 |  mem-estimate=0B mem-reservation=0B spill-buffer=64.00KB thread-reservation=0
-|  tuple-ids=6,13,20,27,34 row-size=210B cardinality=1.50M cost=4120044
+|  tuple-ids=6,13,20,27,34 row-size=210B cardinality=15.00M cost=6565500
 |  in pipelines: 45(GETNEXT), 63(OPEN)
 |
-|--F31:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.customer_address.ca_county)] hosts=10 instances=10 (adjusted from 120)
-|  |  Per-Instance Resources: mem-estimate=13.22MB mem-reservation=4.88MB thread-reservation=1 runtime-filters-memory=1.00MB
-|  |  max-parallelism=10 segment-costs=[135417, 183] cpu-comparison-result=110 [max(10 (self) vs 110 (sum children))]
+|--F31:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.customer_address.ca_county)] hosts=10 instances=20 (adjusted from 120)
+|  |  Per-Instance Resources: mem-estimate=12.22MB mem-reservation=3.88MB thread-reservation=1
+|  |  max-parallelism=20 segment-costs=[135417, 1825] cpu-comparison-result=110 [max(20 (self) vs 110 (sum children))]
 |  JOIN BUILD
 |  |  join-table-id=03 plan-id=04 cohort-id=01
 |  |  build expressions: tpcds_partitioned_parquet_snap.customer_address_3.ca_county
-|  |  runtime filters: RF002[bloom] <- tpcds_partitioned_parquet_snap.customer_address_3.ca_county, RF003[min_max] <- tpcds_partitioned_parquet_snap.customer_address_3.ca_county
-|  |  mem-estimate=1.94MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0 cost=183
+|  |  runtime filters: RF003[min_max] <- tpcds_partitioned_parquet_snap.customer_address_3.ca_county
+|  |  mem-estimate=1.94MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0 cost=1825
 |  |
 |  63:AGGREGATE [FINALIZE]
 |  |  output: sum:merge(tpcds_partitioned_parquet_snap.web_sales_0.ws_ext_sales_price)
 |  |  group by: tpcds_partitioned_parquet_snap.customer_address_3.ca_county
-|  |  having: sum(tpcds_partitioned_parquet_snap.web_sales_0.ws_ext_sales_price) IS NOT NULL
 |  |  mem-estimate=10.00MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0
-|  |  tuple-ids=34 row-size=42B cardinality=183 cost=68815
+|  |  tuple-ids=34 row-size=42B cardinality=1.82K cost=68815
 |  |  in pipelines: 63(GETNEXT), 27(OPEN)
 |  |
 |  62:EXCHANGE [HASH(tpcds_partitioned_parquet_snap.customer_address_3.ca_county)]
@@ -897,7 +886,7 @@ max-parallelism=10 segment-costs=[135417, 22800648, 5278957] cpu-comparison-resu
 |  |  in pipelines: 27(GETNEXT)
 |  |
 |  F20:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.web_sales_0.ws_bill_addr_sk)] hosts=10 instances=30 (adjusted from 120)
-|  Per-Instance Resources: mem-estimate=24.30MB mem-reservation=2.00MB thread-reservation=1
+|  Per-Instance Resources: mem-estimate=26.09MB mem-reservation=2.00MB thread-reservation=1
 |  max-parallelism=30 segment-costs=[211780968, 704635] cpu-comparison-result=110 [max(110 (self) vs 51 (sum children))]
 |  32:AGGREGATE [STREAMING]
 |  |  output: sum(tpcds_partitioned_parquet_snap.web_sales_0.ws_ext_sales_price)
@@ -1015,9 +1004,9 @@ max-parallelism=10 segment-costs=[135417, 22800648, 5278957] cpu-comparison-resu
 |  tuple-ids=6,13,20,27 row-size=168B cardinality=15.00M cost=6565500
 |  in pipelines: 45(GETNEXT), 58(OPEN)
 |
-|--F34:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.customer_address.ca_county)] hosts=10 instances=10 (adjusted from 120)
+|--F34:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.customer_address.ca_county)] hosts=10 instances=20 (adjusted from 120)
 |  |  Per-Instance Resources: mem-estimate=15.81MB mem-reservation=3.88MB thread-reservation=1
-|  |  max-parallelism=10 segment-costs=[135417, 1825] cpu-comparison-result=110 [max(10 (self) vs 110 (sum children))]
+|  |  max-parallelism=20 segment-costs=[135417, 1825] cpu-comparison-result=110 [max(20 (self) vs 110 (sum children))]
 |  JOIN BUILD
 |  |  join-table-id=06 plan-id=07 cohort-id=01
 |  |  build expressions: tpcds_partitioned_parquet_snap.customer_address_2.ca_county
@@ -1038,7 +1027,7 @@ max-parallelism=10 segment-costs=[135417, 22800648, 5278957] cpu-comparison-resu
 |  |
 |  F13:PLAN FRAGMENT [RANDOM] hosts=10 instances=110 (adjusted from 120)
 |  Per-Host Shared Resources: mem-estimate=17.00MB mem-reservation=17.00MB thread-reservation=0 runtime-filters-memory=17.00MB
-|  Per-Instance Resources: mem-estimate=27.80MB mem-reservation=2.50MB thread-reservation=1
+|  Per-Instance Resources: mem-estimate=29.59MB mem-reservation=2.50MB thread-reservation=1
 |  max-parallelism=110 segment-costs=[1084492244, 704635] cpu-comparison-result=110 [max(110 (self) vs 31 (sum children))]
 |  25:AGGREGATE [STREAMING]
 |  |  output: sum(tpcds_partitioned_parquet_snap.store_sales_1.ss_ext_sales_price)
@@ -1070,13 +1059,12 @@ max-parallelism=10 segment-costs=[135417, 22800648, 5278957] cpu-comparison-resu
 |  |  |  in pipelines: 23(GETNEXT)
 |  |  |
 |  |  F15:PLAN FRAGMENT [RANDOM] hosts=10 instances=10
-|  |  Per-Host Shared Resources: mem-estimate=1.00MB mem-reservation=1.00MB thread-reservation=0 runtime-filters-memory=1.00MB
 |  |  Per-Instance Resources: mem-estimate=16.13MB mem-reservation=128.00KB thread-reservation=1
 |  |  max-parallelism=10 segment-costs=[6214044]
 |  |  23:SCAN HDFS [tpcds_partitioned_parquet_snap.customer_address, RANDOM]
 |  |     HDFS partitions=1/1 files=1 size=307.36MB
 |  |     predicates: tpcds_partitioned_parquet_snap.customer_address_2.ca_county IS NOT NULL, tpcds_partitioned_parquet_snap.customer_address_2.ca_address_sk IS NOT NULL
-|  |     runtime filters: RF003[min_max] -> tpcds_partitioned_parquet_snap.customer_address_2.ca_county, RF001[min_max] -> tpcds_partitioned_parquet_snap.customer_address_2.ca_county, RF002[bloom] -> tpcds_partitioned_parquet_snap.customer_address_2.ca_county
+|  |     runtime filters: RF001[min_max] -> tpcds_partitioned_parquet_snap.customer_address_2.ca_county, RF003[min_max] -> tpcds_partitioned_parquet_snap.customer_address_2.ca_county
 |  |     stored statistics:
 |  |       table: rows=15.00M size=307.36MB
 |  |       columns: all
@@ -1145,12 +1133,12 @@ max-parallelism=10 segment-costs=[135417, 22800648, 5278957] cpu-comparison-resu
 |  fk/pk conjuncts: none
 |  other join predicates: CASE WHEN sum(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price) > CAST(0 AS DECIMAL(38,2)) THEN divide(sum(tpcds_partitioned_parquet_snap.store_sales_0.ss_ext_sales_price), sum(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price)) ELSE NULL END IS NOT NULL
 |  mem-estimate=0B mem-reservation=0B spill-buffer=64.00KB thread-reservation=0
-|  tuple-ids=6,13,20 row-size=126B cardinality=15.00M cost=2803664
+|  tuple-ids=6,13,20 row-size=126B cardinality=15.00M cost=3572305
 |  in pipelines: 45(GETNEXT), 54(OPEN)
 |
-|--F37:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.customer_address.ca_county)] hosts=10 instances=10 (adjusted from 120)
+|--F37:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.customer_address.ca_county)] hosts=10 instances=20 (adjusted from 120)
 |  |  Per-Instance Resources: mem-estimate=15.81MB mem-reservation=3.88MB thread-reservation=1
-|  |  max-parallelism=10 segment-costs=[135417, 1825] cpu-comparison-result=110 [max(10 (self) vs 110 (sum children))]
+|  |  max-parallelism=20 segment-costs=[135417, 1825] cpu-comparison-result=110 [max(20 (self) vs 110 (sum children))]
 |  JOIN BUILD
 |  |  join-table-id=09 plan-id=10 cohort-id=01
 |  |  build expressions: tpcds_partitioned_parquet_snap.customer_address_1.ca_county
@@ -1171,7 +1159,7 @@ max-parallelism=10 segment-costs=[135417, 22800648, 5278957] cpu-comparison-resu
 |  |
 |  F09:PLAN FRAGMENT [RANDOM] hosts=10 instances=110 (adjusted from 120)
 |  Per-Host Shared Resources: mem-estimate=17.00MB mem-reservation=17.00MB thread-reservation=0 runtime-filters-memory=17.00MB
-|  Per-Instance Resources: mem-estimate=27.80MB mem-reservation=2.50MB thread-reservation=1
+|  Per-Instance Resources: mem-estimate=29.59MB mem-reservation=2.50MB thread-reservation=1
 |  max-parallelism=110 segment-costs=[1084492244, 704635] cpu-comparison-result=110 [max(110 (self) vs 31 (sum children))]
 |  18:AGGREGATE [STREAMING]
 |  |  output: sum(tpcds_partitioned_parquet_snap.store_sales_0.ss_ext_sales_price)
@@ -1203,13 +1191,12 @@ max-parallelism=10 segment-costs=[135417, 22800648, 5278957] cpu-comparison-resu
 |  |  |  in pipelines: 16(GETNEXT)
 |  |  |
 |  |  F11:PLAN FRAGMENT [RANDOM] hosts=10 instances=10
-|  |  Per-Host Shared Resources: mem-estimate=1.00MB mem-reservation=1.00MB thread-reservation=0 runtime-filters-memory=1.00MB
 |  |  Per-Instance Resources: mem-estimate=16.13MB mem-reservation=128.00KB thread-reservation=1
 |  |  max-parallelism=10 segment-costs=[6214044]
 |  |  16:SCAN HDFS [tpcds_partitioned_parquet_snap.customer_address, RANDOM]
 |  |     HDFS partitions=1/1 files=1 size=307.36MB
 |  |     predicates: tpcds_partitioned_parquet_snap.customer_address_1.ca_county IS NOT NULL, tpcds_partitioned_parquet_snap.customer_address_1.ca_address_sk IS NOT NULL
-|  |     runtime filters: RF003[min_max] -> tpcds_partitioned_parquet_snap.customer_address_1.ca_county, RF001[min_max] -> tpcds_partitioned_parquet_snap.customer_address_1.ca_county, RF005[min_max] -> tpcds_partitioned_parquet_snap.customer_address_1.ca_county, RF002[bloom] -> tpcds_partitioned_parquet_snap.customer_address_1.ca_county
+|  |     runtime filters: RF001[min_max] -> tpcds_partitioned_parquet_snap.customer_address_1.ca_county, RF003[min_max] -> tpcds_partitioned_parquet_snap.customer_address_1.ca_county, RF005[min_max] -> tpcds_partitioned_parquet_snap.customer_address_1.ca_county
 |  |     stored statistics:
 |  |       table: rows=15.00M size=307.36MB
 |  |       columns: all
@@ -1277,24 +1264,23 @@ max-parallelism=10 segment-costs=[135417, 22800648, 5278957] cpu-comparison-resu
 |  hash predicates: tpcds_partitioned_parquet_snap.customer_address.ca_county = tpcds_partitioned_parquet_snap.customer_address_0.ca_county
 |  fk/pk conjuncts: none
 |  mem-estimate=0B mem-reservation=0B spill-buffer=64.00KB thread-reservation=0
-|  tuple-ids=6,13 row-size=84B cardinality=333.98K cost=60984
+|  tuple-ids=6,13 row-size=84B cardinality=3.33M cost=603977
 |  in pipelines: 45(GETNEXT), 50(OPEN)
 |
-|--F40:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.customer_address.ca_county)] hosts=10 instances=10 (adjusted from 120)
+|--F40:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.customer_address.ca_county)] hosts=10 instances=20 (adjusted from 120)
 |  |  Per-Instance Resources: mem-estimate=12.22MB mem-reservation=3.88MB thread-reservation=1
-|  |  max-parallelism=10 segment-costs=[135417, 183] cpu-comparison-result=110 [max(10 (self) vs 110 (sum children))]
+|  |  max-parallelism=20 segment-costs=[135417, 1825] cpu-comparison-result=110 [max(20 (self) vs 110 (sum children))]
 |  JOIN BUILD
 |  |  join-table-id=12 plan-id=13 cohort-id=01
 |  |  build expressions: tpcds_partitioned_parquet_snap.customer_address_0.ca_county
 |  |  runtime filters: RF009[min_max] <- tpcds_partitioned_parquet_snap.customer_address_0.ca_county
-|  |  mem-estimate=1.94MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0 cost=183
+|  |  mem-estimate=1.94MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0 cost=1825
 |  |
 |  50:AGGREGATE [FINALIZE]
 |  |  output: sum:merge(tpcds_partitioned_parquet_snap.web_sales.ws_ext_sales_price)
 |  |  group by: tpcds_partitioned_parquet_snap.customer_address_0.ca_county
-|  |  having: sum(tpcds_partitioned_parquet_snap.web_sales.ws_ext_sales_price) IS NOT NULL
 |  |  mem-estimate=10.00MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0
-|  |  tuple-ids=13 row-size=42B cardinality=183 cost=68815
+|  |  tuple-ids=13 row-size=42B cardinality=1.82K cost=68815
 |  |  in pipelines: 50(GETNEXT), 06(OPEN)
 |  |
 |  49:EXCHANGE [HASH(tpcds_partitioned_parquet_snap.customer_address_0.ca_county)]
@@ -1303,7 +1289,7 @@ max-parallelism=10 segment-costs=[135417, 22800648, 5278957] cpu-comparison-resu
 |  |  in pipelines: 06(GETNEXT)
 |  |
 |  F07:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.web_sales.ws_bill_addr_sk)] hosts=10 instances=30 (adjusted from 120)
-|  Per-Instance Resources: mem-estimate=24.30MB mem-reservation=2.00MB thread-reservation=1
+|  Per-Instance Resources: mem-estimate=26.09MB mem-reservation=2.00MB thread-reservation=1
 |  max-parallelism=30 segment-costs=[211780968, 704635] cpu-comparison-result=110 [max(110 (self) vs 51 (sum children))]
 |  11:AGGREGATE [STREAMING]
 |  |  output: sum(tpcds_partitioned_parquet_snap.web_sales.ws_ext_sales_price)
@@ -1321,12 +1307,12 @@ max-parallelism=10 segment-costs=[135417, 22800648, 5278957] cpu-comparison-resu
 |  |  in pipelines: 06(GETNEXT), 09(OPEN)
 |  |
 |  |--F41:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.web_sales.ws_bill_addr_sk)] hosts=10 instances=30 (adjusted from 120)
-|  |  |  Per-Instance Resources: mem-estimate=44.33MB mem-reservation=34.00MB thread-reservation=1
+|  |  |  Per-Instance Resources: mem-estimate=60.33MB mem-reservation=50.00MB thread-reservation=1 runtime-filters-memory=16.00MB
 |  |  |  max-parallelism=30 segment-costs=[18172699]
 |  |  JOIN BUILD
 |  |  |  join-table-id=13 plan-id=14 cohort-id=06
 |  |  |  build expressions: tpcds_partitioned_parquet_snap.customer_address_0.ca_address_sk
-|  |  |  runtime filters: RF015[min_max] <- tpcds_partitioned_parquet_snap.customer_address_0.ca_address_sk
+|  |  |  runtime filters: RF014[bloom] <- tpcds_partitioned_parquet_snap.customer_address_0.ca_address_sk, RF015[min_max] <- tpcds_partitioned_parquet_snap.customer_address_0.ca_address_sk
 |  |  |  mem-estimate=34.00MB mem-reservation=34.00MB spill-buffer=2.00MB thread-reservation=0 cost=14550704
 |  |  |
 |  |  48:EXCHANGE [HASH(tpcds_partitioned_parquet_snap.customer_address_0.ca_address_sk)]
@@ -1335,13 +1321,12 @@ max-parallelism=10 segment-costs=[135417, 22800648, 5278957] cpu-comparison-resu
 |  |  |  in pipelines: 09(GETNEXT)
 |  |  |
 |  |  F06:PLAN FRAGMENT [RANDOM] hosts=10 instances=10
-|  |  Per-Host Shared Resources: mem-estimate=1.00MB mem-reservation=1.00MB thread-reservation=0 runtime-filters-memory=1.00MB
 |  |  Per-Instance Resources: mem-estimate=19.98MB mem-reservation=128.00KB thread-reservation=1
 |  |  max-parallelism=10 segment-costs=[40294957]
 |  |  09:SCAN HDFS [tpcds_partitioned_parquet_snap.customer_address, RANDOM]
 |  |     HDFS partitions=1/1 files=1 size=307.36MB
 |  |     predicates: tpcds_partitioned_parquet_snap.customer_address_0.ca_county IS NOT NULL, tpcds_partitioned_parquet_snap.customer_address_0.ca_address_sk IS NOT NULL
-|  |     runtime filters: RF003[min_max] -> tpcds_partitioned_parquet_snap.customer_address_0.ca_county, RF001[min_max] -> tpcds_partitioned_parquet_snap.customer_address_0.ca_county, RF005[min_max] -> tpcds_partitioned_parquet_snap.customer_address_0.ca_county, RF007[min_max] -> tpcds_partitioned_parquet_snap.customer_address_0.ca_county, RF002[bloom] -> tpcds_partitioned_parquet_snap.customer_address_0.ca_county
+|  |     runtime filters: RF001[min_max] -> tpcds_partitioned_parquet_snap.customer_address_0.ca_county, RF003[min_max] -> tpcds_partitioned_parquet_snap.customer_address_0.ca_county, RF005[min_max] -> tpcds_partitioned_parquet_snap.customer_address_0.ca_county, RF007[min_max] -> tpcds_partitioned_parquet_snap.customer_address_0.ca_county
 |  |     stored statistics:
 |  |       table: rows=15.00M size=307.36MB
 |  |       columns: all
@@ -1357,7 +1342,7 @@ max-parallelism=10 segment-costs=[135417, 22800648, 5278957] cpu-comparison-resu
 |  |  in pipelines: 06(GETNEXT)
 |  |
 |  F04:PLAN FRAGMENT [RANDOM] hosts=10 instances=80 (adjusted from 120)
-|  Per-Host Shared Resources: mem-estimate=1.00MB mem-reservation=1.00MB thread-reservation=0 runtime-filters-memory=1.00MB
+|  Per-Host Shared Resources: mem-estimate=17.00MB mem-reservation=17.00MB thread-reservation=0 runtime-filters-memory=17.00MB
 |  Per-Instance Resources: mem-estimate=19.75MB mem-reservation=128.00KB thread-reservation=1
 |  max-parallelism=80 segment-costs=[707695663]
 |  08:HASH JOIN [INNER JOIN, BROADCAST]
@@ -1402,7 +1387,7 @@ max-parallelism=10 segment-costs=[135417, 22800648, 5278957] cpu-comparison-resu
 |     partition predicates: tpcds_partitioned_parquet_snap.web_sales.ws_sold_date_sk IS NOT NULL
 |     HDFS partitions=1823/1824 files=1823 size=145.67GB
 |     predicates: tpcds_partitioned_parquet_snap.web_sales.ws_bill_addr_sk IS NOT NULL
-|     runtime filters: RF015[min_max] -> tpcds_partitioned_parquet_snap.web_sales.ws_bill_addr_sk, RF016[bloom] -> tpcds_partitioned_parquet_snap.web_sales.ws_sold_date_sk
+|     runtime filters: RF015[min_max] -> tpcds_partitioned_parquet_snap.web_sales.ws_bill_addr_sk, RF016[bloom] -> tpcds_partitioned_parquet_snap.web_sales.ws_sold_date_sk, RF014[bloom] -> tpcds_partitioned_parquet_snap.web_sales.ws_bill_addr_sk
 |     stored statistics:
 |       table: rows=2.16G size=145.75GB
 |       partitions: 1823/1823 rows=2.16G
@@ -1427,7 +1412,7 @@ max-parallelism=10 segment-costs=[135417, 22800648, 5278957] cpu-comparison-resu
 |
 F00:PLAN FRAGMENT [RANDOM] hosts=10 instances=110 (adjusted from 120)
 Per-Host Shared Resources: mem-estimate=17.00MB mem-reservation=17.00MB thread-reservation=0 runtime-filters-memory=17.00MB
-Per-Instance Resources: mem-estimate=27.80MB mem-reservation=2.50MB thread-reservation=1
+Per-Instance Resources: mem-estimate=29.59MB mem-reservation=2.50MB thread-reservation=1
 max-parallelism=110 segment-costs=[1084492244, 704635] cpu-comparison-result=110 [max(110 (self) vs 31 (sum children))]
 05:AGGREGATE [STREAMING]
 |  output: sum(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price)
@@ -1459,13 +1444,12 @@ max-parallelism=110 segment-costs=[1084492244, 704635] cpu-comparison-result=110
 |  |  in pipelines: 03(GETNEXT)
 |  |
 |  F02:PLAN FRAGMENT [RANDOM] hosts=10 instances=10
-|  Per-Host Shared Resources: mem-estimate=1.00MB mem-reservation=1.00MB thread-reservation=0 runtime-filters-memory=1.00MB
 |  Per-Instance Resources: mem-estimate=16.13MB mem-reservation=128.00KB thread-reservation=1
 |  max-parallelism=10 segment-costs=[6214044]
 |  03:SCAN HDFS [tpcds_partitioned_parquet_snap.customer_address, RANDOM]
 |     HDFS partitions=1/1 files=1 size=307.36MB
 |     predicates: tpcds_partitioned_parquet_snap.customer_address.ca_county IS NOT NULL, tpcds_partitioned_parquet_snap.customer_address.ca_address_sk IS NOT NULL
-|     runtime filters: RF003[min_max] -> tpcds_partitioned_parquet_snap.customer_address.ca_county, RF001[min_max] -> tpcds_partitioned_parquet_snap.customer_address.ca_county, RF005[min_max] -> tpcds_partitioned_parquet_snap.customer_address.ca_county, RF007[min_max] -> tpcds_partitioned_parquet_snap.customer_address.ca_county, RF009[min_max] -> tpcds_partitioned_parquet_snap.customer_address.ca_county, RF002[bloom] -> tpcds_partitioned_parquet_snap.customer_address.ca_county
+|     runtime filters: RF001[min_max] -> tpcds_partitioned_parquet_snap.customer_address.ca_county, RF003[min_max] -> tpcds_partitioned_parquet_snap.customer_address.ca_county, RF005[min_max] -> tpcds_partitioned_parquet_snap.customer_address.ca_county, RF007[min_max] -> tpcds_partitioned_parquet_snap.customer_address.ca_county, RF009[min_max] -> tpcds_partitioned_parquet_snap.customer_address.ca_county
 |     stored statistics:
 |       table: rows=15.00M size=307.36MB
 |       columns: all
@@ -1528,17 +1512,17 @@ max-parallelism=110 segment-costs=[1084492244, 704635] cpu-comparison-result=110
    tuple-ids=0 row-size=12B cardinality=803.40M(filtered from 7.88G) cost=169007870
    in pipelines: 00(GETNEXT)
 ---- PARALLELPLANS
-Max Per-Host Resource Reservation: Memory=1.75GB Threads=103
-Per-Host Resource Estimates: Memory=4.96GB
+Max Per-Host Resource Reservation: Memory=1.84GB Threads=109
+Per-Host Resource Estimates: Memory=5.48GB
 ImpalaSortRel(sort0=[$0], dir0=[ASC])
   ImpalaProjectRel(CA_COUNTY=[$0], D_YEAR=[$1], WEB_Q1_Q2_INCREASE=[$6], STORE_Q1_Q2_INCREASE=[$7], WEB_Q2_Q3_INCREASE=[/($10, $3)], STORE_Q2_Q3_INCREASE=[$8])
-    ImpalaJoinRel(condition=[AND(=($2, $9), >(CASE($4, /($10, $3), null:DECIMAL(38, 6)), $5))], joinType=[inner])
+    ImpalaJoinRel(condition=[AND(=($2, $9), >(CASE($4, CAST(/($10, $3)):DECIMAL(38, 6), null:DECIMAL(38, 6)), $5))], joinType=[inner])
       ImpalaProjectRel(CA_COUNTY=[$0], D_YEAR=[$1], CA_COUNTY0=[$2], WEB_SALES0=[$10], EXPR$0=[$11], EXPR$1=[$4], WEB_Q1_Q2_INCREASE=[/($10, $3)], STORE_Q1_Q2_INCREASE=[$7], STORE_Q2_Q3_INCREASE=[$8])
-        ImpalaJoinRel(condition=[AND(=($2, $9), >(CASE($5, /($10, $3), null:DECIMAL(38, 6)), $6))], joinType=[inner])
-          ImpalaProjectRel(CA_COUNTY=[$0], D_YEAR=[$1], CA_COUNTY0=[$2], WEB_SALES=[$3], EXPR$1=[CASE($6, /($11, $5), null:DECIMAL(38, 6))], EXPR$110=[$7], EXPR$2=[$8], STORE_Q1_Q2_INCREASE=[$9], STORE_Q2_Q3_INCREASE=[/($11, $5)])
-            ImpalaJoinRel(condition=[AND(=($4, $10), IS NOT NULL(CASE($6, /($11, $5), null:DECIMAL(38, 6))))], joinType=[inner])
-              ImpalaProjectRel(CA_COUNTY=[$0], D_YEAR=[$1], CA_COUNTY0=[$3], WEB_SALES=[$4], CA_COUNTY1=[$7], STORE_SALES0=[$8], EXPR$0=[$9], EXPR$110=[$5], EXPR$2=[CASE($6, /($8, $2), null:DECIMAL(38, 6))], STORE_Q1_Q2_INCREASE=[/($8, $2)])
-                ImpalaJoinRel(condition=[AND(=($0, $7), IS NOT NULL(CASE($6, /($8, $2), null:DECIMAL(38, 6))))], joinType=[inner])
+        ImpalaJoinRel(condition=[AND(=($2, $9), >(CASE($5, CAST(/($10, $3)):DECIMAL(38, 6), null:DECIMAL(38, 6)), $6))], joinType=[inner])
+          ImpalaProjectRel(CA_COUNTY=[$0], D_YEAR=[$1], CA_COUNTY0=[$2], WEB_SALES=[$3], EXPR$1=[CASE($6, CAST(/($11, $5)):DECIMAL(38, 6), null:DECIMAL(38, 6))], EXPR$110=[$7], EXPR$2=[$8], STORE_Q1_Q2_INCREASE=[$9], STORE_Q2_Q3_INCREASE=[/($11, $5)])
+            ImpalaJoinRel(condition=[AND(=($4, $10), IS NOT NULL(CASE($6, CAST(/($11, $5)):DECIMAL(38, 6), null:DECIMAL(38, 6))))], joinType=[inner])
+              ImpalaProjectRel(CA_COUNTY=[$0], D_YEAR=[$1], CA_COUNTY0=[$3], WEB_SALES=[$4], CA_COUNTY1=[$7], STORE_SALES0=[$8], EXPR$0=[$9], EXPR$110=[$5], EXPR$2=[CASE($6, CAST(/($8, $2)):DECIMAL(38, 6), null:DECIMAL(38, 6))], STORE_Q1_Q2_INCREASE=[/($8, $2)])
+                ImpalaJoinRel(condition=[AND(=($0, $7), IS NOT NULL(CASE($6, CAST(/($8, $2)):DECIMAL(38, 6), null:DECIMAL(38, 6))))], joinType=[inner])
                   ImpalaProjectRel(CA_COUNTY=[$0], D_YEAR=[$1], STORE_SALES=[$2], CA_COUNTY0=[$4], WEB_SALES=[$5], EXPR$110=[$6], EXPR$1=[$3])
                     ImpalaJoinRel(condition=[=($0, $4)], joinType=[inner])
                       ImpalaProjectRel(CA_COUNTY=[$0], D_YEAR=[CAST(1998):INTEGER], STORE_SALES=[$1], EXPR$1=[>($1, 0.00)])
@@ -1557,21 +1541,20 @@ ImpalaSortRel(sort0=[$0], dir0=[ASC])
                               ImpalaProjectRel(ca_address_sk=[$0], ca_county=[$7])
                                 ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, customer_address]])
                       ImpalaProjectRel(ca_county=[$0], WEB_SALES=[$1], EXPR$110=[>($1, 0.00)])
-                        ImpalaFilterRel(condition=[IS NOT NULL($1)])
-                          ImpalaAggRel(group=[{3}], WEB_SALES=[SUM($1)])
-                            ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
-                              ImpalaProjectRel(ws_bill_addr_sk=[$0], ws_ext_sales_price=[$1])
-                                ImpalaJoinRel(condition=[=($2, $3)], joinType=[inner])
-                                  ImpalaFilterRel(condition=[AND(IS NOT NULL($2), IS NOT NULL($0))])
-                                    ImpalaProjectRel(ws_bill_addr_sk=[$6], ws_ext_sales_price=[$22], ws_sold_date_sk=[$33])
-                                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, web_sales]])
-                                  ImpalaProjectRel(d_date_sk=[$0])
-                                    ImpalaFilterRel(condition=[AND(=($2, 1), =($1, 1998), IS NOT NULL($0))])
-                                      ImpalaProjectRel(d_date_sk=[$0], d_year=[$6], d_qoy=[$10])
-                                        ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
-                              ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1))])
-                                ImpalaProjectRel(ca_address_sk=[$0], ca_county=[$7])
-                                  ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, customer_address]])
+                        ImpalaAggRel(group=[{3}], WEB_SALES=[SUM($1)])
+                          ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
+                            ImpalaProjectRel(ws_bill_addr_sk=[$0], ws_ext_sales_price=[$1])
+                              ImpalaJoinRel(condition=[=($2, $3)], joinType=[inner])
+                                ImpalaFilterRel(condition=[AND(IS NOT NULL($2), IS NOT NULL($0))])
+                                  ImpalaProjectRel(ws_bill_addr_sk=[$6], ws_ext_sales_price=[$22], ws_sold_date_sk=[$33])
+                                    ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, web_sales]])
+                                ImpalaProjectRel(d_date_sk=[$0])
+                                  ImpalaFilterRel(condition=[AND(=($2, 1), =($1, 1998), IS NOT NULL($0))])
+                                    ImpalaProjectRel(d_date_sk=[$0], d_year=[$6], d_qoy=[$10])
+                                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
+                            ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1))])
+                              ImpalaProjectRel(ca_address_sk=[$0], ca_county=[$7])
+                                ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, customer_address]])
                   ImpalaProjectRel(ca_county=[$0], STORE_SALES=[$1], EXPR$0=[>($1, 0.00)])
                     ImpalaAggRel(group=[{3}], STORE_SALES=[SUM($1)])
                       ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
@@ -1602,56 +1585,54 @@ ImpalaSortRel(sort0=[$0], dir0=[ASC])
                     ImpalaProjectRel(ca_address_sk=[$0], ca_county=[$7])
                       ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, customer_address]])
           ImpalaProjectRel(ca_county=[$0], WEB_SALES=[$1], EXPR$0=[>($1, 0.00)])
-            ImpalaFilterRel(condition=[IS NOT NULL($1)])
-              ImpalaAggRel(group=[{3}], WEB_SALES=[SUM($1)])
-                ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
-                  ImpalaProjectRel(ws_bill_addr_sk=[$0], ws_ext_sales_price=[$1])
-                    ImpalaJoinRel(condition=[=($2, $3)], joinType=[inner])
-                      ImpalaFilterRel(condition=[AND(IS NOT NULL($2), IS NOT NULL($0))])
-                        ImpalaProjectRel(ws_bill_addr_sk=[$6], ws_ext_sales_price=[$22], ws_sold_date_sk=[$33])
-                          ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, web_sales]])
-                      ImpalaProjectRel(d_date_sk=[$0])
-                        ImpalaFilterRel(condition=[AND(=($2, 2), =($1, 1998), IS NOT NULL($0))])
-                          ImpalaProjectRel(d_date_sk=[$0], d_year=[$6], d_qoy=[$10])
-                            ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
-                  ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1))])
-                    ImpalaProjectRel(ca_address_sk=[$0], ca_county=[$7])
-                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, customer_address]])
-      ImpalaFilterRel(condition=[IS NOT NULL($1)])
-        ImpalaAggRel(group=[{3}], WEB_SALES=[SUM($1)])
-          ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
-            ImpalaProjectRel(ws_bill_addr_sk=[$0], ws_ext_sales_price=[$1])
-              ImpalaJoinRel(condition=[=($2, $3)], joinType=[inner])
-                ImpalaFilterRel(condition=[AND(IS NOT NULL($2), IS NOT NULL($0))])
-                  ImpalaProjectRel(ws_bill_addr_sk=[$6], ws_ext_sales_price=[$22], ws_sold_date_sk=[$33])
-                    ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, web_sales]])
-                ImpalaProjectRel(d_date_sk=[$0])
-                  ImpalaFilterRel(condition=[AND(=($2, 3), =($1, 1998), IS NOT NULL($0))])
-                    ImpalaProjectRel(d_date_sk=[$0], d_year=[$6], d_qoy=[$10])
-                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
-            ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1))])
-              ImpalaProjectRel(ca_address_sk=[$0], ca_county=[$7])
-                ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, customer_address]])
+            ImpalaAggRel(group=[{3}], WEB_SALES=[SUM($1)])
+              ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
+                ImpalaProjectRel(ws_bill_addr_sk=[$0], ws_ext_sales_price=[$1])
+                  ImpalaJoinRel(condition=[=($2, $3)], joinType=[inner])
+                    ImpalaFilterRel(condition=[AND(IS NOT NULL($2), IS NOT NULL($0))])
+                      ImpalaProjectRel(ws_bill_addr_sk=[$6], ws_ext_sales_price=[$22], ws_sold_date_sk=[$33])
+                        ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, web_sales]])
+                    ImpalaProjectRel(d_date_sk=[$0])
+                      ImpalaFilterRel(condition=[AND(=($2, 2), =($1, 1998), IS NOT NULL($0))])
+                        ImpalaProjectRel(d_date_sk=[$0], d_year=[$6], d_qoy=[$10])
+                          ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
+                ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1))])
+                  ImpalaProjectRel(ca_address_sk=[$0], ca_county=[$7])
+                    ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, customer_address]])
+      ImpalaAggRel(group=[{3}], WEB_SALES=[SUM($1)])
+        ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
+          ImpalaProjectRel(ws_bill_addr_sk=[$0], ws_ext_sales_price=[$1])
+            ImpalaJoinRel(condition=[=($2, $3)], joinType=[inner])
+              ImpalaFilterRel(condition=[AND(IS NOT NULL($2), IS NOT NULL($0))])
+                ImpalaProjectRel(ws_bill_addr_sk=[$6], ws_ext_sales_price=[$22], ws_sold_date_sk=[$33])
+                  ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, web_sales]])
+              ImpalaProjectRel(d_date_sk=[$0])
+                ImpalaFilterRel(condition=[AND(=($2, 3), =($1, 1998), IS NOT NULL($0))])
+                  ImpalaProjectRel(d_date_sk=[$0], d_year=[$6], d_qoy=[$10])
+                    ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
+          ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1))])
+            ImpalaProjectRel(ca_address_sk=[$0], ca_county=[$7])
+              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, customer_address]])
 F27:PLAN FRAGMENT [UNPARTITIONED] hosts=1 instances=1
-|  Per-Instance Resources: mem-estimate=118.72MB mem-reservation=4.00MB thread-reservation=1
-|  max-parallelism=1 segment-costs=[9771936] cpu-comparison-result=660 [max(1 (self) vs 660 (sum children))]
+|  Per-Instance Resources: mem-estimate=276.93MB mem-reservation=4.00MB thread-reservation=1
+|  max-parallelism=1 segment-costs=[97452341] cpu-comparison-result=660 [max(1 (self) vs 660 (sum children))]
 PLAN-ROOT SINK
 |  output exprs: tpcds_partitioned_parquet_snap.customer_address.ca_county, CAST(1998 AS INT), divide(sum(tpcds_partitioned_parquet_snap.web_sales_0.ws_ext_sales_price), sum(tpcds_partitioned_parquet_snap.web_sales.ws_ext_sales_price)), divide(sum(tpcds_partitioned_parquet_snap.store_sales_0.ss_ext_sales_price), sum(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price)), divide(sum(tpcds_partitioned_parquet_snap.web_sales_1.ws_ext_sales_price), sum(tpcds_partitioned_parquet_snap.web_sales_0.ws_ext_sales_price)), divide(sum(tpcds_partitioned_parquet_snap.store_sales_1.ss_ext_sales_price), sum(tpcds_partitioned_parquet_snap.store_sales_0.ss_ext_sales_price))
-|  mem-estimate=100.00MB mem-reservation=4.00MB spill-buffer=2.00MB thread-reservation=0 cost=9024660
+|  mem-estimate=100.00MB mem-reservation=4.00MB spill-buffer=2.00MB thread-reservation=0 cost=90000000
 |
 69:MERGING-EXCHANGE [UNPARTITIONED]
 |  order by: tpcds_partitioned_parquet_snap.customer_address.ca_county ASC NULLS LAST
-|  mem-estimate=18.72MB mem-reservation=0B thread-reservation=0
-|  tuple-ids=42 row-size=122B cardinality=1.50M cost=747276
+|  mem-estimate=176.93MB mem-reservation=0B thread-reservation=0
+|  tuple-ids=42 row-size=122B cardinality=15.00M cost=7452341
 |  in pipelines: 41(GETNEXT)
 |
-F03:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.customer_address.ca_county)] hosts=10 instances=10 (adjusted from 120)
-Per-Instance Resources: mem-estimate=27.49MB mem-reservation=13.94MB thread-reservation=1
-max-parallelism=10 segment-costs=[135417, 22800648, 5278957] cpu-comparison-result=660 [max(10 (self) vs 660 (sum children))]
+F03:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.customer_address.ca_county)] hosts=10 instances=20 (adjusted from 120)
+Per-Instance Resources: mem-estimate=97.23MB mem-reservation=13.94MB thread-reservation=1
+max-parallelism=20 segment-costs=[135417, 109559086, 52645325] cpu-comparison-result=660 [max(20 (self) vs 660 (sum children))]
 41:SORT
 |  order by: tpcds_partitioned_parquet_snap.customer_address.ca_county ASC NULLS LAST
-|  mem-estimate=17.49MB mem-reservation=12.00MB spill-buffer=2.00MB thread-reservation=0
-|  tuple-ids=42 row-size=122B cardinality=1.50M cost=8592108
+|  mem-estimate=87.23MB mem-reservation=12.00MB spill-buffer=2.00MB thread-reservation=0
+|  tuple-ids=42 row-size=122B cardinality=15.00M cost=85686304
 |  in pipelines: 41(GETNEXT), 45(OPEN)
 |
 40:HASH JOIN [INNER JOIN, PARTITIONED]
@@ -1660,24 +1641,23 @@ max-parallelism=10 segment-costs=[135417, 22800648, 5278957] cpu-comparison-resu
 |  fk/pk conjuncts: none
 |  other join predicates: CASE WHEN sum(tpcds_partitioned_parquet_snap.web_sales_0.ws_ext_sales_price) > CAST(0 AS DECIMAL(38,2)) THEN divide(sum(tpcds_partitioned_parquet_snap.web_sales_1.ws_ext_sales_price), sum(tpcds_partitioned_parquet_snap.web_sales_0.ws_ext_sales_price)) ELSE NULL END > CASE WHEN sum(tpcds_partitioned_parquet_snap.store_sales_0.ss_ext_sales_price) > CAST(0 AS DECIMAL(38,2)) THEN divide(sum(tpcds_partitioned_parquet_snap.store_sales_1.ss_ext_sales_price), sum(tpcds_partitioned_parquet_snap.store_sales_0.ss_ext_sales_price)) ELSE NULL END
 |  mem-estimate=0B mem-reservation=0B spill-buffer=64.00KB thread-reservation=0
-|  tuple-ids=6,13,20,27,34,41 row-size=252B cardinality=1.50M cost=658348
+|  tuple-ids=6,13,20,27,34,41 row-size=252B cardinality=15.00M cost=6565500
 |  in pipelines: 45(GETNEXT), 68(OPEN)
 |
-|--F28:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.customer_address.ca_county)] hosts=10 instances=10 (adjusted from 120)
+|--F28:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.customer_address.ca_county)] hosts=10 instances=20 (adjusted from 120)
 |  |  Per-Instance Resources: mem-estimate=12.22MB mem-reservation=3.88MB thread-reservation=1
-|  |  max-parallelism=10 segment-costs=[135417, 183] cpu-comparison-result=110 [max(10 (self) vs 110 (sum children))]
+|  |  max-parallelism=20 segment-costs=[135417, 1825] cpu-comparison-result=110 [max(20 (self) vs 110 (sum children))]
 |  JOIN BUILD
 |  |  join-table-id=00 plan-id=01 cohort-id=01
 |  |  build expressions: tpcds_partitioned_parquet_snap.customer_address_4.ca_county
 |  |  runtime filters: RF001[min_max] <- tpcds_partitioned_parquet_snap.customer_address_4.ca_county
-|  |  mem-estimate=1.94MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0 cost=183
+|  |  mem-estimate=1.94MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0 cost=1825
 |  |
 |  68:AGGREGATE [FINALIZE]
 |  |  output: sum:merge(tpcds_partitioned_parquet_snap.web_sales_1.ws_ext_sales_price)
 |  |  group by: tpcds_partitioned_parquet_snap.customer_address_4.ca_county
-|  |  having: sum(tpcds_partitioned_parquet_snap.web_sales_1.ws_ext_sales_price) IS NOT NULL
 |  |  mem-estimate=10.00MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0
-|  |  tuple-ids=41 row-size=42B cardinality=183 cost=68815
+|  |  tuple-ids=41 row-size=42B cardinality=1.82K cost=68815
 |  |  in pipelines: 68(GETNEXT), 34(OPEN)
 |  |
 |  67:EXCHANGE [HASH(tpcds_partitioned_parquet_snap.customer_address_4.ca_county)]
@@ -1686,7 +1666,7 @@ max-parallelism=10 segment-costs=[135417, 22800648, 5278957] cpu-comparison-resu
 |  |  in pipelines: 34(GETNEXT)
 |  |
 |  F25:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.web_sales_1.ws_bill_addr_sk)] hosts=10 instances=30 (adjusted from 120)
-|  Per-Instance Resources: mem-estimate=24.30MB mem-reservation=2.00MB thread-reservation=1
+|  Per-Instance Resources: mem-estimate=26.09MB mem-reservation=2.00MB thread-reservation=1
 |  max-parallelism=30 segment-costs=[211780968, 704635] cpu-comparison-result=110 [max(110 (self) vs 51 (sum children))]
 |  39:AGGREGATE [STREAMING]
 |  |  output: sum(tpcds_partitioned_parquet_snap.web_sales_1.ws_ext_sales_price)
@@ -1800,24 +1780,23 @@ max-parallelism=10 segment-costs=[135417, 22800648, 5278957] cpu-comparison-resu
 |  fk/pk conjuncts: none
 |  other join predicates: CASE WHEN sum(tpcds_partitioned_parquet_snap.web_sales.ws_ext_sales_price) > CAST(0 AS DECIMAL(38,2)) THEN divide(sum(tpcds_partitioned_parquet_snap.web_sales_0.ws_ext_sales_price), sum(tpcds_partitioned_parquet_snap.web_sales.ws_ext_sales_price)) ELSE NULL END > CASE WHEN sum(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price) > CAST(0 AS DECIMAL(38,2)) THEN divide(sum(tpcds_partitioned_parquet_snap.store_sales_0.ss_ext_sales_price), sum(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price)) ELSE NULL END
 |  mem-estimate=0B mem-reservation=0B spill-buffer=64.00KB thread-reservation=0
-|  tuple-ids=6,13,20,27,34 row-size=210B cardinality=1.50M cost=4120044
+|  tuple-ids=6,13,20,27,34 row-size=210B cardinality=15.00M cost=6565500
 |  in pipelines: 45(GETNEXT), 63(OPEN)
 |
-|--F31:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.customer_address.ca_county)] hosts=10 instances=10 (adjusted from 120)
-|  |  Per-Instance Resources: mem-estimate=13.22MB mem-reservation=4.88MB thread-reservation=1 runtime-filters-memory=1.00MB
-|  |  max-parallelism=10 segment-costs=[135417, 183] cpu-comparison-result=110 [max(10 (self) vs 110 (sum children))]
+|--F31:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.customer_address.ca_county)] hosts=10 instances=20 (adjusted from 120)
+|  |  Per-Instance Resources: mem-estimate=12.22MB mem-reservation=3.88MB thread-reservation=1
+|  |  max-parallelism=20 segment-costs=[135417, 1825] cpu-comparison-result=110 [max(20 (self) vs 110 (sum children))]
 |  JOIN BUILD
 |  |  join-table-id=03 plan-id=04 cohort-id=01
 |  |  build expressions: tpcds_partitioned_parquet_snap.customer_address_3.ca_county
-|  |  runtime filters: RF002[bloom] <- tpcds_partitioned_parquet_snap.customer_address_3.ca_county, RF003[min_max] <- tpcds_partitioned_parquet_snap.customer_address_3.ca_county
-|  |  mem-estimate=1.94MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0 cost=183
+|  |  runtime filters: RF003[min_max] <- tpcds_partitioned_parquet_snap.customer_address_3.ca_county
+|  |  mem-estimate=1.94MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0 cost=1825
 |  |
 |  63:AGGREGATE [FINALIZE]
 |  |  output: sum:merge(tpcds_partitioned_parquet_snap.web_sales_0.ws_ext_sales_price)
 |  |  group by: tpcds_partitioned_parquet_snap.customer_address_3.ca_county
-|  |  having: sum(tpcds_partitioned_parquet_snap.web_sales_0.ws_ext_sales_price) IS NOT NULL
 |  |  mem-estimate=10.00MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0
-|  |  tuple-ids=34 row-size=42B cardinality=183 cost=68815
+|  |  tuple-ids=34 row-size=42B cardinality=1.82K cost=68815
 |  |  in pipelines: 63(GETNEXT), 27(OPEN)
 |  |
 |  62:EXCHANGE [HASH(tpcds_partitioned_parquet_snap.customer_address_3.ca_county)]
@@ -1826,7 +1805,7 @@ max-parallelism=10 segment-costs=[135417, 22800648, 5278957] cpu-comparison-resu
 |  |  in pipelines: 27(GETNEXT)
 |  |
 |  F20:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.web_sales_0.ws_bill_addr_sk)] hosts=10 instances=30 (adjusted from 120)
-|  Per-Instance Resources: mem-estimate=24.30MB mem-reservation=2.00MB thread-reservation=1
+|  Per-Instance Resources: mem-estimate=26.09MB mem-reservation=2.00MB thread-reservation=1
 |  max-parallelism=30 segment-costs=[211780968, 704635] cpu-comparison-result=110 [max(110 (self) vs 51 (sum children))]
 |  32:AGGREGATE [STREAMING]
 |  |  output: sum(tpcds_partitioned_parquet_snap.web_sales_0.ws_ext_sales_price)
@@ -1944,9 +1923,9 @@ max-parallelism=10 segment-costs=[135417, 22800648, 5278957] cpu-comparison-resu
 |  tuple-ids=6,13,20,27 row-size=168B cardinality=15.00M cost=6565500
 |  in pipelines: 45(GETNEXT), 58(OPEN)
 |
-|--F34:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.customer_address.ca_county)] hosts=10 instances=10 (adjusted from 120)
+|--F34:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.customer_address.ca_county)] hosts=10 instances=20 (adjusted from 120)
 |  |  Per-Instance Resources: mem-estimate=15.81MB mem-reservation=3.88MB thread-reservation=1
-|  |  max-parallelism=10 segment-costs=[135417, 1825] cpu-comparison-result=110 [max(10 (self) vs 110 (sum children))]
+|  |  max-parallelism=20 segment-costs=[135417, 1825] cpu-comparison-result=110 [max(20 (self) vs 110 (sum children))]
 |  JOIN BUILD
 |  |  join-table-id=06 plan-id=07 cohort-id=01
 |  |  build expressions: tpcds_partitioned_parquet_snap.customer_address_2.ca_county
@@ -1967,7 +1946,7 @@ max-parallelism=10 segment-costs=[135417, 22800648, 5278957] cpu-comparison-resu
 |  |
 |  F13:PLAN FRAGMENT [RANDOM] hosts=10 instances=110 (adjusted from 120)
 |  Per-Host Shared Resources: mem-estimate=17.00MB mem-reservation=17.00MB thread-reservation=0 runtime-filters-memory=17.00MB
-|  Per-Instance Resources: mem-estimate=27.80MB mem-reservation=2.50MB thread-reservation=1
+|  Per-Instance Resources: mem-estimate=29.59MB mem-reservation=2.50MB thread-reservation=1
 |  max-parallelism=110 segment-costs=[1084492244, 704635] cpu-comparison-result=110 [max(110 (self) vs 31 (sum children))]
 |  25:AGGREGATE [STREAMING]
 |  |  output: sum(tpcds_partitioned_parquet_snap.store_sales_1.ss_ext_sales_price)
@@ -1999,13 +1978,12 @@ max-parallelism=10 segment-costs=[135417, 22800648, 5278957] cpu-comparison-resu
 |  |  |  in pipelines: 23(GETNEXT)
 |  |  |
 |  |  F15:PLAN FRAGMENT [RANDOM] hosts=10 instances=10
-|  |  Per-Host Shared Resources: mem-estimate=1.00MB mem-reservation=1.00MB thread-reservation=0 runtime-filters-memory=1.00MB
 |  |  Per-Instance Resources: mem-estimate=16.13MB mem-reservation=128.00KB thread-reservation=1
 |  |  max-parallelism=10 segment-costs=[6214044]
 |  |  23:SCAN HDFS [tpcds_partitioned_parquet_snap.customer_address, RANDOM]
 |  |     HDFS partitions=1/1 files=1 size=307.36MB
 |  |     predicates: tpcds_partitioned_parquet_snap.customer_address_2.ca_county IS NOT NULL, tpcds_partitioned_parquet_snap.customer_address_2.ca_address_sk IS NOT NULL
-|  |     runtime filters: RF003[min_max] -> tpcds_partitioned_parquet_snap.customer_address_2.ca_county, RF001[min_max] -> tpcds_partitioned_parquet_snap.customer_address_2.ca_county, RF002[bloom] -> tpcds_partitioned_parquet_snap.customer_address_2.ca_county
+|  |     runtime filters: RF001[min_max] -> tpcds_partitioned_parquet_snap.customer_address_2.ca_county, RF003[min_max] -> tpcds_partitioned_parquet_snap.customer_address_2.ca_county
 |  |     stored statistics:
 |  |       table: rows=15.00M size=307.36MB
 |  |       columns: all
@@ -2074,12 +2052,12 @@ max-parallelism=10 segment-costs=[135417, 22800648, 5278957] cpu-comparison-resu
 |  fk/pk conjuncts: none
 |  other join predicates: CASE WHEN sum(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price) > CAST(0 AS DECIMAL(38,2)) THEN divide(sum(tpcds_partitioned_parquet_snap.store_sales_0.ss_ext_sales_price), sum(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price)) ELSE NULL END IS NOT NULL
 |  mem-estimate=0B mem-reservation=0B spill-buffer=64.00KB thread-reservation=0
-|  tuple-ids=6,13,20 row-size=126B cardinality=15.00M cost=2803664
+|  tuple-ids=6,13,20 row-size=126B cardinality=15.00M cost=3572305
 |  in pipelines: 45(GETNEXT), 54(OPEN)
 |
-|--F37:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.customer_address.ca_county)] hosts=10 instances=10 (adjusted from 120)
+|--F37:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.customer_address.ca_county)] hosts=10 instances=20 (adjusted from 120)
 |  |  Per-Instance Resources: mem-estimate=15.81MB mem-reservation=3.88MB thread-reservation=1
-|  |  max-parallelism=10 segment-costs=[135417, 1825] cpu-comparison-result=110 [max(10 (self) vs 110 (sum children))]
+|  |  max-parallelism=20 segment-costs=[135417, 1825] cpu-comparison-result=110 [max(20 (self) vs 110 (sum children))]
 |  JOIN BUILD
 |  |  join-table-id=09 plan-id=10 cohort-id=01
 |  |  build expressions: tpcds_partitioned_parquet_snap.customer_address_1.ca_county
@@ -2100,7 +2078,7 @@ max-parallelism=10 segment-costs=[135417, 22800648, 5278957] cpu-comparison-resu
 |  |
 |  F09:PLAN FRAGMENT [RANDOM] hosts=10 instances=110 (adjusted from 120)
 |  Per-Host Shared Resources: mem-estimate=17.00MB mem-reservation=17.00MB thread-reservation=0 runtime-filters-memory=17.00MB
-|  Per-Instance Resources: mem-estimate=27.80MB mem-reservation=2.50MB thread-reservation=1
+|  Per-Instance Resources: mem-estimate=29.59MB mem-reservation=2.50MB thread-reservation=1
 |  max-parallelism=110 segment-costs=[1084492244, 704635] cpu-comparison-result=110 [max(110 (self) vs 31 (sum children))]
 |  18:AGGREGATE [STREAMING]
 |  |  output: sum(tpcds_partitioned_parquet_snap.store_sales_0.ss_ext_sales_price)
@@ -2132,13 +2110,12 @@ max-parallelism=10 segment-costs=[135417, 22800648, 5278957] cpu-comparison-resu
 |  |  |  in pipelines: 16(GETNEXT)
 |  |  |
 |  |  F11:PLAN FRAGMENT [RANDOM] hosts=10 instances=10
-|  |  Per-Host Shared Resources: mem-estimate=1.00MB mem-reservation=1.00MB thread-reservation=0 runtime-filters-memory=1.00MB
 |  |  Per-Instance Resources: mem-estimate=16.13MB mem-reservation=128.00KB thread-reservation=1
 |  |  max-parallelism=10 segment-costs=[6214044]
 |  |  16:SCAN HDFS [tpcds_partitioned_parquet_snap.customer_address, RANDOM]
 |  |     HDFS partitions=1/1 files=1 size=307.36MB
 |  |     predicates: tpcds_partitioned_parquet_snap.customer_address_1.ca_county IS NOT NULL, tpcds_partitioned_parquet_snap.customer_address_1.ca_address_sk IS NOT NULL
-|  |     runtime filters: RF003[min_max] -> tpcds_partitioned_parquet_snap.customer_address_1.ca_county, RF001[min_max] -> tpcds_partitioned_parquet_snap.customer_address_1.ca_county, RF005[min_max] -> tpcds_partitioned_parquet_snap.customer_address_1.ca_county, RF002[bloom] -> tpcds_partitioned_parquet_snap.customer_address_1.ca_county
+|  |     runtime filters: RF001[min_max] -> tpcds_partitioned_parquet_snap.customer_address_1.ca_county, RF003[min_max] -> tpcds_partitioned_parquet_snap.customer_address_1.ca_county, RF005[min_max] -> tpcds_partitioned_parquet_snap.customer_address_1.ca_county
 |  |     stored statistics:
 |  |       table: rows=15.00M size=307.36MB
 |  |       columns: all
@@ -2206,24 +2183,23 @@ max-parallelism=10 segment-costs=[135417, 22800648, 5278957] cpu-comparison-resu
 |  hash predicates: tpcds_partitioned_parquet_snap.customer_address.ca_county = tpcds_partitioned_parquet_snap.customer_address_0.ca_county
 |  fk/pk conjuncts: none
 |  mem-estimate=0B mem-reservation=0B spill-buffer=64.00KB thread-reservation=0
-|  tuple-ids=6,13 row-size=84B cardinality=333.98K cost=60984
+|  tuple-ids=6,13 row-size=84B cardinality=3.33M cost=603977
 |  in pipelines: 45(GETNEXT), 50(OPEN)
 |
-|--F40:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.customer_address.ca_county)] hosts=10 instances=10 (adjusted from 120)
+|--F40:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.customer_address.ca_county)] hosts=10 instances=20 (adjusted from 120)
 |  |  Per-Instance Resources: mem-estimate=12.22MB mem-reservation=3.88MB thread-reservation=1
-|  |  max-parallelism=10 segment-costs=[135417, 183] cpu-comparison-result=110 [max(10 (self) vs 110 (sum children))]
+|  |  max-parallelism=20 segment-costs=[135417, 1825] cpu-comparison-result=110 [max(20 (self) vs 110 (sum children))]
 |  JOIN BUILD
 |  |  join-table-id=12 plan-id=13 cohort-id=01
 |  |  build expressions: tpcds_partitioned_parquet_snap.customer_address_0.ca_county
 |  |  runtime filters: RF009[min_max] <- tpcds_partitioned_parquet_snap.customer_address_0.ca_county
-|  |  mem-estimate=1.94MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0 cost=183
+|  |  mem-estimate=1.94MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0 cost=1825
 |  |
 |  50:AGGREGATE [FINALIZE]
 |  |  output: sum:merge(tpcds_partitioned_parquet_snap.web_sales.ws_ext_sales_price)
 |  |  group by: tpcds_partitioned_parquet_snap.customer_address_0.ca_county
-|  |  having: sum(tpcds_partitioned_parquet_snap.web_sales.ws_ext_sales_price) IS NOT NULL
 |  |  mem-estimate=10.00MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0
-|  |  tuple-ids=13 row-size=42B cardinality=183 cost=68815
+|  |  tuple-ids=13 row-size=42B cardinality=1.82K cost=68815
 |  |  in pipelines: 50(GETNEXT), 06(OPEN)
 |  |
 |  49:EXCHANGE [HASH(tpcds_partitioned_parquet_snap.customer_address_0.ca_county)]
@@ -2232,7 +2208,7 @@ max-parallelism=10 segment-costs=[135417, 22800648, 5278957] cpu-comparison-resu
 |  |  in pipelines: 06(GETNEXT)
 |  |
 |  F07:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.web_sales.ws_bill_addr_sk)] hosts=10 instances=30 (adjusted from 120)
-|  Per-Instance Resources: mem-estimate=24.30MB mem-reservation=2.00MB thread-reservation=1
+|  Per-Instance Resources: mem-estimate=26.09MB mem-reservation=2.00MB thread-reservation=1
 |  max-parallelism=30 segment-costs=[211780968, 704635] cpu-comparison-result=110 [max(110 (self) vs 51 (sum children))]
 |  11:AGGREGATE [STREAMING]
 |  |  output: sum(tpcds_partitioned_parquet_snap.web_sales.ws_ext_sales_price)
@@ -2250,12 +2226,12 @@ max-parallelism=10 segment-costs=[135417, 22800648, 5278957] cpu-comparison-resu
 |  |  in pipelines: 06(GETNEXT), 09(OPEN)
 |  |
 |  |--F41:PLAN FRAGMENT [HASH(tpcds_partitioned_parquet_snap.web_sales.ws_bill_addr_sk)] hosts=10 instances=30 (adjusted from 120)
-|  |  |  Per-Instance Resources: mem-estimate=44.33MB mem-reservation=34.00MB thread-reservation=1
+|  |  |  Per-Instance Resources: mem-estimate=60.33MB mem-reservation=50.00MB thread-reservation=1 runtime-filters-memory=16.00MB
 |  |  |  max-parallelism=30 segment-costs=[18172699]
 |  |  JOIN BUILD
 |  |  |  join-table-id=13 plan-id=14 cohort-id=06
 |  |  |  build expressions: tpcds_partitioned_parquet_snap.customer_address_0.ca_address_sk
-|  |  |  runtime filters: RF015[min_max] <- tpcds_partitioned_parquet_snap.customer_address_0.ca_address_sk
+|  |  |  runtime filters: RF014[bloom] <- tpcds_partitioned_parquet_snap.customer_address_0.ca_address_sk, RF015[min_max] <- tpcds_partitioned_parquet_snap.customer_address_0.ca_address_sk
 |  |  |  mem-estimate=34.00MB mem-reservation=34.00MB spill-buffer=2.00MB thread-reservation=0 cost=14550704
 |  |  |
 |  |  48:EXCHANGE [HASH(tpcds_partitioned_parquet_snap.customer_address_0.ca_address_sk)]
@@ -2264,13 +2240,12 @@ max-parallelism=10 segment-costs=[135417, 22800648, 5278957] cpu-comparison-resu
 |  |  |  in pipelines: 09(GETNEXT)
 |  |  |
 |  |  F06:PLAN FRAGMENT [RANDOM] hosts=10 instances=10
-|  |  Per-Host Shared Resources: mem-estimate=1.00MB mem-reservation=1.00MB thread-reservation=0 runtime-filters-memory=1.00MB
 |  |  Per-Instance Resources: mem-estimate=19.98MB mem-reservation=128.00KB thread-reservation=1
 |  |  max-parallelism=10 segment-costs=[40294957]
 |  |  09:SCAN HDFS [tpcds_partitioned_parquet_snap.customer_address, RANDOM]
 |  |     HDFS partitions=1/1 files=1 size=307.36MB
 |  |     predicates: tpcds_partitioned_parquet_snap.customer_address_0.ca_county IS NOT NULL, tpcds_partitioned_parquet_snap.customer_address_0.ca_address_sk IS NOT NULL
-|  |     runtime filters: RF003[min_max] -> tpcds_partitioned_parquet_snap.customer_address_0.ca_county, RF001[min_max] -> tpcds_partitioned_parquet_snap.customer_address_0.ca_county, RF005[min_max] -> tpcds_partitioned_parquet_snap.customer_address_0.ca_county, RF007[min_max] -> tpcds_partitioned_parquet_snap.customer_address_0.ca_county, RF002[bloom] -> tpcds_partitioned_parquet_snap.customer_address_0.ca_county
+|  |     runtime filters: RF001[min_max] -> tpcds_partitioned_parquet_snap.customer_address_0.ca_county, RF003[min_max] -> tpcds_partitioned_parquet_snap.customer_address_0.ca_county, RF005[min_max] -> tpcds_partitioned_parquet_snap.customer_address_0.ca_county, RF007[min_max] -> tpcds_partitioned_parquet_snap.customer_address_0.ca_county
 |  |     stored statistics:
 |  |       table: rows=15.00M size=307.36MB
 |  |       columns: all
@@ -2286,7 +2261,7 @@ max-parallelism=10 segment-costs=[135417, 22800648, 5278957] cpu-comparison-resu
 |  |  in pipelines: 06(GETNEXT)
 |  |
 |  F04:PLAN FRAGMENT [RANDOM] hosts=10 instances=80 (adjusted from 120)
-|  Per-Host Shared Resources: mem-estimate=1.00MB mem-reservation=1.00MB thread-reservation=0 runtime-filters-memory=1.00MB
+|  Per-Host Shared Resources: mem-estimate=17.00MB mem-reservation=17.00MB thread-reservation=0 runtime-filters-memory=17.00MB
 |  Per-Instance Resources: mem-estimate=19.75MB mem-reservation=128.00KB thread-reservation=1
 |  max-parallelism=80 segment-costs=[707695663]
 |  08:HASH JOIN [INNER JOIN, BROADCAST]
@@ -2331,7 +2306,7 @@ max-parallelism=10 segment-costs=[135417, 22800648, 5278957] cpu-comparison-resu
 |     partition predicates: tpcds_partitioned_parquet_snap.web_sales.ws_sold_date_sk IS NOT NULL
 |     HDFS partitions=1823/1824 files=1823 size=145.67GB
 |     predicates: tpcds_partitioned_parquet_snap.web_sales.ws_bill_addr_sk IS NOT NULL
-|     runtime filters: RF015[min_max] -> tpcds_partitioned_parquet_snap.web_sales.ws_bill_addr_sk, RF016[bloom] -> tpcds_partitioned_parquet_snap.web_sales.ws_sold_date_sk
+|     runtime filters: RF015[min_max] -> tpcds_partitioned_parquet_snap.web_sales.ws_bill_addr_sk, RF016[bloom] -> tpcds_partitioned_parquet_snap.web_sales.ws_sold_date_sk, RF014[bloom] -> tpcds_partitioned_parquet_snap.web_sales.ws_bill_addr_sk
 |     stored statistics:
 |       table: rows=2.16G size=145.75GB
 |       partitions: 1823/1823 rows=2.16G
@@ -2356,7 +2331,7 @@ max-parallelism=10 segment-costs=[135417, 22800648, 5278957] cpu-comparison-resu
 |
 F00:PLAN FRAGMENT [RANDOM] hosts=10 instances=110 (adjusted from 120)
 Per-Host Shared Resources: mem-estimate=17.00MB mem-reservation=17.00MB thread-reservation=0 runtime-filters-memory=17.00MB
-Per-Instance Resources: mem-estimate=27.80MB mem-reservation=2.50MB thread-reservation=1
+Per-Instance Resources: mem-estimate=29.59MB mem-reservation=2.50MB thread-reservation=1
 max-parallelism=110 segment-costs=[1084492244, 704635] cpu-comparison-result=110 [max(110 (self) vs 31 (sum children))]
 05:AGGREGATE [STREAMING]
 |  output: sum(tpcds_partitioned_parquet_snap.store_sales.ss_ext_sales_price)
@@ -2388,13 +2363,12 @@ max-parallelism=110 segment-costs=[1084492244, 704635] cpu-comparison-result=110
 |  |  in pipelines: 03(GETNEXT)
 |  |
 |  F02:PLAN FRAGMENT [RANDOM] hosts=10 instances=10
-|  Per-Host Shared Resources: mem-estimate=1.00MB mem-reservation=1.00MB thread-reservation=0 runtime-filters-memory=1.00MB
 |  Per-Instance Resources: mem-estimate=16.13MB mem-reservation=128.00KB thread-reservation=1
 |  max-parallelism=10 segment-costs=[6214044]
 |  03:SCAN HDFS [tpcds_partitioned_parquet_snap.customer_address, RANDOM]
 |     HDFS partitions=1/1 files=1 size=307.36MB
 |     predicates: tpcds_partitioned_parquet_snap.customer_address.ca_county IS NOT NULL, tpcds_partitioned_parquet_snap.customer_address.ca_address_sk IS NOT NULL
-|     runtime filters: RF003[min_max] -> tpcds_partitioned_parquet_snap.customer_address.ca_county, RF001[min_max] -> tpcds_partitioned_parquet_snap.customer_address.ca_county, RF005[min_max] -> tpcds_partitioned_parquet_snap.customer_address.ca_county, RF007[min_max] -> tpcds_partitioned_parquet_snap.customer_address.ca_county, RF009[min_max] -> tpcds_partitioned_parquet_snap.customer_address.ca_county, RF002[bloom] -> tpcds_partitioned_parquet_snap.customer_address.ca_county
+|     runtime filters: RF001[min_max] -> tpcds_partitioned_parquet_snap.customer_address.ca_county, RF003[min_max] -> tpcds_partitioned_parquet_snap.customer_address.ca_county, RF005[min_max] -> tpcds_partitioned_parquet_snap.customer_address.ca_county, RF007[min_max] -> tpcds_partitioned_parquet_snap.customer_address.ca_county, RF009[min_max] -> tpcds_partitioned_parquet_snap.customer_address.ca_county
 |     stored statistics:
 |       table: rows=15.00M size=307.36MB
 |       columns: all

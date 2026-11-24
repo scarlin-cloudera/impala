@@ -87,7 +87,7 @@ ImpalaSortRel(sort0=[$0], sort1=[$1], sort2=[$2], sort3=[$3], dir0=[ASC], dir1=[
   ImpalaProjectRel(CUSTOMER_ID=[$0], CUSTOMER_FIRST_NAME=[$1], CUSTOMER_LAST_NAME=[$2], CUSTOMER_LOGIN=[$3])
     ImpalaJoinRel(condition=[AND(>(CASE($9, /($4, $8), 0.000000:DECIMAL(38, 6)), $6), =($5, $7))], joinType=[inner])
       ImpalaProjectRel(CUSTOMER_ID=[$0], CUSTOMER_FIRST_NAME=[$1], CUSTOMER_LAST_NAME=[$2], CUSTOMER_LOGIN=[$3], YEAR_TOTAL0=[$5], CUSTOMER_ID00=[$6], EXPR$0=[CASE($8, /($4, $7), 0.000000:DECIMAL(38, 6))])
-        ImpalaJoinRel(condition=[AND(=($0, $6), IS NOT NULL(CASE($8, /($4, $7), 0.000000:DECIMAL(38, 6))))], joinType=[inner])
+        ImpalaJoinRel(condition=[=($0, $6)], joinType=[inner])
           ImpalaProjectRel(CUSTOMER_ID=[$0], CUSTOMER_FIRST_NAME=[$1], CUSTOMER_LAST_NAME=[$2], CUSTOMER_LOGIN=[$5], YEAR_TOTAL=[$7])
             ImpalaAggRel(group=[{3, 4, 5, 6, 7, 8, 9}], YEAR_TOTAL=[SUM($1)])
               ImpalaJoinRel(condition=[=($2, $0)], joinType=[inner])
@@ -245,7 +245,6 @@ PLAN-ROOT SINK
 19:HASH JOIN [INNER JOIN]
 |  hash predicates: tpcds_partitioned_parquet_snap.customer.c_customer_id = tpcds_partitioned_parquet_snap.customer_1.c_customer_id
 |  fk/pk conjuncts: tpcds_partitioned_parquet_snap.customer.c_customer_id = tpcds_partitioned_parquet_snap.customer_1.c_customer_id
-|  other join predicates: CASE WHEN sum(subtract(tpcds_partitioned_parquet_snap.store_sales_0.ss_ext_list_price, tpcds_partitioned_parquet_snap.store_sales_0.ss_ext_discount_amt)) > CAST(0 AS DECIMAL(38,2)) THEN divide(sum(subtract(tpcds_partitioned_parquet_snap.store_sales.ss_ext_list_price, tpcds_partitioned_parquet_snap.store_sales.ss_ext_discount_amt)), sum(subtract(tpcds_partitioned_parquet_snap.store_sales_0.ss_ext_list_price, tpcds_partitioned_parquet_snap.store_sales_0.ss_ext_discount_amt))) ELSE CAST(0 AS DECIMAL(38,6)) END IS NOT NULL
 |  runtime filters: RF002[bloom] <- tpcds_partitioned_parquet_snap.customer_1.c_customer_id, RF003[min_max] <- tpcds_partitioned_parquet_snap.customer_1.c_customer_id
 |  mem-estimate=9.98GB mem-reservation=34.00MB spill-buffer=2.00MB thread-reservation=0
 |  tuple-ids=6,13,20 row-size=495B cardinality=30.00M cost=43131000
@@ -458,7 +457,7 @@ ImpalaSortRel(sort0=[$0], sort1=[$1], sort2=[$2], sort3=[$3], dir0=[ASC], dir1=[
   ImpalaProjectRel(CUSTOMER_ID=[$0], CUSTOMER_FIRST_NAME=[$1], CUSTOMER_LAST_NAME=[$2], CUSTOMER_LOGIN=[$3])
     ImpalaJoinRel(condition=[AND(>(CASE($9, /($4, $8), 0.000000:DECIMAL(38, 6)), $6), =($5, $7))], joinType=[inner])
       ImpalaProjectRel(CUSTOMER_ID=[$0], CUSTOMER_FIRST_NAME=[$1], CUSTOMER_LAST_NAME=[$2], CUSTOMER_LOGIN=[$3], YEAR_TOTAL0=[$5], CUSTOMER_ID00=[$6], EXPR$0=[CASE($8, /($4, $7), 0.000000:DECIMAL(38, 6))])
-        ImpalaJoinRel(condition=[AND(=($0, $6), IS NOT NULL(CASE($8, /($4, $7), 0.000000:DECIMAL(38, 6))))], joinType=[inner])
+        ImpalaJoinRel(condition=[=($0, $6)], joinType=[inner])
           ImpalaProjectRel(CUSTOMER_ID=[$0], CUSTOMER_FIRST_NAME=[$1], CUSTOMER_LAST_NAME=[$2], CUSTOMER_LOGIN=[$5], YEAR_TOTAL=[$7])
             ImpalaAggRel(group=[{3, 4, 5, 6, 7, 8, 9}], YEAR_TOTAL=[SUM($1)])
               ImpalaJoinRel(condition=[=($2, $0)], joinType=[inner])
@@ -702,7 +701,6 @@ max-parallelism=50 segment-costs=[472502895, 230] cpu-comparison-result=960 [max
 |  hash-table-id=03
 |  hash predicates: tpcds_partitioned_parquet_snap.customer.c_customer_id = tpcds_partitioned_parquet_snap.customer_1.c_customer_id
 |  fk/pk conjuncts: tpcds_partitioned_parquet_snap.customer.c_customer_id = tpcds_partitioned_parquet_snap.customer_1.c_customer_id
-|  other join predicates: CASE WHEN sum(subtract(tpcds_partitioned_parquet_snap.store_sales_0.ss_ext_list_price, tpcds_partitioned_parquet_snap.store_sales_0.ss_ext_discount_amt)) > CAST(0 AS DECIMAL(38,2)) THEN divide(sum(subtract(tpcds_partitioned_parquet_snap.store_sales.ss_ext_list_price, tpcds_partitioned_parquet_snap.store_sales.ss_ext_discount_amt)), sum(subtract(tpcds_partitioned_parquet_snap.store_sales_0.ss_ext_list_price, tpcds_partitioned_parquet_snap.store_sales_0.ss_ext_discount_amt))) ELSE CAST(0 AS DECIMAL(38,6)) END IS NOT NULL
 |  mem-estimate=0B mem-reservation=0B spill-buffer=2.00MB thread-reservation=0
 |  tuple-ids=6,13,20 row-size=495B cardinality=30.00M cost=13131000
 |  in pipelines: 32(GETNEXT), 37(OPEN)
@@ -1133,7 +1131,7 @@ ImpalaSortRel(sort0=[$0], sort1=[$1], sort2=[$2], sort3=[$3], dir0=[ASC], dir1=[
   ImpalaProjectRel(CUSTOMER_ID=[$0], CUSTOMER_FIRST_NAME=[$1], CUSTOMER_LAST_NAME=[$2], CUSTOMER_LOGIN=[$3])
     ImpalaJoinRel(condition=[AND(>(CASE($9, /($4, $8), 0.000000:DECIMAL(38, 6)), $6), =($5, $7))], joinType=[inner])
       ImpalaProjectRel(CUSTOMER_ID=[$0], CUSTOMER_FIRST_NAME=[$1], CUSTOMER_LAST_NAME=[$2], CUSTOMER_LOGIN=[$3], YEAR_TOTAL0=[$5], CUSTOMER_ID00=[$6], EXPR$0=[CASE($8, /($4, $7), 0.000000:DECIMAL(38, 6))])
-        ImpalaJoinRel(condition=[AND(=($0, $6), IS NOT NULL(CASE($8, /($4, $7), 0.000000:DECIMAL(38, 6))))], joinType=[inner])
+        ImpalaJoinRel(condition=[=($0, $6)], joinType=[inner])
           ImpalaProjectRel(CUSTOMER_ID=[$0], CUSTOMER_FIRST_NAME=[$1], CUSTOMER_LAST_NAME=[$2], CUSTOMER_LOGIN=[$5], YEAR_TOTAL=[$7])
             ImpalaAggRel(group=[{3, 4, 5, 6, 7, 8, 9}], YEAR_TOTAL=[SUM($1)])
               ImpalaJoinRel(condition=[=($2, $0)], joinType=[inner])
@@ -1377,7 +1375,6 @@ max-parallelism=50 segment-costs=[472502895, 230] cpu-comparison-result=960 [max
 |  hash-table-id=03
 |  hash predicates: tpcds_partitioned_parquet_snap.customer.c_customer_id = tpcds_partitioned_parquet_snap.customer_1.c_customer_id
 |  fk/pk conjuncts: tpcds_partitioned_parquet_snap.customer.c_customer_id = tpcds_partitioned_parquet_snap.customer_1.c_customer_id
-|  other join predicates: CASE WHEN sum(subtract(tpcds_partitioned_parquet_snap.store_sales_0.ss_ext_list_price, tpcds_partitioned_parquet_snap.store_sales_0.ss_ext_discount_amt)) > CAST(0 AS DECIMAL(38,2)) THEN divide(sum(subtract(tpcds_partitioned_parquet_snap.store_sales.ss_ext_list_price, tpcds_partitioned_parquet_snap.store_sales.ss_ext_discount_amt)), sum(subtract(tpcds_partitioned_parquet_snap.store_sales_0.ss_ext_list_price, tpcds_partitioned_parquet_snap.store_sales_0.ss_ext_discount_amt))) ELSE CAST(0 AS DECIMAL(38,6)) END IS NOT NULL
 |  mem-estimate=0B mem-reservation=0B spill-buffer=2.00MB thread-reservation=0
 |  tuple-ids=6,13,20 row-size=495B cardinality=30.00M cost=13131000
 |  in pipelines: 32(GETNEXT), 37(OPEN)
