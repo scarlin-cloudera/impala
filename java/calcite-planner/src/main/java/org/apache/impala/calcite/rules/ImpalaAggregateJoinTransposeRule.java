@@ -78,9 +78,6 @@ public class ImpalaAggregateJoinTransposeRule extends AggregateJoinTransposeRule
 
   @Override
   public void onMatch(RelOptRuleCall call) {
-    if (true) {
-      return;
-    }
     try {
       final Aggregate aggregate = call.rel(0);
       final Join join = call.rel(1);
