@@ -535,7 +535,8 @@ public class CoerceNodes{
       if (t.isWildcardDecimal()) {
         newOperandTypes.add(operandTypes.get(i));
       } else {
-        newOperandTypes.add(ImpalaTypeConverter.createRelDataType(factory, t));
+        newOperandTypes.add(ImpalaTypeConverter.createRelDataType(factory, t,
+            operandTypes.get(i).isNullable()));
       }
     }
     return newOperandTypes;
