@@ -128,7 +128,10 @@ public class ImpalaTypeConverter {
         return factory.createTypeWithNullability(charType, isNullable);
       default:
         Type normalizedImpalaType = getImpalaType(primitiveType);
-        return impalaToCalciteMap.get(normalizedImpalaType);
+        return isNullable
+            ? impalaToCalciteMap.get(normalizedImpalaType)
+            : nonNullImpalaToCalciteMap.get(normalizedImpalaType);
+
     }
   }
 
