@@ -102,87 +102,88 @@ with  cross_items as
  order by channel,i_brand_id,i_class_id,i_category_id
  limit 100
 ---- PLAN
-Max Per-Host Resource Reservation: Memory=189.50MB Threads=1
-Per-Host Resource Estimates: Memory=36.52GB
+Max Per-Host Resource Reservation: Memory=155.50MB Threads=1
+Per-Host Resource Estimates: Memory=36.41GB
 ImpalaSortRel(sort0=[$0], sort1=[$1], sort2=[$2], sort3=[$3], dir0=[ASC], dir1=[ASC], dir2=[ASC], dir3=[ASC], fetch=[100:TINYINT])
   ImpalaAggRel(group=[{0, 1, 2, 3}], groups=[[{0, 1, 2, 3}, {0, 1, 2}, {0, 1}, {0}, {}]], EXPR$4=[SUM($4)], EXPR$5=[SUM($5)])
     ImpalaUnionRel(all=[true])
       ImpalaUnionRel(all=[true])
         ImpalaProjectRel(CHANNEL=[_UTF-8'store':VARCHAR(2147483647) CHARACTER SET "UTF-8"], I_BRAND_ID=[$0], I_CLASS_ID=[$1], I_CATEGORY_ID=[$2], SALES=[$3], NUMBER_SALES=[$4])
           ImpalaJoinRel(condition=[>($3, $5)], joinType=[inner])
-            ImpalaAggRel(group=[{1, 2, 3}], SALES=[SUM($5)], NUMBER_SALES=[COUNT()])
-              ImpalaJoinRel(condition=[=($4, $0)], joinType=[inner])
-                ImpalaFilterRel(condition=[IS NOT NULL($0)])
-                  ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
-                    ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
-                ImpalaProjectRel(ss_item_sk=[$0], $f3=[$2])
-                  ImpalaJoinRel(condition=[=($1, $3)], joinType=[inner])
-                    ImpalaJoinRel(condition=[=($0, $3)], joinType=[semi])
-                      ImpalaProjectRel(ss_item_sk=[$0], ss_sold_date_sk=[$3], $f3=[*(CAST($1):DECIMAL(10, 0), $2)])
-                        ImpalaFilterRel(condition=[AND(IS NOT NULL($3), IS NOT NULL($0))])
-                          ImpalaProjectRel(ss_item_sk=[$1], ss_quantity=[$9], ss_list_price=[$11], ss_sold_date_sk=[$22])
-                            ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
-                      ImpalaJoinRel(condition=[AND(=($1, $4), =($2, $5), =($3, $6))], joinType=[inner])
-                        ImpalaFilterRel(condition=[AND(IS NOT NULL($1), IS NOT NULL($2), IS NOT NULL($3))])
-                          ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
-                            ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
-                        ImpalaProjectRel(BRAND_ID=[$0], CLASS_ID=[$1], CATEGORY_ID=[$2])
-                          ImpalaFilterRel(condition=[=($3, 2)])
-                            ImpalaAggRel(group=[{0, 1, 2}], agg#0=[COUNT()])
-                              ImpalaUnionRel(all=[true])
-                                ImpalaProjectRel(BRAND_ID=[$0], CLASS_ID=[$1], CATEGORY_ID=[$2])
-                                  ImpalaFilterRel(condition=[=($3, 2)])
-                                    ImpalaAggRel(group=[{0, 1, 2}], agg#0=[COUNT()])
-                                      ImpalaUnionRel(all=[true])
-                                        ImpalaAggRel(group=[{1, 2, 3}])
-                                          ImpalaJoinRel(condition=[=($0, $4)], joinType=[inner])
-                                            ImpalaAggRel(group=[{1, 3, 4, 5}])
-                                              ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
-                                                ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1))])
-                                                  ImpalaProjectRel(ss_item_sk=[$1], ss_sold_date_sk=[$22])
-                                                    ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
-                                                ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1), IS NOT NULL($2), IS NOT NULL($3))])
-                                                  ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
-                                                    ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
-                                            ImpalaAggRel(group=[{0}])
-                                              ImpalaProjectRel(d_date_sk=[$0])
-                                                ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1998..2000]]), IS NOT NULL($0))])
-                                                  ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
-                                                    ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
-                                        ImpalaAggRel(group=[{1, 2, 3}])
-                                          ImpalaJoinRel(condition=[=($0, $4)], joinType=[inner])
-                                            ImpalaAggRel(group=[{1, 3, 4, 5}])
-                                              ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
-                                                ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1))])
-                                                  ImpalaProjectRel(cs_item_sk=[$14], cs_sold_date_sk=[$33])
-                                                    ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, catalog_sales]])
-                                                ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1), IS NOT NULL($2), IS NOT NULL($3))])
-                                                  ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
-                                                    ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
-                                            ImpalaAggRel(group=[{0}])
-                                              ImpalaProjectRel(d_date_sk=[$0])
-                                                ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1998..2000]]), IS NOT NULL($0))])
-                                                  ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
-                                                    ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
-                                ImpalaAggRel(group=[{1, 2, 3}])
-                                  ImpalaJoinRel(condition=[=($0, $4)], joinType=[inner])
-                                    ImpalaAggRel(group=[{1, 3, 4, 5}])
-                                      ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
-                                        ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1))])
-                                          ImpalaProjectRel(ws_item_sk=[$2], ws_sold_date_sk=[$33])
-                                            ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, web_sales]])
-                                        ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1), IS NOT NULL($2), IS NOT NULL($3))])
-                                          ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
-                                            ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
-                                    ImpalaAggRel(group=[{0}])
-                                      ImpalaProjectRel(d_date_sk=[$0])
-                                        ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1998..2000]]), IS NOT NULL($0))])
-                                          ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
-                                            ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
-                    ImpalaProjectRel(d_date_sk=[$0])
-                      ImpalaFilterRel(condition=[AND(=($1, 2000), =($2, 11), IS NOT NULL($0))])
-                        ImpalaProjectRel(d_date_sk=[$0], d_year=[$6], d_moy=[$8])
-                          ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
+            ImpalaFilterRel(condition=[IS NOT NULL($3)])
+              ImpalaAggRel(group=[{1, 2, 3}], SALES=[SUM($5)], NUMBER_SALES=[COUNT()])
+                ImpalaJoinRel(condition=[=($4, $0)], joinType=[inner])
+                  ImpalaFilterRel(condition=[IS NOT NULL($0)])
+                    ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
+                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
+                  ImpalaProjectRel(ss_item_sk=[$0], $f3=[$2])
+                    ImpalaJoinRel(condition=[=($1, $3)], joinType=[inner])
+                      ImpalaJoinRel(condition=[=($0, $3)], joinType=[semi])
+                        ImpalaProjectRel(ss_item_sk=[$0], ss_sold_date_sk=[$3], $f3=[*(CAST($1):DECIMAL(10, 0), $2)])
+                          ImpalaFilterRel(condition=[AND(IS NOT NULL($3), IS NOT NULL($0))])
+                            ImpalaProjectRel(ss_item_sk=[$1], ss_quantity=[$9], ss_list_price=[$11], ss_sold_date_sk=[$22])
+                              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
+                        ImpalaJoinRel(condition=[AND(=($1, $4), =($2, $5), =($3, $6))], joinType=[inner])
+                          ImpalaFilterRel(condition=[AND(IS NOT NULL($1), IS NOT NULL($2), IS NOT NULL($3))])
+                            ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
+                              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
+                          ImpalaProjectRel(BRAND_ID=[$0], CLASS_ID=[$1], CATEGORY_ID=[$2])
+                            ImpalaFilterRel(condition=[=($3, 2)])
+                              ImpalaAggRel(group=[{0, 1, 2}], agg#0=[COUNT()])
+                                ImpalaUnionRel(all=[true])
+                                  ImpalaProjectRel(BRAND_ID=[$0], CLASS_ID=[$1], CATEGORY_ID=[$2])
+                                    ImpalaFilterRel(condition=[=($3, 2)])
+                                      ImpalaAggRel(group=[{0, 1, 2}], agg#0=[COUNT()])
+                                        ImpalaUnionRel(all=[true])
+                                          ImpalaAggRel(group=[{1, 2, 3}])
+                                            ImpalaJoinRel(condition=[=($0, $4)], joinType=[inner])
+                                              ImpalaAggRel(group=[{1, 3, 4, 5}])
+                                                ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
+                                                  ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1))])
+                                                    ImpalaProjectRel(ss_item_sk=[$1], ss_sold_date_sk=[$22])
+                                                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
+                                                  ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1), IS NOT NULL($2), IS NOT NULL($3))])
+                                                    ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
+                                                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
+                                              ImpalaAggRel(group=[{0}])
+                                                ImpalaProjectRel(d_date_sk=[$0])
+                                                  ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1998..2000]]), IS NOT NULL($0))])
+                                                    ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
+                                                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
+                                          ImpalaAggRel(group=[{1, 2, 3}])
+                                            ImpalaJoinRel(condition=[=($0, $4)], joinType=[inner])
+                                              ImpalaAggRel(group=[{1, 3, 4, 5}])
+                                                ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
+                                                  ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1))])
+                                                    ImpalaProjectRel(cs_item_sk=[$14], cs_sold_date_sk=[$33])
+                                                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, catalog_sales]])
+                                                  ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1), IS NOT NULL($2), IS NOT NULL($3))])
+                                                    ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
+                                                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
+                                              ImpalaAggRel(group=[{0}])
+                                                ImpalaProjectRel(d_date_sk=[$0])
+                                                  ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1998..2000]]), IS NOT NULL($0))])
+                                                    ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
+                                                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
+                                  ImpalaAggRel(group=[{1, 2, 3}])
+                                    ImpalaJoinRel(condition=[=($0, $4)], joinType=[inner])
+                                      ImpalaAggRel(group=[{1, 3, 4, 5}])
+                                        ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
+                                          ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1))])
+                                            ImpalaProjectRel(ws_item_sk=[$2], ws_sold_date_sk=[$33])
+                                              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, web_sales]])
+                                          ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1), IS NOT NULL($2), IS NOT NULL($3))])
+                                            ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
+                                              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
+                                      ImpalaAggRel(group=[{0}])
+                                        ImpalaProjectRel(d_date_sk=[$0])
+                                          ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1998..2000]]), IS NOT NULL($0))])
+                                            ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
+                                              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
+                      ImpalaProjectRel(d_date_sk=[$0])
+                        ImpalaFilterRel(condition=[AND(=($1, 2000), =($2, 11), IS NOT NULL($0))])
+                          ImpalaProjectRel(d_date_sk=[$0], d_year=[$6], d_moy=[$8])
+                            ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
             ImpalaFilterRel(condition=[IS NOT NULL($0)])
               ImpalaAggRel(group=[{}], AVERAGE_SALES=[AVG($0)])
                 ImpalaProjectRel($f0=[*(CAST($0):DECIMAL(10, 0), $1)])
@@ -217,18 +218,127 @@ ImpalaSortRel(sort0=[$0], sort1=[$1], sort2=[$2], sort3=[$3], dir0=[ASC], dir1=[
                               ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
         ImpalaProjectRel(CHANNEL=[_UTF-8'catalog':VARCHAR(2147483647) CHARACTER SET "UTF-8"], I_BRAND_ID=[$0], I_CLASS_ID=[$1], I_CATEGORY_ID=[$2], SALES=[$3], NUMBER_SALES=[$4])
           ImpalaJoinRel(condition=[>($3, $5)], joinType=[inner])
+            ImpalaFilterRel(condition=[IS NOT NULL($3)])
+              ImpalaAggRel(group=[{1, 2, 3}], SALES=[SUM($5)], NUMBER_SALES=[COUNT()])
+                ImpalaJoinRel(condition=[=($4, $0)], joinType=[inner])
+                  ImpalaFilterRel(condition=[IS NOT NULL($0)])
+                    ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
+                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
+                  ImpalaProjectRel(cs_item_sk=[$0], $f3=[$2])
+                    ImpalaJoinRel(condition=[=($1, $3)], joinType=[inner])
+                      ImpalaJoinRel(condition=[=($0, $3)], joinType=[semi])
+                        ImpalaProjectRel(cs_item_sk=[$0], cs_sold_date_sk=[$3], $f3=[*(CAST($1):DECIMAL(10, 0), $2)])
+                          ImpalaFilterRel(condition=[AND(IS NOT NULL($3), IS NOT NULL($0))])
+                            ImpalaProjectRel(cs_item_sk=[$14], cs_quantity=[$17], cs_list_price=[$19], cs_sold_date_sk=[$33])
+                              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, catalog_sales]])
+                        ImpalaJoinRel(condition=[AND(=($1, $4), =($2, $5), =($3, $6))], joinType=[inner])
+                          ImpalaFilterRel(condition=[AND(IS NOT NULL($1), IS NOT NULL($2), IS NOT NULL($3))])
+                            ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
+                              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
+                          ImpalaProjectRel(BRAND_ID=[$0], CLASS_ID=[$1], CATEGORY_ID=[$2])
+                            ImpalaFilterRel(condition=[=($3, 2)])
+                              ImpalaAggRel(group=[{0, 1, 2}], agg#0=[COUNT()])
+                                ImpalaUnionRel(all=[true])
+                                  ImpalaProjectRel(BRAND_ID=[$0], CLASS_ID=[$1], CATEGORY_ID=[$2])
+                                    ImpalaFilterRel(condition=[=($3, 2)])
+                                      ImpalaAggRel(group=[{0, 1, 2}], agg#0=[COUNT()])
+                                        ImpalaUnionRel(all=[true])
+                                          ImpalaAggRel(group=[{1, 2, 3}])
+                                            ImpalaJoinRel(condition=[=($0, $4)], joinType=[inner])
+                                              ImpalaAggRel(group=[{1, 3, 4, 5}])
+                                                ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
+                                                  ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1))])
+                                                    ImpalaProjectRel(ss_item_sk=[$1], ss_sold_date_sk=[$22])
+                                                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
+                                                  ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1), IS NOT NULL($2), IS NOT NULL($3))])
+                                                    ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
+                                                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
+                                              ImpalaAggRel(group=[{0}])
+                                                ImpalaProjectRel(d_date_sk=[$0])
+                                                  ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1998..2000]]), IS NOT NULL($0))])
+                                                    ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
+                                                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
+                                          ImpalaAggRel(group=[{1, 2, 3}])
+                                            ImpalaJoinRel(condition=[=($0, $4)], joinType=[inner])
+                                              ImpalaAggRel(group=[{1, 3, 4, 5}])
+                                                ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
+                                                  ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1))])
+                                                    ImpalaProjectRel(cs_item_sk=[$14], cs_sold_date_sk=[$33])
+                                                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, catalog_sales]])
+                                                  ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1), IS NOT NULL($2), IS NOT NULL($3))])
+                                                    ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
+                                                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
+                                              ImpalaAggRel(group=[{0}])
+                                                ImpalaProjectRel(d_date_sk=[$0])
+                                                  ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1998..2000]]), IS NOT NULL($0))])
+                                                    ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
+                                                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
+                                  ImpalaAggRel(group=[{1, 2, 3}])
+                                    ImpalaJoinRel(condition=[=($0, $4)], joinType=[inner])
+                                      ImpalaAggRel(group=[{1, 3, 4, 5}])
+                                        ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
+                                          ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1))])
+                                            ImpalaProjectRel(ws_item_sk=[$2], ws_sold_date_sk=[$33])
+                                              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, web_sales]])
+                                          ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1), IS NOT NULL($2), IS NOT NULL($3))])
+                                            ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
+                                              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
+                                      ImpalaAggRel(group=[{0}])
+                                        ImpalaProjectRel(d_date_sk=[$0])
+                                          ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1998..2000]]), IS NOT NULL($0))])
+                                            ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
+                                              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
+                      ImpalaProjectRel(d_date_sk=[$0])
+                        ImpalaFilterRel(condition=[AND(=($1, 2000), =($2, 11), IS NOT NULL($0))])
+                          ImpalaProjectRel(d_date_sk=[$0], d_year=[$6], d_moy=[$8])
+                            ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
+            ImpalaFilterRel(condition=[IS NOT NULL($0)])
+              ImpalaAggRel(group=[{}], AVERAGE_SALES=[AVG($0)])
+                ImpalaProjectRel($f0=[*(CAST($0):DECIMAL(10, 0), $1)])
+                  ImpalaUnionRel(all=[true])
+                    ImpalaUnionRel(all=[true])
+                      ImpalaProjectRel(QUANTITY=[$0], LIST_PRICE=[$1])
+                        ImpalaJoinRel(condition=[=($2, $3)], joinType=[inner])
+                          ImpalaFilterRel(condition=[IS NOT NULL($2)])
+                            ImpalaProjectRel(ss_quantity=[$9], ss_list_price=[$11], ss_sold_date_sk=[$22])
+                              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
+                          ImpalaProjectRel(d_date_sk=[$0])
+                            ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1998..2000]]), IS NOT NULL($0))])
+                              ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
+                                ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
+                      ImpalaProjectRel(QUANTITY=[$0], LIST_PRICE=[$1])
+                        ImpalaJoinRel(condition=[=($2, $3)], joinType=[inner])
+                          ImpalaFilterRel(condition=[IS NOT NULL($2)])
+                            ImpalaProjectRel(cs_quantity=[$17], cs_list_price=[$19], cs_sold_date_sk=[$33])
+                              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, catalog_sales]])
+                          ImpalaProjectRel(d_date_sk=[$0])
+                            ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1998..2000]]), IS NOT NULL($0))])
+                              ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
+                                ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
+                    ImpalaProjectRel(QUANTITY=[$0], LIST_PRICE=[$1])
+                      ImpalaJoinRel(condition=[=($2, $3)], joinType=[inner])
+                        ImpalaFilterRel(condition=[IS NOT NULL($2)])
+                          ImpalaProjectRel(ws_quantity=[$17], ws_list_price=[$19], ws_sold_date_sk=[$33])
+                            ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, web_sales]])
+                        ImpalaProjectRel(d_date_sk=[$0])
+                          ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1998..2000]]), IS NOT NULL($0))])
+                            ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
+                              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
+      ImpalaProjectRel(CHANNEL=[_UTF-8'web':VARCHAR(2147483647) CHARACTER SET "UTF-8"], I_BRAND_ID=[$0], I_CLASS_ID=[$1], I_CATEGORY_ID=[$2], SALES=[$3], NUMBER_SALES=[$4])
+        ImpalaJoinRel(condition=[>($3, $5)], joinType=[inner])
+          ImpalaFilterRel(condition=[IS NOT NULL($3)])
             ImpalaAggRel(group=[{1, 2, 3}], SALES=[SUM($5)], NUMBER_SALES=[COUNT()])
               ImpalaJoinRel(condition=[=($4, $0)], joinType=[inner])
                 ImpalaFilterRel(condition=[IS NOT NULL($0)])
                   ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
                     ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
-                ImpalaProjectRel(cs_item_sk=[$0], $f3=[$2])
+                ImpalaProjectRel(ws_item_sk=[$0], $f3=[$2])
                   ImpalaJoinRel(condition=[=($1, $3)], joinType=[inner])
                     ImpalaJoinRel(condition=[=($0, $3)], joinType=[semi])
-                      ImpalaProjectRel(cs_item_sk=[$0], cs_sold_date_sk=[$3], $f3=[*(CAST($1):DECIMAL(10, 0), $2)])
+                      ImpalaProjectRel(ws_item_sk=[$0], ws_sold_date_sk=[$3], $f3=[*(CAST($1):DECIMAL(10, 0), $2)])
                         ImpalaFilterRel(condition=[AND(IS NOT NULL($3), IS NOT NULL($0))])
-                          ImpalaProjectRel(cs_item_sk=[$14], cs_quantity=[$17], cs_list_price=[$19], cs_sold_date_sk=[$33])
-                            ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, catalog_sales]])
+                          ImpalaProjectRel(ws_item_sk=[$2], ws_quantity=[$17], ws_list_price=[$19], ws_sold_date_sk=[$33])
+                            ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, web_sales]])
                       ImpalaJoinRel(condition=[AND(=($1, $4), =($2, $5), =($3, $6))], joinType=[inner])
                         ImpalaFilterRel(condition=[AND(IS NOT NULL($1), IS NOT NULL($2), IS NOT NULL($3))])
                           ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
@@ -290,113 +400,6 @@ ImpalaSortRel(sort0=[$0], sort1=[$1], sort2=[$2], sort3=[$3], dir0=[ASC], dir1=[
                       ImpalaFilterRel(condition=[AND(=($1, 2000), =($2, 11), IS NOT NULL($0))])
                         ImpalaProjectRel(d_date_sk=[$0], d_year=[$6], d_moy=[$8])
                           ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
-            ImpalaFilterRel(condition=[IS NOT NULL($0)])
-              ImpalaAggRel(group=[{}], AVERAGE_SALES=[AVG($0)])
-                ImpalaProjectRel($f0=[*(CAST($0):DECIMAL(10, 0), $1)])
-                  ImpalaUnionRel(all=[true])
-                    ImpalaUnionRel(all=[true])
-                      ImpalaProjectRel(QUANTITY=[$0], LIST_PRICE=[$1])
-                        ImpalaJoinRel(condition=[=($2, $3)], joinType=[inner])
-                          ImpalaFilterRel(condition=[IS NOT NULL($2)])
-                            ImpalaProjectRel(ss_quantity=[$9], ss_list_price=[$11], ss_sold_date_sk=[$22])
-                              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
-                          ImpalaProjectRel(d_date_sk=[$0])
-                            ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1998..2000]]), IS NOT NULL($0))])
-                              ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
-                                ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
-                      ImpalaProjectRel(QUANTITY=[$0], LIST_PRICE=[$1])
-                        ImpalaJoinRel(condition=[=($2, $3)], joinType=[inner])
-                          ImpalaFilterRel(condition=[IS NOT NULL($2)])
-                            ImpalaProjectRel(cs_quantity=[$17], cs_list_price=[$19], cs_sold_date_sk=[$33])
-                              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, catalog_sales]])
-                          ImpalaProjectRel(d_date_sk=[$0])
-                            ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1998..2000]]), IS NOT NULL($0))])
-                              ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
-                                ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
-                    ImpalaProjectRel(QUANTITY=[$0], LIST_PRICE=[$1])
-                      ImpalaJoinRel(condition=[=($2, $3)], joinType=[inner])
-                        ImpalaFilterRel(condition=[IS NOT NULL($2)])
-                          ImpalaProjectRel(ws_quantity=[$17], ws_list_price=[$19], ws_sold_date_sk=[$33])
-                            ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, web_sales]])
-                        ImpalaProjectRel(d_date_sk=[$0])
-                          ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1998..2000]]), IS NOT NULL($0))])
-                            ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
-                              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
-      ImpalaProjectRel(CHANNEL=[_UTF-8'web':VARCHAR(2147483647) CHARACTER SET "UTF-8"], I_BRAND_ID=[$0], I_CLASS_ID=[$1], I_CATEGORY_ID=[$2], SALES=[$3], NUMBER_SALES=[$4])
-        ImpalaJoinRel(condition=[>($3, $5)], joinType=[inner])
-          ImpalaAggRel(group=[{1, 2, 3}], SALES=[SUM($5)], NUMBER_SALES=[COUNT()])
-            ImpalaJoinRel(condition=[=($4, $0)], joinType=[inner])
-              ImpalaFilterRel(condition=[IS NOT NULL($0)])
-                ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
-                  ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
-              ImpalaProjectRel(ws_item_sk=[$0], $f3=[$2])
-                ImpalaJoinRel(condition=[=($1, $3)], joinType=[inner])
-                  ImpalaJoinRel(condition=[=($0, $3)], joinType=[semi])
-                    ImpalaProjectRel(ws_item_sk=[$0], ws_sold_date_sk=[$3], $f3=[*(CAST($1):DECIMAL(10, 0), $2)])
-                      ImpalaFilterRel(condition=[AND(IS NOT NULL($3), IS NOT NULL($0))])
-                        ImpalaProjectRel(ws_item_sk=[$2], ws_quantity=[$17], ws_list_price=[$19], ws_sold_date_sk=[$33])
-                          ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, web_sales]])
-                    ImpalaJoinRel(condition=[AND(=($1, $4), =($2, $5), =($3, $6))], joinType=[inner])
-                      ImpalaFilterRel(condition=[AND(IS NOT NULL($1), IS NOT NULL($2), IS NOT NULL($3))])
-                        ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
-                          ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
-                      ImpalaProjectRel(BRAND_ID=[$0], CLASS_ID=[$1], CATEGORY_ID=[$2])
-                        ImpalaFilterRel(condition=[=($3, 2)])
-                          ImpalaAggRel(group=[{0, 1, 2}], agg#0=[COUNT()])
-                            ImpalaUnionRel(all=[true])
-                              ImpalaProjectRel(BRAND_ID=[$0], CLASS_ID=[$1], CATEGORY_ID=[$2])
-                                ImpalaFilterRel(condition=[=($3, 2)])
-                                  ImpalaAggRel(group=[{0, 1, 2}], agg#0=[COUNT()])
-                                    ImpalaUnionRel(all=[true])
-                                      ImpalaAggRel(group=[{1, 2, 3}])
-                                        ImpalaJoinRel(condition=[=($0, $4)], joinType=[inner])
-                                          ImpalaAggRel(group=[{1, 3, 4, 5}])
-                                            ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
-                                              ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1))])
-                                                ImpalaProjectRel(ss_item_sk=[$1], ss_sold_date_sk=[$22])
-                                                  ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
-                                              ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1), IS NOT NULL($2), IS NOT NULL($3))])
-                                                ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
-                                                  ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
-                                          ImpalaAggRel(group=[{0}])
-                                            ImpalaProjectRel(d_date_sk=[$0])
-                                              ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1998..2000]]), IS NOT NULL($0))])
-                                                ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
-                                                  ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
-                                      ImpalaAggRel(group=[{1, 2, 3}])
-                                        ImpalaJoinRel(condition=[=($0, $4)], joinType=[inner])
-                                          ImpalaAggRel(group=[{1, 3, 4, 5}])
-                                            ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
-                                              ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1))])
-                                                ImpalaProjectRel(cs_item_sk=[$14], cs_sold_date_sk=[$33])
-                                                  ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, catalog_sales]])
-                                              ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1), IS NOT NULL($2), IS NOT NULL($3))])
-                                                ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
-                                                  ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
-                                          ImpalaAggRel(group=[{0}])
-                                            ImpalaProjectRel(d_date_sk=[$0])
-                                              ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1998..2000]]), IS NOT NULL($0))])
-                                                ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
-                                                  ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
-                              ImpalaAggRel(group=[{1, 2, 3}])
-                                ImpalaJoinRel(condition=[=($0, $4)], joinType=[inner])
-                                  ImpalaAggRel(group=[{1, 3, 4, 5}])
-                                    ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
-                                      ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1))])
-                                        ImpalaProjectRel(ws_item_sk=[$2], ws_sold_date_sk=[$33])
-                                          ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, web_sales]])
-                                      ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1), IS NOT NULL($2), IS NOT NULL($3))])
-                                        ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
-                                          ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
-                                  ImpalaAggRel(group=[{0}])
-                                    ImpalaProjectRel(d_date_sk=[$0])
-                                      ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1998..2000]]), IS NOT NULL($0))])
-                                        ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
-                                          ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
-                  ImpalaProjectRel(d_date_sk=[$0])
-                    ImpalaFilterRel(condition=[AND(=($1, 2000), =($2, 11), IS NOT NULL($0))])
-                      ImpalaProjectRel(d_date_sk=[$0], d_year=[$6], d_moy=[$8])
-                        ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
           ImpalaFilterRel(condition=[IS NOT NULL($0)])
             ImpalaAggRel(group=[{}], AVERAGE_SALES=[AVG($0)])
               ImpalaProjectRel($f0=[*(CAST($0):DECIMAL(10, 0), $1)])
@@ -430,8 +433,8 @@ ImpalaSortRel(sort0=[$0], sort1=[$1], sort2=[$2], sort3=[$3], dir0=[ASC], dir1=[
                           ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
                             ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
 F00:PLAN FRAGMENT [UNPARTITIONED] hosts=1 instances=1
-|  Per-Instance Resources: mem-estimate=36.52GB mem-reservation=189.50MB thread-reservation=1 runtime-filters-memory=10.00MB
-|  max-parallelism=1 segment-costs=[5434089460, 35755, 493482917, 17284952311, 35755, 493482917, 9601310780, 35755, 495374147, 1085101, 1769895, 3310268079, 10759612372, 5434089460, 35755, 493482917, 17284952311, 35755, 493482917, 9601310780, 35755, 495374147, 1085101, 1769895, 1754452297, 10759612372, 5434089460, 35755, 493482917, 17284952311, 35755, 493482917, 9601310780, 35755, 495374147, 1085101, 1769895, 917495648, 10759612372, 6262948, 3774085, 6864994, 600]
+|  Per-Instance Resources: mem-estimate=36.41GB mem-reservation=155.50MB thread-reservation=1 runtime-filters-memory=10.00MB
+|  max-parallelism=1 segment-costs=[5434089460, 35755, 493482917, 17284952311, 35755, 493482917, 9601310780, 35755, 495374147, 1085101, 1769895, 3310268079, 10759612372, 5434089460, 35755, 493482917, 17284952311, 35755, 493482917, 9601310780, 35755, 495374147, 1085101, 1769895, 1754452297, 10759612372, 5434089460, 35755, 493482917, 17284952311, 35755, 493482917, 9601310780, 35755, 495374147, 1085101, 1769895, 917495648, 10759612372, 770650, 567803, 886354, 600]
 PLAN-ROOT SINK
 |  output exprs: CASE valid_tid(170,171,172,173,174) WHEN 170 THEN CHANNEL WHEN 171 THEN CHANNEL WHEN 172 THEN CHANNEL WHEN 173 THEN CHANNEL WHEN 174 THEN NULL END, CASE valid_tid(170,171,172,173,174) WHEN 170 THEN I_BRAND_ID WHEN 171 THEN I_BRAND_ID WHEN 172 THEN I_BRAND_ID WHEN 173 THEN NULL WHEN 174 THEN NULL END, CASE valid_tid(170,171,172,173,174) WHEN 170 THEN I_CLASS_ID WHEN 171 THEN I_CLASS_ID WHEN 172 THEN NULL WHEN 173 THEN NULL WHEN 174 THEN NULL END, CASE valid_tid(170,171,172,173,174) WHEN 170 THEN I_CATEGORY_ID WHEN 171 THEN NULL WHEN 172 THEN NULL WHEN 173 THEN NULL WHEN 174 THEN NULL END, aggif(valid_tid(170,171,172,173,174) IN (170, 171, 172, 173, 174), CASE valid_tid(170,171,172,173,174) WHEN 170 THEN sum(SALES) WHEN 171 THEN sum(SALES) WHEN 172 THEN sum(SALES) WHEN 173 THEN sum(SALES) WHEN 174 THEN sum(SALES) END), aggif(valid_tid(170,171,172,173,174) IN (170, 171, 172, 173, 174), CASE valid_tid(170,171,172,173,174) WHEN 170 THEN sum(NUMBER_SALES) WHEN 171 THEN sum(NUMBER_SALES) WHEN 172 THEN sum(NUMBER_SALES) WHEN 173 THEN sum(NUMBER_SALES) WHEN 174 THEN sum(NUMBER_SALES) END)
 |  mem-estimate=4.00MB mem-reservation=4.00MB spill-buffer=2.00MB thread-reservation=0 cost=600
@@ -439,14 +442,14 @@ PLAN-ROOT SINK
 154:TOP-N [LIMIT=100]
 |  order by: CASE valid_tid(170,171,172,173,174) WHEN 170 THEN CHANNEL WHEN 171 THEN CHANNEL WHEN 172 THEN CHANNEL WHEN 173 THEN CHANNEL WHEN 174 THEN NULL END ASC NULLS LAST, CASE valid_tid(170,171,172,173,174) WHEN 170 THEN I_BRAND_ID WHEN 171 THEN I_BRAND_ID WHEN 172 THEN I_BRAND_ID WHEN 173 THEN NULL WHEN 174 THEN NULL END ASC NULLS LAST, CASE valid_tid(170,171,172,173,174) WHEN 170 THEN I_CLASS_ID WHEN 171 THEN I_CLASS_ID WHEN 172 THEN NULL WHEN 173 THEN NULL WHEN 174 THEN NULL END ASC NULLS LAST, CASE valid_tid(170,171,172,173,174) WHEN 170 THEN I_CATEGORY_ID WHEN 171 THEN NULL WHEN 172 THEN NULL WHEN 173 THEN NULL WHEN 174 THEN NULL END ASC NULLS LAST
 |  mem-estimate=4.69KB mem-reservation=0B thread-reservation=0
-|  tuple-ids=176 row-size=48B cardinality=100 cost=6864994
+|  tuple-ids=176 row-size=48B cardinality=100 cost=886354
 |  in pipelines: 154(GETNEXT), 153(OPEN)
 |
 153:AGGREGATE [FINALIZE]
 |  output: aggif(valid_tid(170,171,172,173,174) IN (CAST(170 AS INT), CAST(171 AS INT), CAST(172 AS INT), CAST(173 AS INT), CAST(174 AS INT)), CASE valid_tid(170,171,172,173,174) WHEN CAST(170 AS INT) THEN sum(SALES) WHEN CAST(171 AS INT) THEN sum(SALES) WHEN CAST(172 AS INT) THEN sum(SALES) WHEN CAST(173 AS INT) THEN sum(SALES) WHEN CAST(174 AS INT) THEN sum(SALES) END), aggif(valid_tid(170,171,172,173,174) IN (CAST(170 AS INT), CAST(171 AS INT), CAST(172 AS INT), CAST(173 AS INT), CAST(174 AS INT)), CASE valid_tid(170,171,172,173,174) WHEN CAST(170 AS INT) THEN sum(NUMBER_SALES) WHEN CAST(171 AS INT) THEN sum(NUMBER_SALES) WHEN CAST(172 AS INT) THEN sum(NUMBER_SALES) WHEN CAST(173 AS INT) THEN sum(NUMBER_SALES) WHEN CAST(174 AS INT) THEN sum(NUMBER_SALES) END)
 |  group by: CASE valid_tid(170,171,172,173,174) WHEN CAST(170 AS INT) THEN CHANNEL WHEN CAST(171 AS INT) THEN CHANNEL WHEN CAST(172 AS INT) THEN CHANNEL WHEN CAST(173 AS INT) THEN CHANNEL WHEN CAST(174 AS INT) THEN NULL END, CASE valid_tid(170,171,172,173,174) WHEN CAST(170 AS INT) THEN I_BRAND_ID WHEN CAST(171 AS INT) THEN I_BRAND_ID WHEN CAST(172 AS INT) THEN I_BRAND_ID WHEN CAST(173 AS INT) THEN NULL WHEN CAST(174 AS INT) THEN NULL END, CASE valid_tid(170,171,172,173,174) WHEN CAST(170 AS INT) THEN I_CLASS_ID WHEN CAST(171 AS INT) THEN I_CLASS_ID WHEN CAST(172 AS INT) THEN NULL WHEN CAST(173 AS INT) THEN NULL WHEN CAST(174 AS INT) THEN NULL END, CASE valid_tid(170,171,172,173,174) WHEN CAST(170 AS INT) THEN I_CATEGORY_ID WHEN CAST(171 AS INT) THEN NULL WHEN CAST(172 AS INT) THEN NULL WHEN CAST(173 AS INT) THEN NULL WHEN CAST(174 AS INT) THEN NULL END, CASE valid_tid(170,171,172,173,174) WHEN CAST(170 AS INT) THEN CAST(170 AS INT) WHEN CAST(171 AS INT) THEN CAST(171 AS INT) WHEN CAST(172 AS INT) THEN CAST(172 AS INT) WHEN CAST(173 AS INT) THEN CAST(173 AS INT) WHEN CAST(174 AS INT) THEN CAST(174 AS INT) END
-|  mem-estimate=38.57MB mem-reservation=34.00MB spill-buffer=2.00MB thread-reservation=0
-|  tuple-ids=175 row-size=52B cardinality=631.90K cost=3774085
+|  mem-estimate=10.00MB mem-reservation=8.50MB spill-buffer=512.00KB thread-reservation=0
+|  tuple-ids=175 row-size=52B cardinality=95.07K cost=567803
 |  in pipelines: 153(GETNEXT), 152(OPEN)
 |
 152:AGGREGATE [FINALIZE]
@@ -465,20 +468,20 @@ PLAN-ROOT SINK
 |  Class 4
 |    output: sum(SALES), sum(NUMBER_SALES)
 |    group by: NULL, NULL, NULL, NULL
-|  mem-estimate=180.52MB mem-reservation=74.75MB thread-reservation=0
-|  tuple-ids=170N,171N,172N,173N,174N row-size=240B cardinality=631.90K cost=6091720
+|  mem-estimate=64.00MB mem-reservation=40.75MB thread-reservation=0
+|  tuple-ids=170N,171N,172N,173N,174N row-size=240B cardinality=95.07K cost=753529
 |  in pipelines: 152(GETNEXT), 38(OPEN), 88(OPEN), 138(OPEN)
 |
 00:UNION
 |  pass-through-operands: 01
 |  mem-estimate=0B mem-reservation=0B thread-reservation=0
-|  tuple-ids=169 row-size=48B cardinality=447.36K cost=26522
+|  tuple-ids=169 row-size=48B cardinality=44.74K cost=2652
 |  in pipelines: 38(GETNEXT), 88(GETNEXT), 138(GETNEXT)
 |
 |--151:NESTED LOOP JOIN [INNER JOIN]
 |  |  predicates: sum(multiply(tpcds_partitioned_parquet_snap.web_sales_3.ws_quantity, tpcds_partitioned_parquet_snap.web_sales_3.ws_list_price)) > avg(multiply(QUANTITY, LIST_PRICE))
 |  |  mem-estimate=16B mem-reservation=0B thread-reservation=0
-|  |  tuple-ids=152,168 row-size=52B cardinality=149.12K cost=30554
+|  |  tuple-ids=152,168 row-size=52B cardinality=14.91K cost=3055
 |  |  in pipelines: 138(GETNEXT), 150(OPEN)
 |  |
 |  |--150:AGGREGATE [FINALIZE]
@@ -598,8 +601,9 @@ PLAN-ROOT SINK
 |  138:AGGREGATE [FINALIZE]
 |  |  output: sum(multiply(CAST(tpcds_partitioned_parquet_snap.web_sales_3.ws_quantity AS DECIMAL(10,0)), tpcds_partitioned_parquet_snap.web_sales_3.ws_list_price)), count()
 |  |  group by: tpcds_partitioned_parquet_snap.item_9.i_brand_id, tpcds_partitioned_parquet_snap.item_9.i_class_id, tpcds_partitioned_parquet_snap.item_9.i_category_id
+|  |  having: sum(multiply(tpcds_partitioned_parquet_snap.web_sales_3.ws_quantity, tpcds_partitioned_parquet_snap.web_sales_3.ws_list_price)) IS NOT NULL
 |  |  mem-estimate=10.00MB mem-reservation=8.50MB spill-buffer=512.00KB thread-reservation=0
-|  |  tuple-ids=152 row-size=36B cardinality=149.12K cost=185224543
+|  |  tuple-ids=152 row-size=36B cardinality=14.91K cost=185224543
 |  |  in pipelines: 138(GETNEXT), 102(OPEN)
 |  |
 |  137:HASH JOIN [INNER JOIN]
@@ -936,13 +940,13 @@ PLAN-ROOT SINK
 |
 01:UNION
 |  mem-estimate=0B mem-reservation=0B thread-reservation=0
-|  tuple-ids=112 row-size=48B cardinality=298.24K cost=53044
+|  tuple-ids=112 row-size=48B cardinality=29.82K cost=5304
 |  in pipelines: 38(GETNEXT), 88(GETNEXT)
 |
 |--101:NESTED LOOP JOIN [INNER JOIN]
 |  |  predicates: sum(multiply(tpcds_partitioned_parquet_snap.catalog_sales_1.cs_quantity, tpcds_partitioned_parquet_snap.catalog_sales_1.cs_list_price)) > avg(multiply(QUANTITY, LIST_PRICE))
 |  |  mem-estimate=16B mem-reservation=0B thread-reservation=0
-|  |  tuple-ids=95,111 row-size=52B cardinality=149.12K cost=30554
+|  |  tuple-ids=95,111 row-size=52B cardinality=14.91K cost=3055
 |  |  in pipelines: 88(GETNEXT), 100(OPEN)
 |  |
 |  |--100:AGGREGATE [FINALIZE]
@@ -1062,8 +1066,9 @@ PLAN-ROOT SINK
 |  88:AGGREGATE [FINALIZE]
 |  |  output: sum(multiply(CAST(tpcds_partitioned_parquet_snap.catalog_sales_1.cs_quantity AS DECIMAL(10,0)), tpcds_partitioned_parquet_snap.catalog_sales_1.cs_list_price)), count()
 |  |  group by: tpcds_partitioned_parquet_snap.item_4.i_brand_id, tpcds_partitioned_parquet_snap.item_4.i_class_id, tpcds_partitioned_parquet_snap.item_4.i_category_id
+|  |  having: sum(multiply(tpcds_partitioned_parquet_snap.catalog_sales_1.cs_quantity, tpcds_partitioned_parquet_snap.catalog_sales_1.cs_list_price)) IS NOT NULL
 |  |  mem-estimate=10.00MB mem-reservation=8.50MB spill-buffer=512.00KB thread-reservation=0
-|  |  tuple-ids=95 row-size=36B cardinality=149.12K cost=366639532
+|  |  tuple-ids=95 row-size=36B cardinality=14.91K cost=366639532
 |  |  in pipelines: 88(GETNEXT), 52(OPEN)
 |  |
 |  87:HASH JOIN [INNER JOIN]
@@ -1401,7 +1406,7 @@ PLAN-ROOT SINK
 51:NESTED LOOP JOIN [INNER JOIN]
 |  predicates: sum(multiply(tpcds_partitioned_parquet_snap.store_sales.ss_quantity, tpcds_partitioned_parquet_snap.store_sales.ss_list_price)) > avg(multiply(QUANTITY, LIST_PRICE))
 |  mem-estimate=16B mem-reservation=0B thread-reservation=0
-|  tuple-ids=39,55 row-size=52B cardinality=149.12K cost=30554
+|  tuple-ids=39,55 row-size=52B cardinality=14.91K cost=3055
 |  in pipelines: 38(GETNEXT), 50(OPEN)
 |
 |--50:AGGREGATE [FINALIZE]
@@ -1521,8 +1526,9 @@ PLAN-ROOT SINK
 38:AGGREGATE [FINALIZE]
 |  output: sum(multiply(CAST(tpcds_partitioned_parquet_snap.store_sales.ss_quantity AS DECIMAL(10,0)), tpcds_partitioned_parquet_snap.store_sales.ss_list_price)), count()
 |  group by: tpcds_partitioned_parquet_snap.item.i_brand_id, tpcds_partitioned_parquet_snap.item.i_class_id, tpcds_partitioned_parquet_snap.item.i_category_id
+|  having: sum(multiply(tpcds_partitioned_parquet_snap.store_sales.ss_quantity, tpcds_partitioned_parquet_snap.store_sales.ss_list_price)) IS NOT NULL
 |  mem-estimate=10.00MB mem-reservation=8.50MB spill-buffer=512.00KB thread-reservation=0
-|  tuple-ids=39 row-size=36B cardinality=149.12K cost=705722146
+|  tuple-ids=39 row-size=36B cardinality=14.91K cost=705722146
 |  in pipelines: 38(GETNEXT), 02(OPEN)
 |
 37:HASH JOIN [INNER JOIN]
@@ -1857,87 +1863,88 @@ PLAN-ROOT SINK
    tuple-ids=0 row-size=16B cardinality=360.00K cost=93060
    in pipelines: 02(GETNEXT)
 ---- DISTRIBUTEDPLAN
-Max Per-Host Resource Reservation: Memory=14.49GB Threads=526
-Per-Host Resource Estimates: Memory=99.18GB
+Max Per-Host Resource Reservation: Memory=14.38GB Threads=526
+Per-Host Resource Estimates: Memory=99.13GB
 ImpalaSortRel(sort0=[$0], sort1=[$1], sort2=[$2], sort3=[$3], dir0=[ASC], dir1=[ASC], dir2=[ASC], dir3=[ASC], fetch=[100:TINYINT])
   ImpalaAggRel(group=[{0, 1, 2, 3}], groups=[[{0, 1, 2, 3}, {0, 1, 2}, {0, 1}, {0}, {}]], EXPR$4=[SUM($4)], EXPR$5=[SUM($5)])
     ImpalaUnionRel(all=[true])
       ImpalaUnionRel(all=[true])
         ImpalaProjectRel(CHANNEL=[_UTF-8'store':VARCHAR(2147483647) CHARACTER SET "UTF-8"], I_BRAND_ID=[$0], I_CLASS_ID=[$1], I_CATEGORY_ID=[$2], SALES=[$3], NUMBER_SALES=[$4])
           ImpalaJoinRel(condition=[>($3, $5)], joinType=[inner])
-            ImpalaAggRel(group=[{1, 2, 3}], SALES=[SUM($5)], NUMBER_SALES=[COUNT()])
-              ImpalaJoinRel(condition=[=($4, $0)], joinType=[inner])
-                ImpalaFilterRel(condition=[IS NOT NULL($0)])
-                  ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
-                    ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
-                ImpalaProjectRel(ss_item_sk=[$0], $f3=[$2])
-                  ImpalaJoinRel(condition=[=($1, $3)], joinType=[inner])
-                    ImpalaJoinRel(condition=[=($0, $3)], joinType=[semi])
-                      ImpalaProjectRel(ss_item_sk=[$0], ss_sold_date_sk=[$3], $f3=[*(CAST($1):DECIMAL(10, 0), $2)])
-                        ImpalaFilterRel(condition=[AND(IS NOT NULL($3), IS NOT NULL($0))])
-                          ImpalaProjectRel(ss_item_sk=[$1], ss_quantity=[$9], ss_list_price=[$11], ss_sold_date_sk=[$22])
-                            ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
-                      ImpalaJoinRel(condition=[AND(=($1, $4), =($2, $5), =($3, $6))], joinType=[inner])
-                        ImpalaFilterRel(condition=[AND(IS NOT NULL($1), IS NOT NULL($2), IS NOT NULL($3))])
-                          ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
-                            ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
-                        ImpalaProjectRel(BRAND_ID=[$0], CLASS_ID=[$1], CATEGORY_ID=[$2])
-                          ImpalaFilterRel(condition=[=($3, 2)])
-                            ImpalaAggRel(group=[{0, 1, 2}], agg#0=[COUNT()])
-                              ImpalaUnionRel(all=[true])
-                                ImpalaProjectRel(BRAND_ID=[$0], CLASS_ID=[$1], CATEGORY_ID=[$2])
-                                  ImpalaFilterRel(condition=[=($3, 2)])
-                                    ImpalaAggRel(group=[{0, 1, 2}], agg#0=[COUNT()])
-                                      ImpalaUnionRel(all=[true])
-                                        ImpalaAggRel(group=[{1, 2, 3}])
-                                          ImpalaJoinRel(condition=[=($0, $4)], joinType=[inner])
-                                            ImpalaAggRel(group=[{1, 3, 4, 5}])
-                                              ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
-                                                ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1))])
-                                                  ImpalaProjectRel(ss_item_sk=[$1], ss_sold_date_sk=[$22])
-                                                    ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
-                                                ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1), IS NOT NULL($2), IS NOT NULL($3))])
-                                                  ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
-                                                    ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
-                                            ImpalaAggRel(group=[{0}])
-                                              ImpalaProjectRel(d_date_sk=[$0])
-                                                ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1998..2000]]), IS NOT NULL($0))])
-                                                  ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
-                                                    ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
-                                        ImpalaAggRel(group=[{1, 2, 3}])
-                                          ImpalaJoinRel(condition=[=($0, $4)], joinType=[inner])
-                                            ImpalaAggRel(group=[{1, 3, 4, 5}])
-                                              ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
-                                                ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1))])
-                                                  ImpalaProjectRel(cs_item_sk=[$14], cs_sold_date_sk=[$33])
-                                                    ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, catalog_sales]])
-                                                ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1), IS NOT NULL($2), IS NOT NULL($3))])
-                                                  ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
-                                                    ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
-                                            ImpalaAggRel(group=[{0}])
-                                              ImpalaProjectRel(d_date_sk=[$0])
-                                                ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1998..2000]]), IS NOT NULL($0))])
-                                                  ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
-                                                    ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
-                                ImpalaAggRel(group=[{1, 2, 3}])
-                                  ImpalaJoinRel(condition=[=($0, $4)], joinType=[inner])
-                                    ImpalaAggRel(group=[{1, 3, 4, 5}])
-                                      ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
-                                        ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1))])
-                                          ImpalaProjectRel(ws_item_sk=[$2], ws_sold_date_sk=[$33])
-                                            ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, web_sales]])
-                                        ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1), IS NOT NULL($2), IS NOT NULL($3))])
-                                          ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
-                                            ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
-                                    ImpalaAggRel(group=[{0}])
-                                      ImpalaProjectRel(d_date_sk=[$0])
-                                        ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1998..2000]]), IS NOT NULL($0))])
-                                          ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
-                                            ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
-                    ImpalaProjectRel(d_date_sk=[$0])
-                      ImpalaFilterRel(condition=[AND(=($1, 2000), =($2, 11), IS NOT NULL($0))])
-                        ImpalaProjectRel(d_date_sk=[$0], d_year=[$6], d_moy=[$8])
-                          ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
+            ImpalaFilterRel(condition=[IS NOT NULL($3)])
+              ImpalaAggRel(group=[{1, 2, 3}], SALES=[SUM($5)], NUMBER_SALES=[COUNT()])
+                ImpalaJoinRel(condition=[=($4, $0)], joinType=[inner])
+                  ImpalaFilterRel(condition=[IS NOT NULL($0)])
+                    ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
+                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
+                  ImpalaProjectRel(ss_item_sk=[$0], $f3=[$2])
+                    ImpalaJoinRel(condition=[=($1, $3)], joinType=[inner])
+                      ImpalaJoinRel(condition=[=($0, $3)], joinType=[semi])
+                        ImpalaProjectRel(ss_item_sk=[$0], ss_sold_date_sk=[$3], $f3=[*(CAST($1):DECIMAL(10, 0), $2)])
+                          ImpalaFilterRel(condition=[AND(IS NOT NULL($3), IS NOT NULL($0))])
+                            ImpalaProjectRel(ss_item_sk=[$1], ss_quantity=[$9], ss_list_price=[$11], ss_sold_date_sk=[$22])
+                              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
+                        ImpalaJoinRel(condition=[AND(=($1, $4), =($2, $5), =($3, $6))], joinType=[inner])
+                          ImpalaFilterRel(condition=[AND(IS NOT NULL($1), IS NOT NULL($2), IS NOT NULL($3))])
+                            ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
+                              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
+                          ImpalaProjectRel(BRAND_ID=[$0], CLASS_ID=[$1], CATEGORY_ID=[$2])
+                            ImpalaFilterRel(condition=[=($3, 2)])
+                              ImpalaAggRel(group=[{0, 1, 2}], agg#0=[COUNT()])
+                                ImpalaUnionRel(all=[true])
+                                  ImpalaProjectRel(BRAND_ID=[$0], CLASS_ID=[$1], CATEGORY_ID=[$2])
+                                    ImpalaFilterRel(condition=[=($3, 2)])
+                                      ImpalaAggRel(group=[{0, 1, 2}], agg#0=[COUNT()])
+                                        ImpalaUnionRel(all=[true])
+                                          ImpalaAggRel(group=[{1, 2, 3}])
+                                            ImpalaJoinRel(condition=[=($0, $4)], joinType=[inner])
+                                              ImpalaAggRel(group=[{1, 3, 4, 5}])
+                                                ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
+                                                  ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1))])
+                                                    ImpalaProjectRel(ss_item_sk=[$1], ss_sold_date_sk=[$22])
+                                                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
+                                                  ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1), IS NOT NULL($2), IS NOT NULL($3))])
+                                                    ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
+                                                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
+                                              ImpalaAggRel(group=[{0}])
+                                                ImpalaProjectRel(d_date_sk=[$0])
+                                                  ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1998..2000]]), IS NOT NULL($0))])
+                                                    ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
+                                                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
+                                          ImpalaAggRel(group=[{1, 2, 3}])
+                                            ImpalaJoinRel(condition=[=($0, $4)], joinType=[inner])
+                                              ImpalaAggRel(group=[{1, 3, 4, 5}])
+                                                ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
+                                                  ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1))])
+                                                    ImpalaProjectRel(cs_item_sk=[$14], cs_sold_date_sk=[$33])
+                                                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, catalog_sales]])
+                                                  ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1), IS NOT NULL($2), IS NOT NULL($3))])
+                                                    ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
+                                                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
+                                              ImpalaAggRel(group=[{0}])
+                                                ImpalaProjectRel(d_date_sk=[$0])
+                                                  ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1998..2000]]), IS NOT NULL($0))])
+                                                    ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
+                                                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
+                                  ImpalaAggRel(group=[{1, 2, 3}])
+                                    ImpalaJoinRel(condition=[=($0, $4)], joinType=[inner])
+                                      ImpalaAggRel(group=[{1, 3, 4, 5}])
+                                        ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
+                                          ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1))])
+                                            ImpalaProjectRel(ws_item_sk=[$2], ws_sold_date_sk=[$33])
+                                              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, web_sales]])
+                                          ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1), IS NOT NULL($2), IS NOT NULL($3))])
+                                            ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
+                                              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
+                                      ImpalaAggRel(group=[{0}])
+                                        ImpalaProjectRel(d_date_sk=[$0])
+                                          ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1998..2000]]), IS NOT NULL($0))])
+                                            ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
+                                              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
+                      ImpalaProjectRel(d_date_sk=[$0])
+                        ImpalaFilterRel(condition=[AND(=($1, 2000), =($2, 11), IS NOT NULL($0))])
+                          ImpalaProjectRel(d_date_sk=[$0], d_year=[$6], d_moy=[$8])
+                            ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
             ImpalaFilterRel(condition=[IS NOT NULL($0)])
               ImpalaAggRel(group=[{}], AVERAGE_SALES=[AVG($0)])
                 ImpalaProjectRel($f0=[*(CAST($0):DECIMAL(10, 0), $1)])
@@ -1972,18 +1979,127 @@ ImpalaSortRel(sort0=[$0], sort1=[$1], sort2=[$2], sort3=[$3], dir0=[ASC], dir1=[
                               ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
         ImpalaProjectRel(CHANNEL=[_UTF-8'catalog':VARCHAR(2147483647) CHARACTER SET "UTF-8"], I_BRAND_ID=[$0], I_CLASS_ID=[$1], I_CATEGORY_ID=[$2], SALES=[$3], NUMBER_SALES=[$4])
           ImpalaJoinRel(condition=[>($3, $5)], joinType=[inner])
+            ImpalaFilterRel(condition=[IS NOT NULL($3)])
+              ImpalaAggRel(group=[{1, 2, 3}], SALES=[SUM($5)], NUMBER_SALES=[COUNT()])
+                ImpalaJoinRel(condition=[=($4, $0)], joinType=[inner])
+                  ImpalaFilterRel(condition=[IS NOT NULL($0)])
+                    ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
+                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
+                  ImpalaProjectRel(cs_item_sk=[$0], $f3=[$2])
+                    ImpalaJoinRel(condition=[=($1, $3)], joinType=[inner])
+                      ImpalaJoinRel(condition=[=($0, $3)], joinType=[semi])
+                        ImpalaProjectRel(cs_item_sk=[$0], cs_sold_date_sk=[$3], $f3=[*(CAST($1):DECIMAL(10, 0), $2)])
+                          ImpalaFilterRel(condition=[AND(IS NOT NULL($3), IS NOT NULL($0))])
+                            ImpalaProjectRel(cs_item_sk=[$14], cs_quantity=[$17], cs_list_price=[$19], cs_sold_date_sk=[$33])
+                              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, catalog_sales]])
+                        ImpalaJoinRel(condition=[AND(=($1, $4), =($2, $5), =($3, $6))], joinType=[inner])
+                          ImpalaFilterRel(condition=[AND(IS NOT NULL($1), IS NOT NULL($2), IS NOT NULL($3))])
+                            ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
+                              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
+                          ImpalaProjectRel(BRAND_ID=[$0], CLASS_ID=[$1], CATEGORY_ID=[$2])
+                            ImpalaFilterRel(condition=[=($3, 2)])
+                              ImpalaAggRel(group=[{0, 1, 2}], agg#0=[COUNT()])
+                                ImpalaUnionRel(all=[true])
+                                  ImpalaProjectRel(BRAND_ID=[$0], CLASS_ID=[$1], CATEGORY_ID=[$2])
+                                    ImpalaFilterRel(condition=[=($3, 2)])
+                                      ImpalaAggRel(group=[{0, 1, 2}], agg#0=[COUNT()])
+                                        ImpalaUnionRel(all=[true])
+                                          ImpalaAggRel(group=[{1, 2, 3}])
+                                            ImpalaJoinRel(condition=[=($0, $4)], joinType=[inner])
+                                              ImpalaAggRel(group=[{1, 3, 4, 5}])
+                                                ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
+                                                  ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1))])
+                                                    ImpalaProjectRel(ss_item_sk=[$1], ss_sold_date_sk=[$22])
+                                                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
+                                                  ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1), IS NOT NULL($2), IS NOT NULL($3))])
+                                                    ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
+                                                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
+                                              ImpalaAggRel(group=[{0}])
+                                                ImpalaProjectRel(d_date_sk=[$0])
+                                                  ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1998..2000]]), IS NOT NULL($0))])
+                                                    ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
+                                                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
+                                          ImpalaAggRel(group=[{1, 2, 3}])
+                                            ImpalaJoinRel(condition=[=($0, $4)], joinType=[inner])
+                                              ImpalaAggRel(group=[{1, 3, 4, 5}])
+                                                ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
+                                                  ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1))])
+                                                    ImpalaProjectRel(cs_item_sk=[$14], cs_sold_date_sk=[$33])
+                                                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, catalog_sales]])
+                                                  ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1), IS NOT NULL($2), IS NOT NULL($3))])
+                                                    ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
+                                                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
+                                              ImpalaAggRel(group=[{0}])
+                                                ImpalaProjectRel(d_date_sk=[$0])
+                                                  ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1998..2000]]), IS NOT NULL($0))])
+                                                    ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
+                                                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
+                                  ImpalaAggRel(group=[{1, 2, 3}])
+                                    ImpalaJoinRel(condition=[=($0, $4)], joinType=[inner])
+                                      ImpalaAggRel(group=[{1, 3, 4, 5}])
+                                        ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
+                                          ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1))])
+                                            ImpalaProjectRel(ws_item_sk=[$2], ws_sold_date_sk=[$33])
+                                              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, web_sales]])
+                                          ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1), IS NOT NULL($2), IS NOT NULL($3))])
+                                            ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
+                                              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
+                                      ImpalaAggRel(group=[{0}])
+                                        ImpalaProjectRel(d_date_sk=[$0])
+                                          ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1998..2000]]), IS NOT NULL($0))])
+                                            ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
+                                              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
+                      ImpalaProjectRel(d_date_sk=[$0])
+                        ImpalaFilterRel(condition=[AND(=($1, 2000), =($2, 11), IS NOT NULL($0))])
+                          ImpalaProjectRel(d_date_sk=[$0], d_year=[$6], d_moy=[$8])
+                            ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
+            ImpalaFilterRel(condition=[IS NOT NULL($0)])
+              ImpalaAggRel(group=[{}], AVERAGE_SALES=[AVG($0)])
+                ImpalaProjectRel($f0=[*(CAST($0):DECIMAL(10, 0), $1)])
+                  ImpalaUnionRel(all=[true])
+                    ImpalaUnionRel(all=[true])
+                      ImpalaProjectRel(QUANTITY=[$0], LIST_PRICE=[$1])
+                        ImpalaJoinRel(condition=[=($2, $3)], joinType=[inner])
+                          ImpalaFilterRel(condition=[IS NOT NULL($2)])
+                            ImpalaProjectRel(ss_quantity=[$9], ss_list_price=[$11], ss_sold_date_sk=[$22])
+                              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
+                          ImpalaProjectRel(d_date_sk=[$0])
+                            ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1998..2000]]), IS NOT NULL($0))])
+                              ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
+                                ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
+                      ImpalaProjectRel(QUANTITY=[$0], LIST_PRICE=[$1])
+                        ImpalaJoinRel(condition=[=($2, $3)], joinType=[inner])
+                          ImpalaFilterRel(condition=[IS NOT NULL($2)])
+                            ImpalaProjectRel(cs_quantity=[$17], cs_list_price=[$19], cs_sold_date_sk=[$33])
+                              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, catalog_sales]])
+                          ImpalaProjectRel(d_date_sk=[$0])
+                            ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1998..2000]]), IS NOT NULL($0))])
+                              ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
+                                ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
+                    ImpalaProjectRel(QUANTITY=[$0], LIST_PRICE=[$1])
+                      ImpalaJoinRel(condition=[=($2, $3)], joinType=[inner])
+                        ImpalaFilterRel(condition=[IS NOT NULL($2)])
+                          ImpalaProjectRel(ws_quantity=[$17], ws_list_price=[$19], ws_sold_date_sk=[$33])
+                            ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, web_sales]])
+                        ImpalaProjectRel(d_date_sk=[$0])
+                          ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1998..2000]]), IS NOT NULL($0))])
+                            ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
+                              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
+      ImpalaProjectRel(CHANNEL=[_UTF-8'web':VARCHAR(2147483647) CHARACTER SET "UTF-8"], I_BRAND_ID=[$0], I_CLASS_ID=[$1], I_CATEGORY_ID=[$2], SALES=[$3], NUMBER_SALES=[$4])
+        ImpalaJoinRel(condition=[>($3, $5)], joinType=[inner])
+          ImpalaFilterRel(condition=[IS NOT NULL($3)])
             ImpalaAggRel(group=[{1, 2, 3}], SALES=[SUM($5)], NUMBER_SALES=[COUNT()])
               ImpalaJoinRel(condition=[=($4, $0)], joinType=[inner])
                 ImpalaFilterRel(condition=[IS NOT NULL($0)])
                   ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
                     ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
-                ImpalaProjectRel(cs_item_sk=[$0], $f3=[$2])
+                ImpalaProjectRel(ws_item_sk=[$0], $f3=[$2])
                   ImpalaJoinRel(condition=[=($1, $3)], joinType=[inner])
                     ImpalaJoinRel(condition=[=($0, $3)], joinType=[semi])
-                      ImpalaProjectRel(cs_item_sk=[$0], cs_sold_date_sk=[$3], $f3=[*(CAST($1):DECIMAL(10, 0), $2)])
+                      ImpalaProjectRel(ws_item_sk=[$0], ws_sold_date_sk=[$3], $f3=[*(CAST($1):DECIMAL(10, 0), $2)])
                         ImpalaFilterRel(condition=[AND(IS NOT NULL($3), IS NOT NULL($0))])
-                          ImpalaProjectRel(cs_item_sk=[$14], cs_quantity=[$17], cs_list_price=[$19], cs_sold_date_sk=[$33])
-                            ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, catalog_sales]])
+                          ImpalaProjectRel(ws_item_sk=[$2], ws_quantity=[$17], ws_list_price=[$19], ws_sold_date_sk=[$33])
+                            ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, web_sales]])
                       ImpalaJoinRel(condition=[AND(=($1, $4), =($2, $5), =($3, $6))], joinType=[inner])
                         ImpalaFilterRel(condition=[AND(IS NOT NULL($1), IS NOT NULL($2), IS NOT NULL($3))])
                           ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
@@ -2045,113 +2161,6 @@ ImpalaSortRel(sort0=[$0], sort1=[$1], sort2=[$2], sort3=[$3], dir0=[ASC], dir1=[
                       ImpalaFilterRel(condition=[AND(=($1, 2000), =($2, 11), IS NOT NULL($0))])
                         ImpalaProjectRel(d_date_sk=[$0], d_year=[$6], d_moy=[$8])
                           ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
-            ImpalaFilterRel(condition=[IS NOT NULL($0)])
-              ImpalaAggRel(group=[{}], AVERAGE_SALES=[AVG($0)])
-                ImpalaProjectRel($f0=[*(CAST($0):DECIMAL(10, 0), $1)])
-                  ImpalaUnionRel(all=[true])
-                    ImpalaUnionRel(all=[true])
-                      ImpalaProjectRel(QUANTITY=[$0], LIST_PRICE=[$1])
-                        ImpalaJoinRel(condition=[=($2, $3)], joinType=[inner])
-                          ImpalaFilterRel(condition=[IS NOT NULL($2)])
-                            ImpalaProjectRel(ss_quantity=[$9], ss_list_price=[$11], ss_sold_date_sk=[$22])
-                              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
-                          ImpalaProjectRel(d_date_sk=[$0])
-                            ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1998..2000]]), IS NOT NULL($0))])
-                              ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
-                                ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
-                      ImpalaProjectRel(QUANTITY=[$0], LIST_PRICE=[$1])
-                        ImpalaJoinRel(condition=[=($2, $3)], joinType=[inner])
-                          ImpalaFilterRel(condition=[IS NOT NULL($2)])
-                            ImpalaProjectRel(cs_quantity=[$17], cs_list_price=[$19], cs_sold_date_sk=[$33])
-                              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, catalog_sales]])
-                          ImpalaProjectRel(d_date_sk=[$0])
-                            ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1998..2000]]), IS NOT NULL($0))])
-                              ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
-                                ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
-                    ImpalaProjectRel(QUANTITY=[$0], LIST_PRICE=[$1])
-                      ImpalaJoinRel(condition=[=($2, $3)], joinType=[inner])
-                        ImpalaFilterRel(condition=[IS NOT NULL($2)])
-                          ImpalaProjectRel(ws_quantity=[$17], ws_list_price=[$19], ws_sold_date_sk=[$33])
-                            ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, web_sales]])
-                        ImpalaProjectRel(d_date_sk=[$0])
-                          ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1998..2000]]), IS NOT NULL($0))])
-                            ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
-                              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
-      ImpalaProjectRel(CHANNEL=[_UTF-8'web':VARCHAR(2147483647) CHARACTER SET "UTF-8"], I_BRAND_ID=[$0], I_CLASS_ID=[$1], I_CATEGORY_ID=[$2], SALES=[$3], NUMBER_SALES=[$4])
-        ImpalaJoinRel(condition=[>($3, $5)], joinType=[inner])
-          ImpalaAggRel(group=[{1, 2, 3}], SALES=[SUM($5)], NUMBER_SALES=[COUNT()])
-            ImpalaJoinRel(condition=[=($4, $0)], joinType=[inner])
-              ImpalaFilterRel(condition=[IS NOT NULL($0)])
-                ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
-                  ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
-              ImpalaProjectRel(ws_item_sk=[$0], $f3=[$2])
-                ImpalaJoinRel(condition=[=($1, $3)], joinType=[inner])
-                  ImpalaJoinRel(condition=[=($0, $3)], joinType=[semi])
-                    ImpalaProjectRel(ws_item_sk=[$0], ws_sold_date_sk=[$3], $f3=[*(CAST($1):DECIMAL(10, 0), $2)])
-                      ImpalaFilterRel(condition=[AND(IS NOT NULL($3), IS NOT NULL($0))])
-                        ImpalaProjectRel(ws_item_sk=[$2], ws_quantity=[$17], ws_list_price=[$19], ws_sold_date_sk=[$33])
-                          ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, web_sales]])
-                    ImpalaJoinRel(condition=[AND(=($1, $4), =($2, $5), =($3, $6))], joinType=[inner])
-                      ImpalaFilterRel(condition=[AND(IS NOT NULL($1), IS NOT NULL($2), IS NOT NULL($3))])
-                        ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
-                          ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
-                      ImpalaProjectRel(BRAND_ID=[$0], CLASS_ID=[$1], CATEGORY_ID=[$2])
-                        ImpalaFilterRel(condition=[=($3, 2)])
-                          ImpalaAggRel(group=[{0, 1, 2}], agg#0=[COUNT()])
-                            ImpalaUnionRel(all=[true])
-                              ImpalaProjectRel(BRAND_ID=[$0], CLASS_ID=[$1], CATEGORY_ID=[$2])
-                                ImpalaFilterRel(condition=[=($3, 2)])
-                                  ImpalaAggRel(group=[{0, 1, 2}], agg#0=[COUNT()])
-                                    ImpalaUnionRel(all=[true])
-                                      ImpalaAggRel(group=[{1, 2, 3}])
-                                        ImpalaJoinRel(condition=[=($0, $4)], joinType=[inner])
-                                          ImpalaAggRel(group=[{1, 3, 4, 5}])
-                                            ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
-                                              ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1))])
-                                                ImpalaProjectRel(ss_item_sk=[$1], ss_sold_date_sk=[$22])
-                                                  ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
-                                              ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1), IS NOT NULL($2), IS NOT NULL($3))])
-                                                ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
-                                                  ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
-                                          ImpalaAggRel(group=[{0}])
-                                            ImpalaProjectRel(d_date_sk=[$0])
-                                              ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1998..2000]]), IS NOT NULL($0))])
-                                                ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
-                                                  ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
-                                      ImpalaAggRel(group=[{1, 2, 3}])
-                                        ImpalaJoinRel(condition=[=($0, $4)], joinType=[inner])
-                                          ImpalaAggRel(group=[{1, 3, 4, 5}])
-                                            ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
-                                              ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1))])
-                                                ImpalaProjectRel(cs_item_sk=[$14], cs_sold_date_sk=[$33])
-                                                  ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, catalog_sales]])
-                                              ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1), IS NOT NULL($2), IS NOT NULL($3))])
-                                                ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
-                                                  ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
-                                          ImpalaAggRel(group=[{0}])
-                                            ImpalaProjectRel(d_date_sk=[$0])
-                                              ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1998..2000]]), IS NOT NULL($0))])
-                                                ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
-                                                  ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
-                              ImpalaAggRel(group=[{1, 2, 3}])
-                                ImpalaJoinRel(condition=[=($0, $4)], joinType=[inner])
-                                  ImpalaAggRel(group=[{1, 3, 4, 5}])
-                                    ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
-                                      ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1))])
-                                        ImpalaProjectRel(ws_item_sk=[$2], ws_sold_date_sk=[$33])
-                                          ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, web_sales]])
-                                      ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1), IS NOT NULL($2), IS NOT NULL($3))])
-                                        ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
-                                          ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
-                                  ImpalaAggRel(group=[{0}])
-                                    ImpalaProjectRel(d_date_sk=[$0])
-                                      ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1998..2000]]), IS NOT NULL($0))])
-                                        ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
-                                          ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
-                  ImpalaProjectRel(d_date_sk=[$0])
-                    ImpalaFilterRel(condition=[AND(=($1, 2000), =($2, 11), IS NOT NULL($0))])
-                      ImpalaProjectRel(d_date_sk=[$0], d_year=[$6], d_moy=[$8])
-                        ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
           ImpalaFilterRel(condition=[IS NOT NULL($0)])
             ImpalaAggRel(group=[{}], AVERAGE_SALES=[AVG($0)])
               ImpalaProjectRel($f0=[*(CAST($0):DECIMAL(10, 0), $1)])
@@ -2199,19 +2208,19 @@ PLAN-ROOT SINK
 |  in pipelines: 154(GETNEXT)
 |
 F113:PLAN FRAGMENT [HASH(CASE valid_tid(170,171,172,173,174) WHEN 170 THEN murmur_hash(CHANNEL) WHEN 171 THEN murmur_hash(CHANNEL) WHEN 172 THEN murmur_hash(CHANNEL) WHEN 173 THEN murmur_hash(CHANNEL) WHEN 174 THEN murmur_hash(NULL) END,CASE valid_tid(170,171,172,173,174) WHEN 170 THEN murmur_hash(I_BRAND_ID) WHEN 171 THEN murmur_hash(I_BRAND_ID) WHEN 172 THEN murmur_hash(I_BRAND_ID) WHEN 173 THEN murmur_hash(NULL) WHEN 174 THEN murmur_hash(NULL) END,CASE valid_tid(170,171,172,173,174) WHEN 170 THEN murmur_hash(I_CLASS_ID) WHEN 171 THEN murmur_hash(I_CLASS_ID) WHEN 172 THEN murmur_hash(NULL) WHEN 173 THEN murmur_hash(NULL) WHEN 174 THEN murmur_hash(NULL) END,CASE valid_tid(170,171,172,173,174) WHEN 170 THEN murmur_hash(I_CATEGORY_ID) WHEN 171 THEN murmur_hash(NULL) WHEN 172 THEN murmur_hash(NULL) WHEN 173 THEN murmur_hash(NULL) WHEN 174 THEN murmur_hash(NULL) END)] hosts=4 instances=4
-Per-Instance Resources: mem-estimate=120.19MB mem-reservation=91.75MB thread-reservation=1
-max-parallelism=4 segment-costs=[5113401, 3774085, 6864994, 157] cpu-comparison-result=1557 [max(4 (self) vs 1557 (sum children))]
+Per-Instance Resources: mem-estimate=68.41MB mem-reservation=19.12MB thread-reservation=1
+max-parallelism=4 segment-costs=[735939, 567803, 886354, 157] cpu-comparison-result=1557 [max(4 (self) vs 1557 (sum children))]
 154:TOP-N [LIMIT=100]
 |  order by: CASE valid_tid(170,171,172,173,174) WHEN 170 THEN CHANNEL WHEN 171 THEN CHANNEL WHEN 172 THEN CHANNEL WHEN 173 THEN CHANNEL WHEN 174 THEN NULL END ASC NULLS LAST, CASE valid_tid(170,171,172,173,174) WHEN 170 THEN I_BRAND_ID WHEN 171 THEN I_BRAND_ID WHEN 172 THEN I_BRAND_ID WHEN 173 THEN NULL WHEN 174 THEN NULL END ASC NULLS LAST, CASE valid_tid(170,171,172,173,174) WHEN 170 THEN I_CLASS_ID WHEN 171 THEN I_CLASS_ID WHEN 172 THEN NULL WHEN 173 THEN NULL WHEN 174 THEN NULL END ASC NULLS LAST, CASE valid_tid(170,171,172,173,174) WHEN 170 THEN I_CATEGORY_ID WHEN 171 THEN NULL WHEN 172 THEN NULL WHEN 173 THEN NULL WHEN 174 THEN NULL END ASC NULLS LAST
 |  mem-estimate=4.69KB mem-reservation=0B thread-reservation=0
-|  tuple-ids=176 row-size=48B cardinality=100 cost=6864994
+|  tuple-ids=176 row-size=48B cardinality=100 cost=886354
 |  in pipelines: 154(GETNEXT), 153(OPEN)
 |
 153:AGGREGATE [FINALIZE]
 |  output: aggif(valid_tid(170,171,172,173,174) IN (CAST(170 AS INT), CAST(171 AS INT), CAST(172 AS INT), CAST(173 AS INT), CAST(174 AS INT)), CASE valid_tid(170,171,172,173,174) WHEN CAST(170 AS INT) THEN sum(SALES) WHEN CAST(171 AS INT) THEN sum(SALES) WHEN CAST(172 AS INT) THEN sum(SALES) WHEN CAST(173 AS INT) THEN sum(SALES) WHEN CAST(174 AS INT) THEN sum(SALES) END), aggif(valid_tid(170,171,172,173,174) IN (CAST(170 AS INT), CAST(171 AS INT), CAST(172 AS INT), CAST(173 AS INT), CAST(174 AS INT)), CASE valid_tid(170,171,172,173,174) WHEN CAST(170 AS INT) THEN sum(NUMBER_SALES) WHEN CAST(171 AS INT) THEN sum(NUMBER_SALES) WHEN CAST(172 AS INT) THEN sum(NUMBER_SALES) WHEN CAST(173 AS INT) THEN sum(NUMBER_SALES) WHEN CAST(174 AS INT) THEN sum(NUMBER_SALES) END)
 |  group by: CASE valid_tid(170,171,172,173,174) WHEN CAST(170 AS INT) THEN CHANNEL WHEN CAST(171 AS INT) THEN CHANNEL WHEN CAST(172 AS INT) THEN CHANNEL WHEN CAST(173 AS INT) THEN CHANNEL WHEN CAST(174 AS INT) THEN NULL END, CASE valid_tid(170,171,172,173,174) WHEN CAST(170 AS INT) THEN I_BRAND_ID WHEN CAST(171 AS INT) THEN I_BRAND_ID WHEN CAST(172 AS INT) THEN I_BRAND_ID WHEN CAST(173 AS INT) THEN NULL WHEN CAST(174 AS INT) THEN NULL END, CASE valid_tid(170,171,172,173,174) WHEN CAST(170 AS INT) THEN I_CLASS_ID WHEN CAST(171 AS INT) THEN I_CLASS_ID WHEN CAST(172 AS INT) THEN NULL WHEN CAST(173 AS INT) THEN NULL WHEN CAST(174 AS INT) THEN NULL END, CASE valid_tid(170,171,172,173,174) WHEN CAST(170 AS INT) THEN I_CATEGORY_ID WHEN CAST(171 AS INT) THEN NULL WHEN CAST(172 AS INT) THEN NULL WHEN CAST(173 AS INT) THEN NULL WHEN CAST(174 AS INT) THEN NULL END, CASE valid_tid(170,171,172,173,174) WHEN CAST(170 AS INT) THEN CAST(170 AS INT) WHEN CAST(171 AS INT) THEN CAST(171 AS INT) WHEN CAST(172 AS INT) THEN CAST(172 AS INT) WHEN CAST(173 AS INT) THEN CAST(173 AS INT) WHEN CAST(174 AS INT) THEN CAST(174 AS INT) END
-|  mem-estimate=17.00MB mem-reservation=17.00MB spill-buffer=1.00MB thread-reservation=0
-|  tuple-ids=175 row-size=52B cardinality=631.90K cost=3774085
+|  mem-estimate=10.00MB mem-reservation=2.88MB spill-buffer=128.00KB thread-reservation=0
+|  tuple-ids=175 row-size=52B cardinality=95.07K cost=567803
 |  in pipelines: 153(GETNEXT), 279(OPEN)
 |
 279:AGGREGATE [FINALIZE]
@@ -2230,18 +2239,18 @@ max-parallelism=4 segment-costs=[5113401, 3774085, 6864994, 157] cpu-comparison-
 |  Class 4
 |    output: sum:merge(SALES), sum:merge(NUMBER_SALES)
 |    group by: NULL, NULL, NULL, NULL
-|  mem-estimate=98.00MB mem-reservation=74.75MB thread-reservation=0
-|  tuple-ids=170N,171N,172N,173N,174N row-size=240B cardinality=631.90K cost=4020297
+|  mem-estimate=50.00MB mem-reservation=16.25MB thread-reservation=0
+|  tuple-ids=170N,171N,172N,173N,174N row-size=240B cardinality=95.07K cost=587678
 |  in pipelines: 279(GETNEXT), 189(OPEN), 230(OPEN), 271(OPEN)
 |
 278:EXCHANGE [HASH(CASE valid_tid(170,171,172,173,174) WHEN 170 THEN murmur_hash(CHANNEL) WHEN 171 THEN murmur_hash(CHANNEL) WHEN 172 THEN murmur_hash(CHANNEL) WHEN 173 THEN murmur_hash(CHANNEL) WHEN 174 THEN murmur_hash(NULL) END,CASE valid_tid(170,171,172,173,174) WHEN 170 THEN murmur_hash(I_BRAND_ID) WHEN 171 THEN murmur_hash(I_BRAND_ID) WHEN 172 THEN murmur_hash(I_BRAND_ID) WHEN 173 THEN murmur_hash(NULL) WHEN 174 THEN murmur_hash(NULL) END,CASE valid_tid(170,171,172,173,174) WHEN 170 THEN murmur_hash(I_CLASS_ID) WHEN 171 THEN murmur_hash(I_CLASS_ID) WHEN 172 THEN murmur_hash(NULL) WHEN 173 THEN murmur_hash(NULL) WHEN 174 THEN murmur_hash(NULL) END,CASE valid_tid(170,171,172,173,174) WHEN 170 THEN murmur_hash(I_CATEGORY_ID) WHEN 171 THEN murmur_hash(NULL) WHEN 172 THEN murmur_hash(NULL) WHEN 173 THEN murmur_hash(NULL) WHEN 174 THEN murmur_hash(NULL) END)]
-|  mem-estimate=22.19MB mem-reservation=0B thread-reservation=0
-|  tuple-ids=170N,171N,172N,173N,174N row-size=240B cardinality=802.40K cost=1093104
+|  mem-estimate=18.41MB mem-reservation=0B thread-reservation=0
+|  tuple-ids=170N,171N,172N,173N,174N row-size=240B cardinality=108.83K cost=148261
 |  in pipelines: 189(GETNEXT), 230(GETNEXT), 271(GETNEXT)
 |
 F112:PLAN FRAGMENT [RANDOM] hosts=4 instances=48 (adjusted from 4)
-Per-Instance Resources: mem-estimate=71.06MB mem-reservation=14.94MB thread-reservation=1
-max-parallelism=48 segment-costs=[1701712, 1701712, 1701712, 7035039, 14468804] cpu-comparison-result=1557 [max(48 (self) vs 1557 (sum children))]
+Per-Instance Resources: mem-estimate=71.06MB mem-reservation=11.94MB thread-reservation=1
+max-parallelism=48 segment-costs=[1701712, 1701712, 1701712, 832981, 1962458] cpu-comparison-result=1557 [max(48 (self) vs 1557 (sum children))]
 152:AGGREGATE [STREAMING]
 |  Class 0
 |    output: sum(SALES), sum(NUMBER_SALES)
@@ -2262,21 +2271,21 @@ max-parallelism=48 segment-costs=[1701712, 1701712, 1701712, 7035039, 14468804] 
 |    input: Class 3
 |    output: sum:merge(SALES), sum:merge(NUMBER_SALES)
 |    group by: NULL, NULL, NULL, NULL
-|  mem-estimate=50.00MB mem-reservation=13.00MB thread-reservation=0
-|  tuple-ids=170N,171N,172N,173N,174N row-size=240B cardinality=802.40K cost=6863811
+|  mem-estimate=50.00MB mem-reservation=10.00MB thread-reservation=0
+|  tuple-ids=170N,171N,172N,173N,174N row-size=240B cardinality=108.83K cost=815860
 |  in pipelines: 189(GETNEXT), 230(GETNEXT), 271(GETNEXT)
 |
 00:UNION
 |  pass-through-operands: 01
 |  mem-estimate=0B mem-reservation=0B thread-reservation=0
-|  tuple-ids=169 row-size=48B cardinality=447.36K cost=26522
+|  tuple-ids=169 row-size=48B cardinality=44.74K cost=2652
 |  in pipelines: 189(GETNEXT), 230(GETNEXT), 271(GETNEXT)
 |
 |--151:NESTED LOOP JOIN [INNER JOIN, BROADCAST]
 |  |  join table id: 08
 |  |  predicates: sum(multiply(tpcds_partitioned_parquet_snap.web_sales_3.ws_quantity, tpcds_partitioned_parquet_snap.web_sales_3.ws_list_price)) > avg(multiply(QUANTITY, LIST_PRICE))
 |  |  mem-estimate=0B mem-reservation=0B thread-reservation=0
-|  |  tuple-ids=152,168 row-size=52B cardinality=149.12K cost=30554
+|  |  tuple-ids=152,168 row-size=52B cardinality=14.91K cost=3055
 |  |  in pipelines: 271(GETNEXT), 276(OPEN)
 |  |
 |  |--F123:PLAN FRAGMENT [RANDOM] hosts=4 instances=4
@@ -2476,8 +2485,9 @@ max-parallelism=48 segment-costs=[1701712, 1701712, 1701712, 7035039, 14468804] 
 |  271:AGGREGATE [FINALIZE]
 |  |  output: sum:merge(multiply(tpcds_partitioned_parquet_snap.web_sales_3.ws_quantity, tpcds_partitioned_parquet_snap.web_sales_3.ws_list_price)), count:merge()
 |  |  group by: tpcds_partitioned_parquet_snap.item_9.i_brand_id, tpcds_partitioned_parquet_snap.item_9.i_class_id, tpcds_partitioned_parquet_snap.item_9.i_category_id
+|  |  having: sum(multiply(tpcds_partitioned_parquet_snap.web_sales_3.ws_quantity, tpcds_partitioned_parquet_snap.web_sales_3.ws_list_price)) IS NOT NULL
 |  |  mem-estimate=10.00MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0
-|  |  tuple-ids=152 row-size=36B cardinality=149.12K cost=1536666
+|  |  tuple-ids=152 row-size=36B cardinality=14.91K cost=1536666
 |  |  in pipelines: 271(GETNEXT), 102(OPEN)
 |  |
 |  270:EXCHANGE [HASH(tpcds_partitioned_parquet_snap.item_9.i_brand_id,tpcds_partitioned_parquet_snap.item_9.i_class_id,tpcds_partitioned_parquet_snap.item_9.i_category_id)]
@@ -3166,14 +3176,14 @@ max-parallelism=48 segment-costs=[1701712, 1701712, 1701712, 7035039, 14468804] 
 |
 01:UNION
 |  mem-estimate=0B mem-reservation=0B thread-reservation=0
-|  tuple-ids=112 row-size=48B cardinality=298.24K cost=53044
+|  tuple-ids=112 row-size=48B cardinality=29.82K cost=5304
 |  in pipelines: 189(GETNEXT), 230(GETNEXT)
 |
 |--101:NESTED LOOP JOIN [INNER JOIN, BROADCAST]
 |  |  join table id: 04
 |  |  predicates: sum(multiply(tpcds_partitioned_parquet_snap.catalog_sales_1.cs_quantity, tpcds_partitioned_parquet_snap.catalog_sales_1.cs_list_price)) > avg(multiply(QUANTITY, LIST_PRICE))
 |  |  mem-estimate=0B mem-reservation=0B thread-reservation=0
-|  |  tuple-ids=95,111 row-size=52B cardinality=149.12K cost=30554
+|  |  tuple-ids=95,111 row-size=52B cardinality=14.91K cost=3055
 |  |  in pipelines: 230(GETNEXT), 235(OPEN)
 |  |
 |  |--F119:PLAN FRAGMENT [RANDOM] hosts=4 instances=4
@@ -3373,8 +3383,9 @@ max-parallelism=48 segment-costs=[1701712, 1701712, 1701712, 7035039, 14468804] 
 |  230:AGGREGATE [FINALIZE]
 |  |  output: sum:merge(multiply(tpcds_partitioned_parquet_snap.catalog_sales_1.cs_quantity, tpcds_partitioned_parquet_snap.catalog_sales_1.cs_list_price)), count:merge()
 |  |  group by: tpcds_partitioned_parquet_snap.item_4.i_brand_id, tpcds_partitioned_parquet_snap.item_4.i_class_id, tpcds_partitioned_parquet_snap.item_4.i_category_id
+|  |  having: sum(multiply(tpcds_partitioned_parquet_snap.catalog_sales_1.cs_quantity, tpcds_partitioned_parquet_snap.catalog_sales_1.cs_list_price)) IS NOT NULL
 |  |  mem-estimate=10.00MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0
-|  |  tuple-ids=95 row-size=36B cardinality=149.12K cost=1536666
+|  |  tuple-ids=95 row-size=36B cardinality=14.91K cost=1536666
 |  |  in pipelines: 230(GETNEXT), 52(OPEN)
 |  |
 |  229:EXCHANGE [HASH(tpcds_partitioned_parquet_snap.item_4.i_brand_id,tpcds_partitioned_parquet_snap.item_4.i_class_id,tpcds_partitioned_parquet_snap.item_4.i_category_id)]
@@ -4065,7 +4076,7 @@ max-parallelism=48 segment-costs=[1701712, 1701712, 1701712, 7035039, 14468804] 
 |  join table id: 00
 |  predicates: sum(multiply(tpcds_partitioned_parquet_snap.store_sales.ss_quantity, tpcds_partitioned_parquet_snap.store_sales.ss_list_price)) > avg(multiply(QUANTITY, LIST_PRICE))
 |  mem-estimate=0B mem-reservation=0B thread-reservation=0
-|  tuple-ids=39,55 row-size=52B cardinality=149.12K cost=30554
+|  tuple-ids=39,55 row-size=52B cardinality=14.91K cost=3055
 |  in pipelines: 189(GETNEXT), 194(OPEN)
 |
 |--F115:PLAN FRAGMENT [RANDOM] hosts=4 instances=4
@@ -4265,8 +4276,9 @@ max-parallelism=48 segment-costs=[1701712, 1701712, 1701712, 7035039, 14468804] 
 189:AGGREGATE [FINALIZE]
 |  output: sum:merge(multiply(tpcds_partitioned_parquet_snap.store_sales.ss_quantity, tpcds_partitioned_parquet_snap.store_sales.ss_list_price)), count:merge()
 |  group by: tpcds_partitioned_parquet_snap.item.i_brand_id, tpcds_partitioned_parquet_snap.item.i_class_id, tpcds_partitioned_parquet_snap.item.i_category_id
+|  having: sum(multiply(tpcds_partitioned_parquet_snap.store_sales.ss_quantity, tpcds_partitioned_parquet_snap.store_sales.ss_list_price)) IS NOT NULL
 |  mem-estimate=10.00MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0
-|  tuple-ids=39 row-size=36B cardinality=149.12K cost=1536666
+|  tuple-ids=39 row-size=36B cardinality=14.91K cost=1536666
 |  in pipelines: 189(GETNEXT), 02(OPEN)
 |
 188:EXCHANGE [HASH(tpcds_partitioned_parquet_snap.item.i_brand_id,tpcds_partitioned_parquet_snap.item.i_class_id,tpcds_partitioned_parquet_snap.item.i_category_id)]
@@ -4954,87 +4966,88 @@ max-parallelism=4 segment-costs=[649476]
    tuple-ids=0 row-size=16B cardinality=360.00K cost=93060
    in pipelines: 02(GETNEXT)
 ---- PARALLELPLANS
-Max Per-Host Resource Reservation: Memory=14.50GB Threads=540
-Per-Host Resource Estimates: Memory=96.05GB
+Max Per-Host Resource Reservation: Memory=14.40GB Threads=540
+Per-Host Resource Estimates: Memory=96.00GB
 ImpalaSortRel(sort0=[$0], sort1=[$1], sort2=[$2], sort3=[$3], dir0=[ASC], dir1=[ASC], dir2=[ASC], dir3=[ASC], fetch=[100:TINYINT])
   ImpalaAggRel(group=[{0, 1, 2, 3}], groups=[[{0, 1, 2, 3}, {0, 1, 2}, {0, 1}, {0}, {}]], EXPR$4=[SUM($4)], EXPR$5=[SUM($5)])
     ImpalaUnionRel(all=[true])
       ImpalaUnionRel(all=[true])
         ImpalaProjectRel(CHANNEL=[_UTF-8'store':VARCHAR(2147483647) CHARACTER SET "UTF-8"], I_BRAND_ID=[$0], I_CLASS_ID=[$1], I_CATEGORY_ID=[$2], SALES=[$3], NUMBER_SALES=[$4])
           ImpalaJoinRel(condition=[>($3, $5)], joinType=[inner])
-            ImpalaAggRel(group=[{1, 2, 3}], SALES=[SUM($5)], NUMBER_SALES=[COUNT()])
-              ImpalaJoinRel(condition=[=($4, $0)], joinType=[inner])
-                ImpalaFilterRel(condition=[IS NOT NULL($0)])
-                  ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
-                    ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
-                ImpalaProjectRel(ss_item_sk=[$0], $f3=[$2])
-                  ImpalaJoinRel(condition=[=($1, $3)], joinType=[inner])
-                    ImpalaJoinRel(condition=[=($0, $3)], joinType=[semi])
-                      ImpalaProjectRel(ss_item_sk=[$0], ss_sold_date_sk=[$3], $f3=[*(CAST($1):DECIMAL(10, 0), $2)])
-                        ImpalaFilterRel(condition=[AND(IS NOT NULL($3), IS NOT NULL($0))])
-                          ImpalaProjectRel(ss_item_sk=[$1], ss_quantity=[$9], ss_list_price=[$11], ss_sold_date_sk=[$22])
-                            ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
-                      ImpalaJoinRel(condition=[AND(=($1, $4), =($2, $5), =($3, $6))], joinType=[inner])
-                        ImpalaFilterRel(condition=[AND(IS NOT NULL($1), IS NOT NULL($2), IS NOT NULL($3))])
-                          ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
-                            ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
-                        ImpalaProjectRel(BRAND_ID=[$0], CLASS_ID=[$1], CATEGORY_ID=[$2])
-                          ImpalaFilterRel(condition=[=($3, 2)])
-                            ImpalaAggRel(group=[{0, 1, 2}], agg#0=[COUNT()])
-                              ImpalaUnionRel(all=[true])
-                                ImpalaProjectRel(BRAND_ID=[$0], CLASS_ID=[$1], CATEGORY_ID=[$2])
-                                  ImpalaFilterRel(condition=[=($3, 2)])
-                                    ImpalaAggRel(group=[{0, 1, 2}], agg#0=[COUNT()])
-                                      ImpalaUnionRel(all=[true])
-                                        ImpalaAggRel(group=[{1, 2, 3}])
-                                          ImpalaJoinRel(condition=[=($0, $4)], joinType=[inner])
-                                            ImpalaAggRel(group=[{1, 3, 4, 5}])
-                                              ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
-                                                ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1))])
-                                                  ImpalaProjectRel(ss_item_sk=[$1], ss_sold_date_sk=[$22])
-                                                    ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
-                                                ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1), IS NOT NULL($2), IS NOT NULL($3))])
-                                                  ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
-                                                    ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
-                                            ImpalaAggRel(group=[{0}])
-                                              ImpalaProjectRel(d_date_sk=[$0])
-                                                ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1998..2000]]), IS NOT NULL($0))])
-                                                  ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
-                                                    ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
-                                        ImpalaAggRel(group=[{1, 2, 3}])
-                                          ImpalaJoinRel(condition=[=($0, $4)], joinType=[inner])
-                                            ImpalaAggRel(group=[{1, 3, 4, 5}])
-                                              ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
-                                                ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1))])
-                                                  ImpalaProjectRel(cs_item_sk=[$14], cs_sold_date_sk=[$33])
-                                                    ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, catalog_sales]])
-                                                ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1), IS NOT NULL($2), IS NOT NULL($3))])
-                                                  ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
-                                                    ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
-                                            ImpalaAggRel(group=[{0}])
-                                              ImpalaProjectRel(d_date_sk=[$0])
-                                                ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1998..2000]]), IS NOT NULL($0))])
-                                                  ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
-                                                    ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
-                                ImpalaAggRel(group=[{1, 2, 3}])
-                                  ImpalaJoinRel(condition=[=($0, $4)], joinType=[inner])
-                                    ImpalaAggRel(group=[{1, 3, 4, 5}])
-                                      ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
-                                        ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1))])
-                                          ImpalaProjectRel(ws_item_sk=[$2], ws_sold_date_sk=[$33])
-                                            ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, web_sales]])
-                                        ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1), IS NOT NULL($2), IS NOT NULL($3))])
-                                          ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
-                                            ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
-                                    ImpalaAggRel(group=[{0}])
-                                      ImpalaProjectRel(d_date_sk=[$0])
-                                        ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1998..2000]]), IS NOT NULL($0))])
-                                          ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
-                                            ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
-                    ImpalaProjectRel(d_date_sk=[$0])
-                      ImpalaFilterRel(condition=[AND(=($1, 2000), =($2, 11), IS NOT NULL($0))])
-                        ImpalaProjectRel(d_date_sk=[$0], d_year=[$6], d_moy=[$8])
-                          ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
+            ImpalaFilterRel(condition=[IS NOT NULL($3)])
+              ImpalaAggRel(group=[{1, 2, 3}], SALES=[SUM($5)], NUMBER_SALES=[COUNT()])
+                ImpalaJoinRel(condition=[=($4, $0)], joinType=[inner])
+                  ImpalaFilterRel(condition=[IS NOT NULL($0)])
+                    ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
+                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
+                  ImpalaProjectRel(ss_item_sk=[$0], $f3=[$2])
+                    ImpalaJoinRel(condition=[=($1, $3)], joinType=[inner])
+                      ImpalaJoinRel(condition=[=($0, $3)], joinType=[semi])
+                        ImpalaProjectRel(ss_item_sk=[$0], ss_sold_date_sk=[$3], $f3=[*(CAST($1):DECIMAL(10, 0), $2)])
+                          ImpalaFilterRel(condition=[AND(IS NOT NULL($3), IS NOT NULL($0))])
+                            ImpalaProjectRel(ss_item_sk=[$1], ss_quantity=[$9], ss_list_price=[$11], ss_sold_date_sk=[$22])
+                              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
+                        ImpalaJoinRel(condition=[AND(=($1, $4), =($2, $5), =($3, $6))], joinType=[inner])
+                          ImpalaFilterRel(condition=[AND(IS NOT NULL($1), IS NOT NULL($2), IS NOT NULL($3))])
+                            ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
+                              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
+                          ImpalaProjectRel(BRAND_ID=[$0], CLASS_ID=[$1], CATEGORY_ID=[$2])
+                            ImpalaFilterRel(condition=[=($3, 2)])
+                              ImpalaAggRel(group=[{0, 1, 2}], agg#0=[COUNT()])
+                                ImpalaUnionRel(all=[true])
+                                  ImpalaProjectRel(BRAND_ID=[$0], CLASS_ID=[$1], CATEGORY_ID=[$2])
+                                    ImpalaFilterRel(condition=[=($3, 2)])
+                                      ImpalaAggRel(group=[{0, 1, 2}], agg#0=[COUNT()])
+                                        ImpalaUnionRel(all=[true])
+                                          ImpalaAggRel(group=[{1, 2, 3}])
+                                            ImpalaJoinRel(condition=[=($0, $4)], joinType=[inner])
+                                              ImpalaAggRel(group=[{1, 3, 4, 5}])
+                                                ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
+                                                  ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1))])
+                                                    ImpalaProjectRel(ss_item_sk=[$1], ss_sold_date_sk=[$22])
+                                                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
+                                                  ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1), IS NOT NULL($2), IS NOT NULL($3))])
+                                                    ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
+                                                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
+                                              ImpalaAggRel(group=[{0}])
+                                                ImpalaProjectRel(d_date_sk=[$0])
+                                                  ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1998..2000]]), IS NOT NULL($0))])
+                                                    ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
+                                                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
+                                          ImpalaAggRel(group=[{1, 2, 3}])
+                                            ImpalaJoinRel(condition=[=($0, $4)], joinType=[inner])
+                                              ImpalaAggRel(group=[{1, 3, 4, 5}])
+                                                ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
+                                                  ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1))])
+                                                    ImpalaProjectRel(cs_item_sk=[$14], cs_sold_date_sk=[$33])
+                                                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, catalog_sales]])
+                                                  ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1), IS NOT NULL($2), IS NOT NULL($3))])
+                                                    ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
+                                                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
+                                              ImpalaAggRel(group=[{0}])
+                                                ImpalaProjectRel(d_date_sk=[$0])
+                                                  ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1998..2000]]), IS NOT NULL($0))])
+                                                    ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
+                                                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
+                                  ImpalaAggRel(group=[{1, 2, 3}])
+                                    ImpalaJoinRel(condition=[=($0, $4)], joinType=[inner])
+                                      ImpalaAggRel(group=[{1, 3, 4, 5}])
+                                        ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
+                                          ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1))])
+                                            ImpalaProjectRel(ws_item_sk=[$2], ws_sold_date_sk=[$33])
+                                              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, web_sales]])
+                                          ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1), IS NOT NULL($2), IS NOT NULL($3))])
+                                            ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
+                                              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
+                                      ImpalaAggRel(group=[{0}])
+                                        ImpalaProjectRel(d_date_sk=[$0])
+                                          ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1998..2000]]), IS NOT NULL($0))])
+                                            ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
+                                              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
+                      ImpalaProjectRel(d_date_sk=[$0])
+                        ImpalaFilterRel(condition=[AND(=($1, 2000), =($2, 11), IS NOT NULL($0))])
+                          ImpalaProjectRel(d_date_sk=[$0], d_year=[$6], d_moy=[$8])
+                            ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
             ImpalaFilterRel(condition=[IS NOT NULL($0)])
               ImpalaAggRel(group=[{}], AVERAGE_SALES=[AVG($0)])
                 ImpalaProjectRel($f0=[*(CAST($0):DECIMAL(10, 0), $1)])
@@ -5069,18 +5082,127 @@ ImpalaSortRel(sort0=[$0], sort1=[$1], sort2=[$2], sort3=[$3], dir0=[ASC], dir1=[
                               ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
         ImpalaProjectRel(CHANNEL=[_UTF-8'catalog':VARCHAR(2147483647) CHARACTER SET "UTF-8"], I_BRAND_ID=[$0], I_CLASS_ID=[$1], I_CATEGORY_ID=[$2], SALES=[$3], NUMBER_SALES=[$4])
           ImpalaJoinRel(condition=[>($3, $5)], joinType=[inner])
+            ImpalaFilterRel(condition=[IS NOT NULL($3)])
+              ImpalaAggRel(group=[{1, 2, 3}], SALES=[SUM($5)], NUMBER_SALES=[COUNT()])
+                ImpalaJoinRel(condition=[=($4, $0)], joinType=[inner])
+                  ImpalaFilterRel(condition=[IS NOT NULL($0)])
+                    ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
+                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
+                  ImpalaProjectRel(cs_item_sk=[$0], $f3=[$2])
+                    ImpalaJoinRel(condition=[=($1, $3)], joinType=[inner])
+                      ImpalaJoinRel(condition=[=($0, $3)], joinType=[semi])
+                        ImpalaProjectRel(cs_item_sk=[$0], cs_sold_date_sk=[$3], $f3=[*(CAST($1):DECIMAL(10, 0), $2)])
+                          ImpalaFilterRel(condition=[AND(IS NOT NULL($3), IS NOT NULL($0))])
+                            ImpalaProjectRel(cs_item_sk=[$14], cs_quantity=[$17], cs_list_price=[$19], cs_sold_date_sk=[$33])
+                              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, catalog_sales]])
+                        ImpalaJoinRel(condition=[AND(=($1, $4), =($2, $5), =($3, $6))], joinType=[inner])
+                          ImpalaFilterRel(condition=[AND(IS NOT NULL($1), IS NOT NULL($2), IS NOT NULL($3))])
+                            ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
+                              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
+                          ImpalaProjectRel(BRAND_ID=[$0], CLASS_ID=[$1], CATEGORY_ID=[$2])
+                            ImpalaFilterRel(condition=[=($3, 2)])
+                              ImpalaAggRel(group=[{0, 1, 2}], agg#0=[COUNT()])
+                                ImpalaUnionRel(all=[true])
+                                  ImpalaProjectRel(BRAND_ID=[$0], CLASS_ID=[$1], CATEGORY_ID=[$2])
+                                    ImpalaFilterRel(condition=[=($3, 2)])
+                                      ImpalaAggRel(group=[{0, 1, 2}], agg#0=[COUNT()])
+                                        ImpalaUnionRel(all=[true])
+                                          ImpalaAggRel(group=[{1, 2, 3}])
+                                            ImpalaJoinRel(condition=[=($0, $4)], joinType=[inner])
+                                              ImpalaAggRel(group=[{1, 3, 4, 5}])
+                                                ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
+                                                  ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1))])
+                                                    ImpalaProjectRel(ss_item_sk=[$1], ss_sold_date_sk=[$22])
+                                                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
+                                                  ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1), IS NOT NULL($2), IS NOT NULL($3))])
+                                                    ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
+                                                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
+                                              ImpalaAggRel(group=[{0}])
+                                                ImpalaProjectRel(d_date_sk=[$0])
+                                                  ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1998..2000]]), IS NOT NULL($0))])
+                                                    ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
+                                                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
+                                          ImpalaAggRel(group=[{1, 2, 3}])
+                                            ImpalaJoinRel(condition=[=($0, $4)], joinType=[inner])
+                                              ImpalaAggRel(group=[{1, 3, 4, 5}])
+                                                ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
+                                                  ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1))])
+                                                    ImpalaProjectRel(cs_item_sk=[$14], cs_sold_date_sk=[$33])
+                                                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, catalog_sales]])
+                                                  ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1), IS NOT NULL($2), IS NOT NULL($3))])
+                                                    ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
+                                                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
+                                              ImpalaAggRel(group=[{0}])
+                                                ImpalaProjectRel(d_date_sk=[$0])
+                                                  ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1998..2000]]), IS NOT NULL($0))])
+                                                    ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
+                                                      ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
+                                  ImpalaAggRel(group=[{1, 2, 3}])
+                                    ImpalaJoinRel(condition=[=($0, $4)], joinType=[inner])
+                                      ImpalaAggRel(group=[{1, 3, 4, 5}])
+                                        ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
+                                          ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1))])
+                                            ImpalaProjectRel(ws_item_sk=[$2], ws_sold_date_sk=[$33])
+                                              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, web_sales]])
+                                          ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1), IS NOT NULL($2), IS NOT NULL($3))])
+                                            ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
+                                              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
+                                      ImpalaAggRel(group=[{0}])
+                                        ImpalaProjectRel(d_date_sk=[$0])
+                                          ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1998..2000]]), IS NOT NULL($0))])
+                                            ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
+                                              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
+                      ImpalaProjectRel(d_date_sk=[$0])
+                        ImpalaFilterRel(condition=[AND(=($1, 2000), =($2, 11), IS NOT NULL($0))])
+                          ImpalaProjectRel(d_date_sk=[$0], d_year=[$6], d_moy=[$8])
+                            ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
+            ImpalaFilterRel(condition=[IS NOT NULL($0)])
+              ImpalaAggRel(group=[{}], AVERAGE_SALES=[AVG($0)])
+                ImpalaProjectRel($f0=[*(CAST($0):DECIMAL(10, 0), $1)])
+                  ImpalaUnionRel(all=[true])
+                    ImpalaUnionRel(all=[true])
+                      ImpalaProjectRel(QUANTITY=[$0], LIST_PRICE=[$1])
+                        ImpalaJoinRel(condition=[=($2, $3)], joinType=[inner])
+                          ImpalaFilterRel(condition=[IS NOT NULL($2)])
+                            ImpalaProjectRel(ss_quantity=[$9], ss_list_price=[$11], ss_sold_date_sk=[$22])
+                              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
+                          ImpalaProjectRel(d_date_sk=[$0])
+                            ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1998..2000]]), IS NOT NULL($0))])
+                              ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
+                                ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
+                      ImpalaProjectRel(QUANTITY=[$0], LIST_PRICE=[$1])
+                        ImpalaJoinRel(condition=[=($2, $3)], joinType=[inner])
+                          ImpalaFilterRel(condition=[IS NOT NULL($2)])
+                            ImpalaProjectRel(cs_quantity=[$17], cs_list_price=[$19], cs_sold_date_sk=[$33])
+                              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, catalog_sales]])
+                          ImpalaProjectRel(d_date_sk=[$0])
+                            ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1998..2000]]), IS NOT NULL($0))])
+                              ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
+                                ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
+                    ImpalaProjectRel(QUANTITY=[$0], LIST_PRICE=[$1])
+                      ImpalaJoinRel(condition=[=($2, $3)], joinType=[inner])
+                        ImpalaFilterRel(condition=[IS NOT NULL($2)])
+                          ImpalaProjectRel(ws_quantity=[$17], ws_list_price=[$19], ws_sold_date_sk=[$33])
+                            ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, web_sales]])
+                        ImpalaProjectRel(d_date_sk=[$0])
+                          ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1998..2000]]), IS NOT NULL($0))])
+                            ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
+                              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
+      ImpalaProjectRel(CHANNEL=[_UTF-8'web':VARCHAR(2147483647) CHARACTER SET "UTF-8"], I_BRAND_ID=[$0], I_CLASS_ID=[$1], I_CATEGORY_ID=[$2], SALES=[$3], NUMBER_SALES=[$4])
+        ImpalaJoinRel(condition=[>($3, $5)], joinType=[inner])
+          ImpalaFilterRel(condition=[IS NOT NULL($3)])
             ImpalaAggRel(group=[{1, 2, 3}], SALES=[SUM($5)], NUMBER_SALES=[COUNT()])
               ImpalaJoinRel(condition=[=($4, $0)], joinType=[inner])
                 ImpalaFilterRel(condition=[IS NOT NULL($0)])
                   ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
                     ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
-                ImpalaProjectRel(cs_item_sk=[$0], $f3=[$2])
+                ImpalaProjectRel(ws_item_sk=[$0], $f3=[$2])
                   ImpalaJoinRel(condition=[=($1, $3)], joinType=[inner])
                     ImpalaJoinRel(condition=[=($0, $3)], joinType=[semi])
-                      ImpalaProjectRel(cs_item_sk=[$0], cs_sold_date_sk=[$3], $f3=[*(CAST($1):DECIMAL(10, 0), $2)])
+                      ImpalaProjectRel(ws_item_sk=[$0], ws_sold_date_sk=[$3], $f3=[*(CAST($1):DECIMAL(10, 0), $2)])
                         ImpalaFilterRel(condition=[AND(IS NOT NULL($3), IS NOT NULL($0))])
-                          ImpalaProjectRel(cs_item_sk=[$14], cs_quantity=[$17], cs_list_price=[$19], cs_sold_date_sk=[$33])
-                            ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, catalog_sales]])
+                          ImpalaProjectRel(ws_item_sk=[$2], ws_quantity=[$17], ws_list_price=[$19], ws_sold_date_sk=[$33])
+                            ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, web_sales]])
                       ImpalaJoinRel(condition=[AND(=($1, $4), =($2, $5), =($3, $6))], joinType=[inner])
                         ImpalaFilterRel(condition=[AND(IS NOT NULL($1), IS NOT NULL($2), IS NOT NULL($3))])
                           ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
@@ -5142,113 +5264,6 @@ ImpalaSortRel(sort0=[$0], sort1=[$1], sort2=[$2], sort3=[$3], dir0=[ASC], dir1=[
                       ImpalaFilterRel(condition=[AND(=($1, 2000), =($2, 11), IS NOT NULL($0))])
                         ImpalaProjectRel(d_date_sk=[$0], d_year=[$6], d_moy=[$8])
                           ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
-            ImpalaFilterRel(condition=[IS NOT NULL($0)])
-              ImpalaAggRel(group=[{}], AVERAGE_SALES=[AVG($0)])
-                ImpalaProjectRel($f0=[*(CAST($0):DECIMAL(10, 0), $1)])
-                  ImpalaUnionRel(all=[true])
-                    ImpalaUnionRel(all=[true])
-                      ImpalaProjectRel(QUANTITY=[$0], LIST_PRICE=[$1])
-                        ImpalaJoinRel(condition=[=($2, $3)], joinType=[inner])
-                          ImpalaFilterRel(condition=[IS NOT NULL($2)])
-                            ImpalaProjectRel(ss_quantity=[$9], ss_list_price=[$11], ss_sold_date_sk=[$22])
-                              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
-                          ImpalaProjectRel(d_date_sk=[$0])
-                            ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1998..2000]]), IS NOT NULL($0))])
-                              ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
-                                ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
-                      ImpalaProjectRel(QUANTITY=[$0], LIST_PRICE=[$1])
-                        ImpalaJoinRel(condition=[=($2, $3)], joinType=[inner])
-                          ImpalaFilterRel(condition=[IS NOT NULL($2)])
-                            ImpalaProjectRel(cs_quantity=[$17], cs_list_price=[$19], cs_sold_date_sk=[$33])
-                              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, catalog_sales]])
-                          ImpalaProjectRel(d_date_sk=[$0])
-                            ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1998..2000]]), IS NOT NULL($0))])
-                              ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
-                                ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
-                    ImpalaProjectRel(QUANTITY=[$0], LIST_PRICE=[$1])
-                      ImpalaJoinRel(condition=[=($2, $3)], joinType=[inner])
-                        ImpalaFilterRel(condition=[IS NOT NULL($2)])
-                          ImpalaProjectRel(ws_quantity=[$17], ws_list_price=[$19], ws_sold_date_sk=[$33])
-                            ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, web_sales]])
-                        ImpalaProjectRel(d_date_sk=[$0])
-                          ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1998..2000]]), IS NOT NULL($0))])
-                            ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
-                              ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
-      ImpalaProjectRel(CHANNEL=[_UTF-8'web':VARCHAR(2147483647) CHARACTER SET "UTF-8"], I_BRAND_ID=[$0], I_CLASS_ID=[$1], I_CATEGORY_ID=[$2], SALES=[$3], NUMBER_SALES=[$4])
-        ImpalaJoinRel(condition=[>($3, $5)], joinType=[inner])
-          ImpalaAggRel(group=[{1, 2, 3}], SALES=[SUM($5)], NUMBER_SALES=[COUNT()])
-            ImpalaJoinRel(condition=[=($4, $0)], joinType=[inner])
-              ImpalaFilterRel(condition=[IS NOT NULL($0)])
-                ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
-                  ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
-              ImpalaProjectRel(ws_item_sk=[$0], $f3=[$2])
-                ImpalaJoinRel(condition=[=($1, $3)], joinType=[inner])
-                  ImpalaJoinRel(condition=[=($0, $3)], joinType=[semi])
-                    ImpalaProjectRel(ws_item_sk=[$0], ws_sold_date_sk=[$3], $f3=[*(CAST($1):DECIMAL(10, 0), $2)])
-                      ImpalaFilterRel(condition=[AND(IS NOT NULL($3), IS NOT NULL($0))])
-                        ImpalaProjectRel(ws_item_sk=[$2], ws_quantity=[$17], ws_list_price=[$19], ws_sold_date_sk=[$33])
-                          ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, web_sales]])
-                    ImpalaJoinRel(condition=[AND(=($1, $4), =($2, $5), =($3, $6))], joinType=[inner])
-                      ImpalaFilterRel(condition=[AND(IS NOT NULL($1), IS NOT NULL($2), IS NOT NULL($3))])
-                        ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
-                          ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
-                      ImpalaProjectRel(BRAND_ID=[$0], CLASS_ID=[$1], CATEGORY_ID=[$2])
-                        ImpalaFilterRel(condition=[=($3, 2)])
-                          ImpalaAggRel(group=[{0, 1, 2}], agg#0=[COUNT()])
-                            ImpalaUnionRel(all=[true])
-                              ImpalaProjectRel(BRAND_ID=[$0], CLASS_ID=[$1], CATEGORY_ID=[$2])
-                                ImpalaFilterRel(condition=[=($3, 2)])
-                                  ImpalaAggRel(group=[{0, 1, 2}], agg#0=[COUNT()])
-                                    ImpalaUnionRel(all=[true])
-                                      ImpalaAggRel(group=[{1, 2, 3}])
-                                        ImpalaJoinRel(condition=[=($0, $4)], joinType=[inner])
-                                          ImpalaAggRel(group=[{1, 3, 4, 5}])
-                                            ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
-                                              ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1))])
-                                                ImpalaProjectRel(ss_item_sk=[$1], ss_sold_date_sk=[$22])
-                                                  ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, store_sales]])
-                                              ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1), IS NOT NULL($2), IS NOT NULL($3))])
-                                                ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
-                                                  ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
-                                          ImpalaAggRel(group=[{0}])
-                                            ImpalaProjectRel(d_date_sk=[$0])
-                                              ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1998..2000]]), IS NOT NULL($0))])
-                                                ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
-                                                  ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
-                                      ImpalaAggRel(group=[{1, 2, 3}])
-                                        ImpalaJoinRel(condition=[=($0, $4)], joinType=[inner])
-                                          ImpalaAggRel(group=[{1, 3, 4, 5}])
-                                            ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
-                                              ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1))])
-                                                ImpalaProjectRel(cs_item_sk=[$14], cs_sold_date_sk=[$33])
-                                                  ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, catalog_sales]])
-                                              ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1), IS NOT NULL($2), IS NOT NULL($3))])
-                                                ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
-                                                  ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
-                                          ImpalaAggRel(group=[{0}])
-                                            ImpalaProjectRel(d_date_sk=[$0])
-                                              ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1998..2000]]), IS NOT NULL($0))])
-                                                ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
-                                                  ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
-                              ImpalaAggRel(group=[{1, 2, 3}])
-                                ImpalaJoinRel(condition=[=($0, $4)], joinType=[inner])
-                                  ImpalaAggRel(group=[{1, 3, 4, 5}])
-                                    ImpalaJoinRel(condition=[=($0, $2)], joinType=[inner])
-                                      ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1))])
-                                        ImpalaProjectRel(ws_item_sk=[$2], ws_sold_date_sk=[$33])
-                                          ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, web_sales]])
-                                      ImpalaFilterRel(condition=[AND(IS NOT NULL($0), IS NOT NULL($1), IS NOT NULL($2), IS NOT NULL($3))])
-                                        ImpalaProjectRel(i_item_sk=[$0], i_brand_id=[$7], i_class_id=[$9], i_category_id=[$11])
-                                          ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, item]])
-                                  ImpalaAggRel(group=[{0}])
-                                    ImpalaProjectRel(d_date_sk=[$0])
-                                      ImpalaFilterRel(condition=[AND(SEARCH($1, Sarg[[1998..2000]]), IS NOT NULL($0))])
-                                        ImpalaProjectRel(d_date_sk=[$0], d_year=[$6])
-                                          ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
-                  ImpalaProjectRel(d_date_sk=[$0])
-                    ImpalaFilterRel(condition=[AND(=($1, 2000), =($2, 11), IS NOT NULL($0))])
-                      ImpalaProjectRel(d_date_sk=[$0], d_year=[$6], d_moy=[$8])
-                        ImpalaHdfsScanRel(table=[[tpcds_partitioned_parquet_snap, date_dim]])
           ImpalaFilterRel(condition=[IS NOT NULL($0)])
             ImpalaAggRel(group=[{}], AVERAGE_SALES=[AVG($0)])
               ImpalaProjectRel($f0=[*(CAST($0):DECIMAL(10, 0), $1)])
@@ -5296,19 +5311,19 @@ PLAN-ROOT SINK
 |  in pipelines: 154(GETNEXT)
 |
 F113:PLAN FRAGMENT [HASH(CASE valid_tid(170,171,172,173,174) WHEN 170 THEN murmur_hash(CHANNEL) WHEN 171 THEN murmur_hash(CHANNEL) WHEN 172 THEN murmur_hash(CHANNEL) WHEN 173 THEN murmur_hash(CHANNEL) WHEN 174 THEN murmur_hash(NULL) END,CASE valid_tid(170,171,172,173,174) WHEN 170 THEN murmur_hash(I_BRAND_ID) WHEN 171 THEN murmur_hash(I_BRAND_ID) WHEN 172 THEN murmur_hash(I_BRAND_ID) WHEN 173 THEN murmur_hash(NULL) WHEN 174 THEN murmur_hash(NULL) END,CASE valid_tid(170,171,172,173,174) WHEN 170 THEN murmur_hash(I_CLASS_ID) WHEN 171 THEN murmur_hash(I_CLASS_ID) WHEN 172 THEN murmur_hash(NULL) WHEN 173 THEN murmur_hash(NULL) WHEN 174 THEN murmur_hash(NULL) END,CASE valid_tid(170,171,172,173,174) WHEN 170 THEN murmur_hash(I_CATEGORY_ID) WHEN 171 THEN murmur_hash(NULL) WHEN 172 THEN murmur_hash(NULL) WHEN 173 THEN murmur_hash(NULL) WHEN 174 THEN murmur_hash(NULL) END)] hosts=4 instances=4
-Per-Instance Resources: mem-estimate=120.19MB mem-reservation=91.75MB thread-reservation=1
-max-parallelism=4 segment-costs=[5113401, 3774085, 6864994, 157] cpu-comparison-result=1551 [max(4 (self) vs 1551 (sum children))]
+Per-Instance Resources: mem-estimate=68.41MB mem-reservation=19.12MB thread-reservation=1
+max-parallelism=4 segment-costs=[735939, 567803, 886354, 157] cpu-comparison-result=1551 [max(4 (self) vs 1551 (sum children))]
 154:TOP-N [LIMIT=100]
 |  order by: CASE valid_tid(170,171,172,173,174) WHEN 170 THEN CHANNEL WHEN 171 THEN CHANNEL WHEN 172 THEN CHANNEL WHEN 173 THEN CHANNEL WHEN 174 THEN NULL END ASC NULLS LAST, CASE valid_tid(170,171,172,173,174) WHEN 170 THEN I_BRAND_ID WHEN 171 THEN I_BRAND_ID WHEN 172 THEN I_BRAND_ID WHEN 173 THEN NULL WHEN 174 THEN NULL END ASC NULLS LAST, CASE valid_tid(170,171,172,173,174) WHEN 170 THEN I_CLASS_ID WHEN 171 THEN I_CLASS_ID WHEN 172 THEN NULL WHEN 173 THEN NULL WHEN 174 THEN NULL END ASC NULLS LAST, CASE valid_tid(170,171,172,173,174) WHEN 170 THEN I_CATEGORY_ID WHEN 171 THEN NULL WHEN 172 THEN NULL WHEN 173 THEN NULL WHEN 174 THEN NULL END ASC NULLS LAST
 |  mem-estimate=4.69KB mem-reservation=0B thread-reservation=0
-|  tuple-ids=176 row-size=48B cardinality=100 cost=6864994
+|  tuple-ids=176 row-size=48B cardinality=100 cost=886354
 |  in pipelines: 154(GETNEXT), 153(OPEN)
 |
 153:AGGREGATE [FINALIZE]
 |  output: aggif(valid_tid(170,171,172,173,174) IN (CAST(170 AS INT), CAST(171 AS INT), CAST(172 AS INT), CAST(173 AS INT), CAST(174 AS INT)), CASE valid_tid(170,171,172,173,174) WHEN CAST(170 AS INT) THEN sum(SALES) WHEN CAST(171 AS INT) THEN sum(SALES) WHEN CAST(172 AS INT) THEN sum(SALES) WHEN CAST(173 AS INT) THEN sum(SALES) WHEN CAST(174 AS INT) THEN sum(SALES) END), aggif(valid_tid(170,171,172,173,174) IN (CAST(170 AS INT), CAST(171 AS INT), CAST(172 AS INT), CAST(173 AS INT), CAST(174 AS INT)), CASE valid_tid(170,171,172,173,174) WHEN CAST(170 AS INT) THEN sum(NUMBER_SALES) WHEN CAST(171 AS INT) THEN sum(NUMBER_SALES) WHEN CAST(172 AS INT) THEN sum(NUMBER_SALES) WHEN CAST(173 AS INT) THEN sum(NUMBER_SALES) WHEN CAST(174 AS INT) THEN sum(NUMBER_SALES) END)
 |  group by: CASE valid_tid(170,171,172,173,174) WHEN CAST(170 AS INT) THEN CHANNEL WHEN CAST(171 AS INT) THEN CHANNEL WHEN CAST(172 AS INT) THEN CHANNEL WHEN CAST(173 AS INT) THEN CHANNEL WHEN CAST(174 AS INT) THEN NULL END, CASE valid_tid(170,171,172,173,174) WHEN CAST(170 AS INT) THEN I_BRAND_ID WHEN CAST(171 AS INT) THEN I_BRAND_ID WHEN CAST(172 AS INT) THEN I_BRAND_ID WHEN CAST(173 AS INT) THEN NULL WHEN CAST(174 AS INT) THEN NULL END, CASE valid_tid(170,171,172,173,174) WHEN CAST(170 AS INT) THEN I_CLASS_ID WHEN CAST(171 AS INT) THEN I_CLASS_ID WHEN CAST(172 AS INT) THEN NULL WHEN CAST(173 AS INT) THEN NULL WHEN CAST(174 AS INT) THEN NULL END, CASE valid_tid(170,171,172,173,174) WHEN CAST(170 AS INT) THEN I_CATEGORY_ID WHEN CAST(171 AS INT) THEN NULL WHEN CAST(172 AS INT) THEN NULL WHEN CAST(173 AS INT) THEN NULL WHEN CAST(174 AS INT) THEN NULL END, CASE valid_tid(170,171,172,173,174) WHEN CAST(170 AS INT) THEN CAST(170 AS INT) WHEN CAST(171 AS INT) THEN CAST(171 AS INT) WHEN CAST(172 AS INT) THEN CAST(172 AS INT) WHEN CAST(173 AS INT) THEN CAST(173 AS INT) WHEN CAST(174 AS INT) THEN CAST(174 AS INT) END
-|  mem-estimate=17.00MB mem-reservation=17.00MB spill-buffer=1.00MB thread-reservation=0
-|  tuple-ids=175 row-size=52B cardinality=631.90K cost=3774085
+|  mem-estimate=10.00MB mem-reservation=2.88MB spill-buffer=128.00KB thread-reservation=0
+|  tuple-ids=175 row-size=52B cardinality=95.07K cost=567803
 |  in pipelines: 153(GETNEXT), 279(OPEN)
 |
 279:AGGREGATE [FINALIZE]
@@ -5327,18 +5342,18 @@ max-parallelism=4 segment-costs=[5113401, 3774085, 6864994, 157] cpu-comparison-
 |  Class 4
 |    output: sum:merge(SALES), sum:merge(NUMBER_SALES)
 |    group by: NULL, NULL, NULL, NULL
-|  mem-estimate=98.00MB mem-reservation=74.75MB thread-reservation=0
-|  tuple-ids=170N,171N,172N,173N,174N row-size=240B cardinality=631.90K cost=4020297
+|  mem-estimate=50.00MB mem-reservation=16.25MB thread-reservation=0
+|  tuple-ids=170N,171N,172N,173N,174N row-size=240B cardinality=95.07K cost=587678
 |  in pipelines: 279(GETNEXT), 189(OPEN), 230(OPEN), 271(OPEN)
 |
 278:EXCHANGE [HASH(CASE valid_tid(170,171,172,173,174) WHEN 170 THEN murmur_hash(CHANNEL) WHEN 171 THEN murmur_hash(CHANNEL) WHEN 172 THEN murmur_hash(CHANNEL) WHEN 173 THEN murmur_hash(CHANNEL) WHEN 174 THEN murmur_hash(NULL) END,CASE valid_tid(170,171,172,173,174) WHEN 170 THEN murmur_hash(I_BRAND_ID) WHEN 171 THEN murmur_hash(I_BRAND_ID) WHEN 172 THEN murmur_hash(I_BRAND_ID) WHEN 173 THEN murmur_hash(NULL) WHEN 174 THEN murmur_hash(NULL) END,CASE valid_tid(170,171,172,173,174) WHEN 170 THEN murmur_hash(I_CLASS_ID) WHEN 171 THEN murmur_hash(I_CLASS_ID) WHEN 172 THEN murmur_hash(NULL) WHEN 173 THEN murmur_hash(NULL) WHEN 174 THEN murmur_hash(NULL) END,CASE valid_tid(170,171,172,173,174) WHEN 170 THEN murmur_hash(I_CATEGORY_ID) WHEN 171 THEN murmur_hash(NULL) WHEN 172 THEN murmur_hash(NULL) WHEN 173 THEN murmur_hash(NULL) WHEN 174 THEN murmur_hash(NULL) END)]
-|  mem-estimate=22.19MB mem-reservation=0B thread-reservation=0
-|  tuple-ids=170N,171N,172N,173N,174N row-size=240B cardinality=802.40K cost=1093104
+|  mem-estimate=18.41MB mem-reservation=0B thread-reservation=0
+|  tuple-ids=170N,171N,172N,173N,174N row-size=240B cardinality=108.83K cost=148261
 |  in pipelines: 189(GETNEXT), 230(GETNEXT), 271(GETNEXT)
 |
 F112:PLAN FRAGMENT [RANDOM] hosts=4 instances=48 (adjusted from 4)
-Per-Instance Resources: mem-estimate=71.06MB mem-reservation=14.94MB thread-reservation=1
-max-parallelism=48 segment-costs=[1701712, 1701712, 1701712, 7035039, 14468804] cpu-comparison-result=1551 [max(48 (self) vs 1551 (sum children))]
+Per-Instance Resources: mem-estimate=71.06MB mem-reservation=11.94MB thread-reservation=1
+max-parallelism=48 segment-costs=[1701712, 1701712, 1701712, 832981, 1962458] cpu-comparison-result=1551 [max(48 (self) vs 1551 (sum children))]
 152:AGGREGATE [STREAMING]
 |  Class 0
 |    output: sum(SALES), sum(NUMBER_SALES)
@@ -5359,21 +5374,21 @@ max-parallelism=48 segment-costs=[1701712, 1701712, 1701712, 7035039, 14468804] 
 |    input: Class 3
 |    output: sum:merge(SALES), sum:merge(NUMBER_SALES)
 |    group by: NULL, NULL, NULL, NULL
-|  mem-estimate=50.00MB mem-reservation=13.00MB thread-reservation=0
-|  tuple-ids=170N,171N,172N,173N,174N row-size=240B cardinality=802.40K cost=6863811
+|  mem-estimate=50.00MB mem-reservation=10.00MB thread-reservation=0
+|  tuple-ids=170N,171N,172N,173N,174N row-size=240B cardinality=108.83K cost=815860
 |  in pipelines: 189(GETNEXT), 230(GETNEXT), 271(GETNEXT)
 |
 00:UNION
 |  pass-through-operands: 01
 |  mem-estimate=0B mem-reservation=0B thread-reservation=0
-|  tuple-ids=169 row-size=48B cardinality=447.36K cost=26522
+|  tuple-ids=169 row-size=48B cardinality=44.74K cost=2652
 |  in pipelines: 189(GETNEXT), 230(GETNEXT), 271(GETNEXT)
 |
 |--151:NESTED LOOP JOIN [INNER JOIN, BROADCAST]
 |  |  join table id: 08
 |  |  predicates: sum(multiply(tpcds_partitioned_parquet_snap.web_sales_3.ws_quantity, tpcds_partitioned_parquet_snap.web_sales_3.ws_list_price)) > avg(multiply(QUANTITY, LIST_PRICE))
 |  |  mem-estimate=0B mem-reservation=0B thread-reservation=0
-|  |  tuple-ids=152,168 row-size=52B cardinality=149.12K cost=30554
+|  |  tuple-ids=152,168 row-size=52B cardinality=14.91K cost=3055
 |  |  in pipelines: 271(GETNEXT), 276(OPEN)
 |  |
 |  |--F123:PLAN FRAGMENT [RANDOM] hosts=4 instances=4
@@ -5573,8 +5588,9 @@ max-parallelism=48 segment-costs=[1701712, 1701712, 1701712, 7035039, 14468804] 
 |  271:AGGREGATE [FINALIZE]
 |  |  output: sum:merge(multiply(tpcds_partitioned_parquet_snap.web_sales_3.ws_quantity, tpcds_partitioned_parquet_snap.web_sales_3.ws_list_price)), count:merge()
 |  |  group by: tpcds_partitioned_parquet_snap.item_9.i_brand_id, tpcds_partitioned_parquet_snap.item_9.i_class_id, tpcds_partitioned_parquet_snap.item_9.i_category_id
+|  |  having: sum(multiply(tpcds_partitioned_parquet_snap.web_sales_3.ws_quantity, tpcds_partitioned_parquet_snap.web_sales_3.ws_list_price)) IS NOT NULL
 |  |  mem-estimate=10.00MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0
-|  |  tuple-ids=152 row-size=36B cardinality=149.12K cost=1536666
+|  |  tuple-ids=152 row-size=36B cardinality=14.91K cost=1536666
 |  |  in pipelines: 271(GETNEXT), 102(OPEN)
 |  |
 |  270:EXCHANGE [HASH(tpcds_partitioned_parquet_snap.item_9.i_brand_id,tpcds_partitioned_parquet_snap.item_9.i_class_id,tpcds_partitioned_parquet_snap.item_9.i_category_id)]
@@ -6263,14 +6279,14 @@ max-parallelism=48 segment-costs=[1701712, 1701712, 1701712, 7035039, 14468804] 
 |
 01:UNION
 |  mem-estimate=0B mem-reservation=0B thread-reservation=0
-|  tuple-ids=112 row-size=48B cardinality=298.24K cost=53044
+|  tuple-ids=112 row-size=48B cardinality=29.82K cost=5304
 |  in pipelines: 189(GETNEXT), 230(GETNEXT)
 |
 |--101:NESTED LOOP JOIN [INNER JOIN, BROADCAST]
 |  |  join table id: 04
 |  |  predicates: sum(multiply(tpcds_partitioned_parquet_snap.catalog_sales_1.cs_quantity, tpcds_partitioned_parquet_snap.catalog_sales_1.cs_list_price)) > avg(multiply(QUANTITY, LIST_PRICE))
 |  |  mem-estimate=0B mem-reservation=0B thread-reservation=0
-|  |  tuple-ids=95,111 row-size=52B cardinality=149.12K cost=30554
+|  |  tuple-ids=95,111 row-size=52B cardinality=14.91K cost=3055
 |  |  in pipelines: 230(GETNEXT), 235(OPEN)
 |  |
 |  |--F119:PLAN FRAGMENT [RANDOM] hosts=4 instances=4
@@ -6470,8 +6486,9 @@ max-parallelism=48 segment-costs=[1701712, 1701712, 1701712, 7035039, 14468804] 
 |  230:AGGREGATE [FINALIZE]
 |  |  output: sum:merge(multiply(tpcds_partitioned_parquet_snap.catalog_sales_1.cs_quantity, tpcds_partitioned_parquet_snap.catalog_sales_1.cs_list_price)), count:merge()
 |  |  group by: tpcds_partitioned_parquet_snap.item_4.i_brand_id, tpcds_partitioned_parquet_snap.item_4.i_class_id, tpcds_partitioned_parquet_snap.item_4.i_category_id
+|  |  having: sum(multiply(tpcds_partitioned_parquet_snap.catalog_sales_1.cs_quantity, tpcds_partitioned_parquet_snap.catalog_sales_1.cs_list_price)) IS NOT NULL
 |  |  mem-estimate=10.00MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0
-|  |  tuple-ids=95 row-size=36B cardinality=149.12K cost=1536666
+|  |  tuple-ids=95 row-size=36B cardinality=14.91K cost=1536666
 |  |  in pipelines: 230(GETNEXT), 52(OPEN)
 |  |
 |  229:EXCHANGE [HASH(tpcds_partitioned_parquet_snap.item_4.i_brand_id,tpcds_partitioned_parquet_snap.item_4.i_class_id,tpcds_partitioned_parquet_snap.item_4.i_category_id)]
@@ -7162,7 +7179,7 @@ max-parallelism=48 segment-costs=[1701712, 1701712, 1701712, 7035039, 14468804] 
 |  join table id: 00
 |  predicates: sum(multiply(tpcds_partitioned_parquet_snap.store_sales.ss_quantity, tpcds_partitioned_parquet_snap.store_sales.ss_list_price)) > avg(multiply(QUANTITY, LIST_PRICE))
 |  mem-estimate=0B mem-reservation=0B thread-reservation=0
-|  tuple-ids=39,55 row-size=52B cardinality=149.12K cost=30554
+|  tuple-ids=39,55 row-size=52B cardinality=14.91K cost=3055
 |  in pipelines: 189(GETNEXT), 194(OPEN)
 |
 |--F115:PLAN FRAGMENT [RANDOM] hosts=4 instances=4
@@ -7362,8 +7379,9 @@ max-parallelism=48 segment-costs=[1701712, 1701712, 1701712, 7035039, 14468804] 
 189:AGGREGATE [FINALIZE]
 |  output: sum:merge(multiply(tpcds_partitioned_parquet_snap.store_sales.ss_quantity, tpcds_partitioned_parquet_snap.store_sales.ss_list_price)), count:merge()
 |  group by: tpcds_partitioned_parquet_snap.item.i_brand_id, tpcds_partitioned_parquet_snap.item.i_class_id, tpcds_partitioned_parquet_snap.item.i_category_id
+|  having: sum(multiply(tpcds_partitioned_parquet_snap.store_sales.ss_quantity, tpcds_partitioned_parquet_snap.store_sales.ss_list_price)) IS NOT NULL
 |  mem-estimate=10.00MB mem-reservation=1.94MB spill-buffer=64.00KB thread-reservation=0
-|  tuple-ids=39 row-size=36B cardinality=149.12K cost=1536666
+|  tuple-ids=39 row-size=36B cardinality=14.91K cost=1536666
 |  in pipelines: 189(GETNEXT), 02(OPEN)
 |
 188:EXCHANGE [HASH(tpcds_partitioned_parquet_snap.item.i_brand_id,tpcds_partitioned_parquet_snap.item.i_class_id,tpcds_partitioned_parquet_snap.item.i_category_id)]
