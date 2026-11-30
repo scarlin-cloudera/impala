@@ -339,7 +339,7 @@ class TestHBO(HboTestMixin, ImpalaTestSuite):
     self._run_hbo_explains('QueryTest/hbo-single-agg')
 
   @SkipIfCalcite.agg_with_alias_as_real_col_not_supported
-  def test_agg_cardinality_non_calcite(self):
+  def test_agg_cardinality_skip_calcite(self):
     self.client.set_configuration(QUERY_OPTIONS)
     self.execute_query("""
         select int_col, bigint_col, count(*) from functional.alltypes
