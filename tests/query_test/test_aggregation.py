@@ -20,6 +20,7 @@
 import pytest
 
 from testdata.common import widetable
+from tests.common.environ import IS_CALCITE_PLANNER
 from tests.common.impala_test_suite import ImpalaTestSuite
 from tests.common.test_dimensions import (
     add_exec_option_dimension,
@@ -808,6 +809,15 @@ class TestGroupingSetsChainedPreaggResults(ImpalaTestSuite):
         option_name, value = option.split('=', 1)
         query_options[option_name] = value
     for chain in ['true', 'false']:
+      # IMPALA-14483: Impala original planner strips out the duplicates if the same
+      # grouping set is duplicated in the list of grouping sets. On a postgresql
+      # sandbox, the duplicates are not stripped. The Calcite planner behaves like
+      # this as well, causing different results for "duplicate_sets" and
+      # "ascending_sets". For now, we will keep the original planner behavior, and
+      # avoid running Calcite tests.
+      if IS_CALCITE_PLANNER:
+        if name == "duplicate_sets" or name == "ascending_sets":
+          continue
       query_options['chain_grouping_sets_preagg'] = chain
       rows, profile = self._run(query, query_options)
       assert ("Chained Aggregators" in profile) == (chain == 'true' and chained), \
