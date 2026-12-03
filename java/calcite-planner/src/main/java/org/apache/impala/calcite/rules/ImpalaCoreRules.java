@@ -229,8 +229,8 @@ public class ImpalaCoreRules {
   public static ImpalaLoptOptimizeJoinRule MULTI_JOIN_OPTIMIZE =
       ImpalaLoptOptimizeJoinRule.Config.DEFAULT
           .withSwapInputsFunction((mq, mj, left, right, sj, cond, rexB, adjust)
-              -> ImpalaLoptOptimizeJoinRule.swapInputs(mq, mj, left, right, cond,
-                  rexB, adjust))
+              -> ImpalaLoptOptimizeJoinRule.swapInputs(mq, left.getJoinTree(),
+                  right.getJoinTree(), rexB))
           .toRule();
 
   // If the straight join hint is seen, we exclude applying the JOIN_TO_MULTI_JOIN

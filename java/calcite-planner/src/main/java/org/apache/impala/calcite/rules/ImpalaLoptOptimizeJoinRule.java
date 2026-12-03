@@ -1949,24 +1949,13 @@ public class ImpalaLoptOptimizeJoinRule
    * if it would be better to flip the sides to produce a better plan.
    *
    * @param mq - RelMetaDataQuery object providing metadata information.
-   * @param multiJoin  - The multiJoin RelNode containing the left and right inputs
    * @param leftTree   - The left tree
    * @param rightTree  - The right tree
-   * @param condition  - The RexNode condition.  May contain multiple "and" conditions.
    * @param rexBuilder
-   * @param adjust     - flag specifying whether adjustment needs to be made based on the
-   *                     inputRefs in the condition. If false, the inputrefs can be used
-   *                     directly off the leftTree and rightTree. If true, the inputRefs
-   *                     need to be calculated based on the "factor" of the multiJoin.
    * @return should the inputs be swapped based on cost analysis.
    */
-  public static boolean swapInputs(RelMetadataQuery mq, LoptMultiJoin multiJoin,
-      LoptJoinTree leftTree, LoptJoinTree rightTree, RexNode condition,
-      RexBuilder rexBuilder, boolean adjust) {
-    MultiJoin mjRel = multiJoin.getMultiJoinRel();
-    RelNode leftSide = leftTree.getJoinTree();
-    RelNode rightSide = rightTree.getJoinTree();
-
+  public static boolean swapInputs(RelMetadataQuery mq, RelNode leftSide,
+      RelNode rightSide, RexBuilder rexBuilder) {
     RelOptCost rightSideCost = mq.getCumulativeCost(rightSide);
     RelOptCost leftSideCost = mq.getCumulativeCost(leftSide);
 
@@ -2178,7 +2167,7 @@ public class ImpalaLoptOptimizeJoinRule
 
     @Value.Default default SwapInputsFunction swapInputsFunction() {
       return (mq, mj, left, right, sj, cond, rexB, adjust) ->
-          swapInputs(mq, mj, left, right, cond, rexB, adjust);
+          swapInputs(mq, left.getJoinTree(), right.getJoinTree(), rexB);
     }
 
     /** Sets {@link #costFunction()}. */

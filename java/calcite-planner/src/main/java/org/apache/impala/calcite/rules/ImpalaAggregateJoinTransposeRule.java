@@ -24,6 +24,7 @@ import java.util.Map;
 import java.util.SortedMap;
 import java.util.TreeMap;
 
+import org.apache.impala.calcite.util.LogUtil;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.apache.calcite.linq4j.Ord;
 import org.apache.calcite.plan.RelOptCost;
@@ -38,10 +39,12 @@ import org.apache.calcite.rel.core.RelFactories;
 import org.apache.calcite.rel.metadata.RelMetadataQuery;
 import org.apache.calcite.rel.rules.AggregateJoinTransposeRule;
 import org.apache.calcite.rel.type.RelDataType;
+import org.apache.calcite.rel.type.RelDataTypeField;
 import org.apache.calcite.rex.RexBuilder;
 import org.apache.calcite.rex.RexCall;
 import org.apache.calcite.rex.RexInputRef;
 import org.apache.calcite.rex.RexNode;
+import org.apache.calcite.rex.RexShuttle;
 import org.apache.calcite.rex.RexUtil;
 import org.apache.calcite.sql.SqlAggFunction;
 import org.apache.calcite.sql.SqlSplittableAggFunction;
@@ -223,13 +226,32 @@ public class ImpalaAggregateJoinTransposeRule extends AggregateJoinTransposeRule
           map::get,
           join.getRowType().getFieldCount(),
           belowOffset);
-      final RexNode newCondition =
+      RexNode newCondition =
           RexUtil.apply(mapping, join.getCondition());
 
+      boolean swapInputs = ImpalaLoptOptimizeJoinRule.swapInputs(mq,
+          sides.get(0).newInput, sides.get(1).newInput, rexBuilder);
+
+      RelNode leftInput = sides.get(0).newInput;
+      RelNode rightInput = sides.get(1).newInput;
+      if (swapInputs) {
+        RelDataType leftRowType = leftInput.getRowType();
+        RelDataType rightRowType = rightInput.getRowType();
+        final VariableReplacer variableReplacer =
+            new VariableReplacer(rexBuilder, leftRowType, rightRowType);
+        newCondition = variableReplacer.apply(newCondition);
+        leftInput = sides.get(1).newInput;
+        rightInput = sides.get(0).newInput;
+      }
+
       // Create new join
-      relBuilder.push(sides.get(0).newInput)
-          .push(sides.get(1).newInput)
+      relBuilder.push(leftInput)
+          .push(rightInput)
           .join(join.getJoinType(), newCondition);
+
+      if (swapInputs) {
+        relBuilder.project(createSwapInputsProjects(sides.get(0).newInput, sides.get(1).newInput, rexBuilder));
+      }
 
       // Aggregate above to sum up the sub-totals
       final List<AggregateCall> newAggCalls = new ArrayList<>();
@@ -239,9 +261,6 @@ public class ImpalaAggregateJoinTransposeRule extends AggregateJoinTransposeRule
       List<RexNode> projects =
           new ArrayList<>(
               rexBuilder.identityProjects(relBuilder.peek().getRowType()));
-      for (RexNode r : projects) {
-        LOG.info("SJC: ADDING PROJECT(1): " + r);
-      }
       for (Ord<AggregateCall> aggCall : Ord.zip(aggregate.getAggCallList())) {
         final SqlAggFunction aggregation = aggCall.e.getAggregation();
         final SqlSplittableAggFunction splitter =
@@ -256,9 +275,6 @@ public class ImpalaAggregateJoinTransposeRule extends AggregateJoinTransposeRule
                 rightSubTotal == null ? -1 : rightSubTotal + newLeftWidth));
       }
 
-      for (RexNode r : projects) {
-        LOG.info("SJC: ADDING PROJECT(1 again): " + r);
-      }
       List<RexNode> coercedProjects = CoerceNodes.processRexNodes(rexBuilder,
           rexBuilder.getTypeFactory(), ImmutableList.of(relBuilder.peek()), projects);
       if (coercedProjects == null) {
@@ -272,7 +288,6 @@ public class ImpalaAggregateJoinTransposeRule extends AggregateJoinTransposeRule
         List<RexNode> projects2 = new ArrayList<>();
         for (int key : Mappings.apply(mapping, aggregate.getGroupSet())) {
           RexNode r = relBuilder.field(key);
-          LOG.info("SJC: ADDING PROJECT(2): " + r);
           projects2.add(r);
         }
         for (AggregateCall newAggCall : newAggCalls) {
@@ -281,7 +296,6 @@ public class ImpalaAggregateJoinTransposeRule extends AggregateJoinTransposeRule
           if (splitter != null) {
             final RelDataType rowType = relBuilder.peek().getRowType();
             RexNode xyz = splitter.singleton(rexBuilder, rowType, newAggCall);
-            LOG.info("SJC: ADDING " + xyz);
             projects2.add(xyz);
           }
         }
@@ -318,6 +332,22 @@ public class ImpalaAggregateJoinTransposeRule extends AggregateJoinTransposeRule
       }
       */
     }
+  }
+
+  private static List<RexNode> createSwapInputsProjects(RelNode leftInput,
+      RelNode rightInput, RexBuilder rexBuilder) {
+    List<RexNode> projects = new ArrayList<RexNode>();
+    int offset = rightInput.getRowType().getFieldList().size();
+    for (int i = 0; i < leftInput.getRowType().getFieldList().size(); ++i) {
+      RelDataType dataType = leftInput.getRowType().getFieldList().get(i).getType();
+      projects.add(rexBuilder.makeInputRef(dataType, i + offset));
+    }
+    for (int i = 0; i < rightInput.getRowType().getFieldList().size(); ++i) {
+      RelDataType dataType = rightInput.getRowType().getFieldList().get(i).getType();
+      projects.add(rexBuilder.makeInputRef(dataType, i));
+    }
+
+    return projects;
   }
 
   /** Computes the closure of a set of columns according to a given list of
@@ -389,6 +419,42 @@ public class ImpalaAggregateJoinTransposeRule extends AggregateJoinTransposeRule
     final Map<Integer, Integer> split = new HashMap<>();
     RelNode newInput;
   }
+
+  private static class VariableReplacer extends RexShuttle {
+    private final RexBuilder rexBuilder;
+    private final List<RelDataTypeField> leftFields;
+    private final List<RelDataTypeField> rightFields;
+
+    VariableReplacer(
+        RexBuilder rexBuilder,
+        RelDataType leftType,
+        RelDataType rightType) {
+      this.rexBuilder = rexBuilder;
+      this.leftFields = leftType.getFieldList();
+      this.rightFields = rightType.getFieldList();
+    }
+
+    @Override public RexNode visitInputRef(RexInputRef inputRef) {
+      int index = inputRef.getIndex();
+      if (index < leftFields.size()) {
+        // Field came from left side of join. Move it to the right.
+        return rexBuilder.makeInputRef(
+            leftFields.get(index).getType(),
+            rightFields.size() + index);
+      }
+      index -= leftFields.size();
+      if (index < rightFields.size()) {
+        // Field came from right side of join. Move it to the left.
+        return rexBuilder.makeInputRef(
+            rightFields.get(index).getType(),
+            index);
+      }
+      throw new AssertionError("Bad field offset: index=" + inputRef.getIndex()
+          + ", leftFieldCount=" + leftFields.size()
+          + ", rightFieldCount=" + rightFields.size());
+    }
+  }
+
 }
 
 // End AggregateJoinTransposeRule.java
