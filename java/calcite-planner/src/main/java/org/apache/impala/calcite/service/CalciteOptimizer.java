@@ -274,6 +274,7 @@ public class CalciteOptimizer implements CompilerStep {
       plan = runAggJoinTransposeProgram(relBuilder, rexBuilder, plan, simplifier, true);
     }
 
+
     RelFieldTrimmer trimmer =
         new RelFieldTrimmer(validator_, relBuilder);
     RelNode trimmedPlan = trimmer.trim(plan);
