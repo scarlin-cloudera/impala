@@ -164,6 +164,10 @@ public class CalciteOptimizer implements CompilerStep {
     timeline_.markEvent("Expanded plan");
     LogUtil.logDebug(expandedNodesPlan, "Plan after expanded plan phase.");
 
+    expandedNodesPlan =
+          org.apache.impala.calcite.rules.MergeScalarAggregates.apply(expandedNodesPlan);
+    LogUtil.logDebug(expandedNodesPlan, "Plan after merging scalar aggregates.");
+
     rexBuilder.setPostAnalysis();
 
     // The initial parse and validate steps have some issues finding the correct
