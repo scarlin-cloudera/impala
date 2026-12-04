@@ -61,6 +61,7 @@ import org.apache.impala.calcite.rules.IcebergCountStarOptimizer;
 import org.apache.impala.calcite.rules.ImpalaAggregateJoinTransposeRule;
 import org.apache.impala.calcite.rules.ImpalaCoreRules;
 import org.apache.impala.calcite.rules.ImpalaFilterSimplifyRule;
+import org.apache.impala.calcite.rules.ImpalaJoinEliminationRule;
 import org.apache.impala.calcite.rules.ImpalaProjectSimplifyRule;
 import org.apache.impala.calcite.rules.ImpalaSortSimplifyRule;
 import org.apache.impala.calcite.rules.ImpalaMQContext;
@@ -185,6 +186,9 @@ public class CalciteOptimizer implements CompilerStep {
     timeline_.markEvent("Created optimized plan pre join");
     LogUtil.logDebug(preJoinOptimizedPlan, "Optimized plan before join rules " +
         "have been applied.");
+
+    preJoinOptimizedPlan = runJoinEliminationProgram(preJoinOptimizedPlan, simplifier);
+    LogUtil.logDebug(preJoinOptimizedPlan, "Plan after join elimination.");
 
     // Run join optimization
     RelNode optimizedJoinPlan = runJoinProgram(preJoinOptimizedPlan, simplifier);
@@ -597,6 +601,18 @@ public class CalciteOptimizer implements CompilerStep {
     optCluster.invalidateMetadataQuery();
 
     return basePlan;
+  }
+
+  /**
+   * Experimental (EXP_JOIN_ELIM). Runs ImpalaJoinEliminationRule. 'plan' must come from
+   * runOptimizeNodesProgram(), so that unused dimension columns are already trimmed.
+   */
+  private RelNode runJoinEliminationProgram(RelNode plan,
+      ImpalaRexSimplify simplifier) throws ImpalaException {
+    HepProgramBuilder builder = new HepProgramBuilder();
+    builder.addMatchOrder(HepMatchOrder.BOTTOM_UP);
+    builder.addRuleInstance(ImpalaJoinEliminationRule.INSTANCE);
+    return runProgram(plan, builder.build(), simplifier);
   }
 
   private <N extends RelNode> List<N> findAll(Class<N> cls, RelNode rel) {
