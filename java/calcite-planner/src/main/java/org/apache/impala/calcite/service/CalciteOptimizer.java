@@ -62,6 +62,7 @@ import org.apache.impala.calcite.rules.ImpalaAggregateJoinTransposeRule;
 import org.apache.impala.calcite.rules.ImpalaCoreRules;
 import org.apache.impala.calcite.rules.ImpalaFilterSimplifyRule;
 import org.apache.impala.calcite.rules.ImpalaJoinEliminationRule;
+import org.apache.impala.calcite.rules.ImpalaOuterJoinNullRejectRule;
 import org.apache.impala.calcite.rules.ImpalaProjectSimplifyRule;
 import org.apache.impala.calcite.rules.ImpalaSortSimplifyRule;
 import org.apache.impala.calcite.rules.ImpalaMQContext;
@@ -294,6 +295,8 @@ public class CalciteOptimizer implements CompilerStep {
     interRulesBuilder.add(ImpalaCoreRules.FILTER_PROJECT_TRANSPOSE);
     interRulesBuilder.add(ImpalaCoreRules.FILTER_SET_OP_TRANSPOSE);
     interRulesBuilder.add(ImpalaCoreRules.JOIN_CONDITION_PUSH);
+    interRulesBuilder.add(
+        new ImpalaOuterJoinNullRejectRule(simplifier.getRexExecutor()));
     interRulesBuilder.add(ImpalaCoreRules.FILTER_INTO_JOIN);
     interRulesBuilder.add(ImpalaCoreRules.FILTER_AGGREGATE_TRANSPOSE);
     interRulesBuilder.add(ImpalaCoreRules.UNION_REMOVE);
@@ -344,6 +347,7 @@ public class CalciteOptimizer implements CompilerStep {
         ImpalaCoreRules.JOIN_PROJECT_TRANSPOSE_RIGHT_OUTER,
         ImpalaCoreRules.FILTER_PROJECT_TRANSPOSE,
         ImpalaCoreRules.PROJECT_MERGE,
+        new ImpalaOuterJoinNullRejectRule(simplifier.getRexExecutor()),
         ImpalaCoreRules.FILTER_INTO_JOIN
         ));
 
