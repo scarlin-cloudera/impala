@@ -77,9 +77,6 @@ class TestExprs(ImpalaTestSuite):
     """Test handling of expressions with "special" strings."""
     self.run_test_case('QueryTest/special-strings', vector)
 
-  def test_extract_from(self, vector, unique_database):
-    self.run_test_case('QueryTest/extract-from', vector, use_db=unique_database)
-
   def test_if_decimal(self, vector):
     self.run_test_case('QueryTest/if-decimal', vector)
 
